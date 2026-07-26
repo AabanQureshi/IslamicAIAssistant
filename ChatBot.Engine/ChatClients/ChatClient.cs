@@ -1,4 +1,5 @@
-﻿using ChatBot.Engine.Extensions;
+﻿using ChatBot.Engine.Configuration;
+using ChatBot.Engine.Extensions;
 using ChatBot.Engine.Models.Enums;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
@@ -9,10 +10,10 @@ namespace ChatBot.Engine.ChatClients
     public sealed class ChatClient : AIClient
     {
         public IChatClient chatClient { get; private set; }
-        public ChatClient(IConfiguration configuration) : base(configuration)
+        public ChatClient(AIConfig configuration) : base(configuration)
         {
             chatClient = openAIClient
-                        .GetChatClient(configuration.GetValue<string>("NvidiaAI:ChatModel"))
+                        .GetChatClient(configuration.ChatModel)
                         .AsIChatClient();
         }
         private const string SystemPrompt = """

@@ -1,0 +1,3332 @@
+{
+  "directed": false,
+  "multigraph": false,
+  "graph": {
+    "hyperedges": [
+      {
+        "id": "rag_vector_search_pipeline",
+        "label": "RAG Vector Search Pipeline",
+        "nodes": [
+          "dep_entity_framework_core",
+          "dep_npgsql_efcore_postgresql",
+          "dep_pgvector",
+          "dep_pgvector_efcore",
+          "dep_system_numerics_tensors"
+        ],
+        "relation": "participate_in",
+        "confidence": "INFERRED",
+        "confidence_score": 0.85,
+        "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt"
+      },
+      {
+        "id": "openai_llm_integration",
+        "label": "OpenAI LLM Integration Stack",
+        "nodes": [
+          "dep_microsoft_extensions_ai",
+          "dep_microsoft_extensions_ai_openai",
+          "dep_openai_sdk",
+          "dep_system_numerics_tensors"
+        ],
+        "relation": "form",
+        "confidence": "INFERRED",
+        "confidence_score": 0.9,
+        "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt"
+      },
+      {
+        "id": "postgresql_data_layer",
+        "label": "PostgreSQL Data Access Layer",
+        "nodes": [
+          "dep_npgsql",
+          "dep_npgsql_efcore_postgresql",
+          "dep_entity_framework_core",
+          "generated_efcorenpgsqlpgvector"
+        ],
+        "relation": "implement",
+        "confidence": "INFERRED",
+        "confidence_score": 0.85,
+        "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt"
+      }
+    ]
+  },
+  "nodes": [
+    {
+      "label": "Program.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Program.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_program_cs",
+      "community": 35
+    },
+    {
+      "label": "ContextBuilder.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Builder\\ContextBuilder.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_builder_contextbuilder_cs",
+      "community": 11
+    },
+    {
+      "label": "ChatBot.Engine.Builder",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Builder\\ContextBuilder.cs",
+      "source_location": "L7",
+      "id": "contextbuilder_chatbot_engine_builder",
+      "community": 11
+    },
+    {
+      "label": "ContextBuilder",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Builder\\ContextBuilder.cs",
+      "source_location": "L9",
+      "id": "contextbuilder_contextbuilder",
+      "community": 11
+    },
+    {
+      "label": ".BuildContext()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Builder\\ContextBuilder.cs",
+      "source_location": "L11",
+      "id": "contextbuilder_contextbuilder_buildcontext",
+      "community": 11
+    },
+    {
+      "label": "AIClient.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\ChatClients\\AIClient.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_chatclients_aiclient_cs",
+      "community": 13
+    },
+    {
+      "label": "ChatBot.Engine.ChatClients",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\ChatClients\\AIClient.cs",
+      "source_location": "L10",
+      "id": "aiclient_chatbot_engine_chatclients",
+      "community": 13
+    },
+    {
+      "label": "AIClient",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\ChatClients\\AIClient.cs",
+      "source_location": "L12",
+      "id": "aiclient_aiclient",
+      "community": 13
+    },
+    {
+      "label": "ChatClient.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\ChatClients\\ChatClient.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_chatclients_chatclient_cs",
+      "community": 1
+    },
+    {
+      "label": "ChatBot.Engine.ChatClients",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\ChatClients\\ChatClient.cs",
+      "source_location": "L8",
+      "id": "chatclient_chatbot_engine_chatclients",
+      "community": 1
+    },
+    {
+      "label": "ChatClient",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\ChatClients\\ChatClient.cs",
+      "source_location": "L10",
+      "id": "chatclient_chatclient",
+      "community": 1
+    },
+    {
+      "label": "AIClient",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "id": "aiclient",
+      "community": 1
+    },
+    {
+      "label": ".GenerateStreamingResponseAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\ChatClients\\ChatClient.cs",
+      "source_location": "L53",
+      "id": "chatclient_chatclient_generatestreamingresponseasync",
+      "community": 1
+    },
+    {
+      "label": "EmbeddingGenerator.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\ChatClients\\EmbeddingGenerator.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_chatclients_embeddinggenerator_cs",
+      "community": 1
+    },
+    {
+      "label": "ChatBot.Engine.ChatClients",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\ChatClients\\EmbeddingGenerator.cs",
+      "source_location": "L9",
+      "id": "embeddinggenerator_chatbot_engine_chatclients",
+      "community": 1
+    },
+    {
+      "label": "EmbeddingGenerator",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\ChatClients\\EmbeddingGenerator.cs",
+      "source_location": "L11",
+      "id": "embeddinggenerator_embeddinggenerator",
+      "community": 1
+    },
+    {
+      "label": ".EmbedPassageAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\ChatClients\\EmbeddingGenerator.cs",
+      "source_location": "L40",
+      "id": "embeddinggenerator_embeddinggenerator_embedpassageasync",
+      "community": 1
+    },
+    {
+      "label": ".EmbedQueryAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\ChatClients\\EmbeddingGenerator.cs",
+      "source_location": "L52",
+      "id": "embeddinggenerator_embeddinggenerator_embedqueryasync",
+      "community": 1
+    },
+    {
+      "label": "QueryUnderstandingEngine.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\ChatClients\\QueryUnderstandingEngine.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_chatclients_queryunderstandingengine_cs",
+      "community": 1
+    },
+    {
+      "label": "ChatBot.Engine.ChatClients",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\ChatClients\\QueryUnderstandingEngine.cs",
+      "source_location": "L7",
+      "id": "queryunderstandingengine_chatbot_engine_chatclients",
+      "community": 1
+    },
+    {
+      "label": "QueryUnderstandingEngine",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\ChatClients\\QueryUnderstandingEngine.cs",
+      "source_location": "L9",
+      "id": "queryunderstandingengine_queryunderstandingengine",
+      "community": 1
+    },
+    {
+      "label": ".UnderstandQueryAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\ChatClients\\QueryUnderstandingEngine.cs",
+      "source_location": "L111",
+      "id": "queryunderstandingengine_queryunderstandingengine_understandqueryasync",
+      "community": 1
+    },
+    {
+      "label": "AIConfig.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Configuration\\AIConfig.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_configuration_aiconfig_cs",
+      "community": 14
+    },
+    {
+      "label": "ChatBot.Engine.Configuration",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Configuration\\AIConfig.cs",
+      "source_location": "L5",
+      "id": "aiconfig_chatbot_engine_configuration",
+      "community": 14
+    },
+    {
+      "label": "AIConfig",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Configuration\\AIConfig.cs",
+      "source_location": "L7",
+      "id": "aiconfig_aiconfig",
+      "community": 14
+    },
+    {
+      "label": "IslamicDbContext.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Data\\IslamicDbContext.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_data_islamicdbcontext_cs",
+      "community": 7
+    },
+    {
+      "label": "IslamicDbContext",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Data\\IslamicDbContext.cs",
+      "source_location": "L8",
+      "id": "islamicdbcontext_islamicdbcontext",
+      "community": 7
+    },
+    {
+      "label": "DbContext",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "id": "dbcontext",
+      "community": 7
+    },
+    {
+      "label": ".OnConfiguring()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Data\\IslamicDbContext.cs",
+      "source_location": "L37",
+      "id": "islamicdbcontext_islamicdbcontext_onconfiguring",
+      "community": 7
+    },
+    {
+      "label": ".OnModelCreating()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Data\\IslamicDbContext.cs",
+      "source_location": "L41",
+      "id": "islamicdbcontext_islamicdbcontext_onmodelcreating",
+      "community": 7
+    },
+    {
+      "label": ".OnModelCreatingPartial()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Data\\IslamicDbContext.cs",
+      "source_location": "L283",
+      "id": "islamicdbcontext_islamicdbcontext_onmodelcreatingpartial",
+      "community": 7
+    },
+    {
+      "label": "Repository.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Data\\Repository.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_data_repository_cs",
+      "community": 4
+    },
+    {
+      "label": "ChatBot.Engine.Data",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Data\\Repository.cs",
+      "source_location": "L15",
+      "id": "repository_chatbot_engine_data",
+      "community": 4
+    },
+    {
+      "label": "Repository",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Data\\Repository.cs",
+      "source_location": "L17",
+      "id": "repository_repository",
+      "community": 4
+    },
+    {
+      "label": ".GetAyahAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Data\\Repository.cs",
+      "source_location": "L26",
+      "id": "repository_repository_getayahasync",
+      "community": 4
+    },
+    {
+      "label": ".GetHadithAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Data\\Repository.cs",
+      "source_location": "L73",
+      "id": "repository_repository_gethadithasync",
+      "community": 4
+    },
+    {
+      "label": ".ApplyTranslationAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Data\\Repository.cs",
+      "source_location": "L125",
+      "id": "repository_repository_applytranslationasync",
+      "community": 4
+    },
+    {
+      "label": ".GetAyahMetadataAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Data\\Repository.cs",
+      "source_location": "L192",
+      "id": "repository_repository_getayahmetadataasync",
+      "community": 4
+    },
+    {
+      "label": ".GetBoundaryMetadataAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Data\\Repository.cs",
+      "source_location": "L223",
+      "id": "repository_repository_getboundarymetadataasync",
+      "community": 4
+    },
+    {
+      "label": ".GetAliasesAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Data\\Repository.cs",
+      "source_location": "L257",
+      "id": "repository_repository_getaliasesasync",
+      "community": 4
+    },
+    {
+      "label": "HelperMethods.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Extensions\\HelperMethods.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_extensions_helpermethods_cs",
+      "community": 8
+    },
+    {
+      "label": "ChatBot.Engine.Extensions",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Extensions\\HelperMethods.cs",
+      "source_location": "L7",
+      "id": "helpermethods_chatbot_engine_extensions",
+      "community": 8
+    },
+    {
+      "label": "HelperMethods",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Extensions\\HelperMethods.cs",
+      "source_location": "L9",
+      "id": "helpermethods_helpermethods",
+      "community": 8
+    },
+    {
+      "label": ".LanguageToCode()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Extensions\\HelperMethods.cs",
+      "source_location": "L11",
+      "id": "helpermethods_helpermethods_languagetocode",
+      "community": 8
+    },
+    {
+      "label": ".GetChatOptions()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Extensions\\HelperMethods.cs",
+      "source_location": "L20",
+      "id": "helpermethods_helpermethods_getchatoptions",
+      "community": 8
+    },
+    {
+      "label": "IngestionService.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_ingestion_ingestionservice_cs",
+      "community": 3
+    },
+    {
+      "label": "IngestionService",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L13",
+      "id": "ingestionservice_ingestionservice",
+      "community": 3
+    },
+    {
+      "label": ".RunAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L31",
+      "id": "ingestionservice_ingestionservice_runasync",
+      "community": 3
+    },
+    {
+      "label": ".IngestAyahsAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L73",
+      "id": "ingestionservice_ingestionservice_ingestayahsasync",
+      "community": 3
+    },
+    {
+      "label": ".IngestHadithsAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L162",
+      "id": "ingestionservice_ingestionservice_ingesthadithsasync",
+      "community": 3
+    },
+    {
+      "label": ".IngestSurahAliasesAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L236",
+      "id": "ingestionservice_ingestionservice_ingestsurahaliasesasync",
+      "community": 3
+    },
+    {
+      "label": ".IngestHadithBookAliasesAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L304",
+      "id": "ingestionservice_ingestionservice_ingesthadithbookaliasesasync",
+      "community": 3
+    },
+    {
+      "label": ".IngestHadithChaptersAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L371",
+      "id": "ingestionservice_ingestionservice_ingesthadithchaptersasync",
+      "community": 3
+    },
+    {
+      "label": ".EmbedAndBatchAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L440",
+      "id": "ingestionservice_ingestionservice_embedandbatchasync",
+      "community": 3
+    },
+    {
+      "label": ".FlushBatchAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L483",
+      "id": "ingestionservice_ingestionservice_flushbatchasync",
+      "community": 3
+    },
+    {
+      "label": "QueryEntities.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\QueryEntities.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_models_queryentities_cs",
+      "community": 15
+    },
+    {
+      "label": "ChatBot.Engine.Models",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\QueryEntities.cs",
+      "source_location": "L1",
+      "id": "queryentities_chatbot_engine_models",
+      "community": 15
+    },
+    {
+      "label": "QueryEntities",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\QueryEntities.cs",
+      "source_location": "L3",
+      "id": "queryentities_queryentities",
+      "community": 15
+    },
+    {
+      "label": "QueryUnderstandingResult.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\QueryUnderstandingResult.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_models_queryunderstandingresult_cs",
+      "community": 16
+    },
+    {
+      "label": "ChatBot.Engine.Models",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\QueryUnderstandingResult.cs",
+      "source_location": "L7",
+      "id": "queryunderstandingresult_chatbot_engine_models",
+      "community": 16
+    },
+    {
+      "label": "QueryUnderstandingResult",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\QueryUnderstandingResult.cs",
+      "source_location": "L9",
+      "id": "queryunderstandingresult_queryunderstandingresult",
+      "community": 16
+    },
+    {
+      "label": "RetrievalInfo.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\RetrievalInfo.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_models_retrievalinfo_cs",
+      "community": 17
+    },
+    {
+      "label": "ChatBot.Engine.Models",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\RetrievalInfo.cs",
+      "source_location": "L3",
+      "id": "retrievalinfo_chatbot_engine_models",
+      "community": 17
+    },
+    {
+      "label": "RetrievalInfo",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\RetrievalInfo.cs",
+      "source_location": "L5",
+      "id": "retrievalinfo_retrievalinfo",
+      "community": 17
+    },
+    {
+      "label": "AyahContent.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\AyahContent.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_models_dtos_ayahcontent_cs",
+      "community": 2
+    },
+    {
+      "label": "ChatBot.Engine.Models.DTOs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\AyahContent.cs",
+      "source_location": "L4",
+      "id": "ayahcontent_chatbot_engine_models_dtos",
+      "community": 2
+    },
+    {
+      "label": "AyahContent",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\AyahContent.cs",
+      "source_location": "L6",
+      "id": "ayahcontent_ayahcontent",
+      "community": 2
+    },
+    {
+      "label": "IKnowledgeContent",
+      "file_type": "code",
+      "source_file": "",
+      "source_location": "",
+      "id": "iknowledgecontent",
+      "community": 2
+    },
+    {
+      "label": ".BuildContext()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\AyahContent.cs",
+      "source_location": "L16",
+      "id": "ayahcontent_ayahcontent_buildcontext",
+      "community": 2
+    },
+    {
+      "label": "EmbeddingRetrievalContent.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\EmbeddingRetrievalContent.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_models_dtos_embeddingretrievalcontent_cs",
+      "community": 2
+    },
+    {
+      "label": "ChatBot.Engine.Models.DTOs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\EmbeddingRetrievalContent.cs",
+      "source_location": "L5",
+      "id": "embeddingretrievalcontent_chatbot_engine_models_dtos",
+      "community": 2
+    },
+    {
+      "label": "EmbeddingRetrievalContent",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\EmbeddingRetrievalContent.cs",
+      "source_location": "L7",
+      "id": "embeddingretrievalcontent_embeddingretrievalcontent",
+      "community": 2
+    },
+    {
+      "label": ".BuildContext()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\EmbeddingRetrievalContent.cs",
+      "source_location": "L14",
+      "id": "embeddingretrievalcontent_embeddingretrievalcontent_buildcontext",
+      "community": 2
+    },
+    {
+      "label": "HadithContent.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\HadithContent.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_models_dtos_hadithcontent_cs",
+      "community": 2
+    },
+    {
+      "label": "ChatBot.Engine.Models.DTOs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\HadithContent.cs",
+      "source_location": "L3",
+      "id": "hadithcontent_chatbot_engine_models_dtos",
+      "community": 2
+    },
+    {
+      "label": "HadithContent",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\HadithContent.cs",
+      "source_location": "L5",
+      "id": "hadithcontent_hadithcontent",
+      "community": 2
+    },
+    {
+      "label": ".BuildContext()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\HadithContent.cs",
+      "source_location": "L17",
+      "id": "hadithcontent_hadithcontent_buildcontext",
+      "community": 2
+    },
+    {
+      "label": "IKnowledgeContent.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\IKnowledgeContent.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_models_dtos_iknowledgecontent_cs",
+      "community": 9
+    },
+    {
+      "label": "ChatBot.Engine.Models.DTOs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\IKnowledgeContent.cs",
+      "source_location": "L5",
+      "id": "iknowledgecontent_chatbot_engine_models_dtos",
+      "community": 9
+    },
+    {
+      "label": "IKnowledgeContent",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\IKnowledgeContent.cs",
+      "source_location": "L7",
+      "id": "iknowledgecontent_iknowledgecontent",
+      "community": 9
+    },
+    {
+      "label": ".BuildContext()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\IKnowledgeContent.cs",
+      "source_location": "L9",
+      "id": "iknowledgecontent_iknowledgecontent_buildcontext",
+      "community": 9
+    },
+    {
+      "label": "RetrievalResult",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\IKnowledgeContent.cs",
+      "source_location": "L11",
+      "id": "iknowledgecontent_retrievalresult",
+      "community": 9
+    },
+    {
+      "label": "Ayah.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\Ayah.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_models_entities_ayah_cs",
+      "community": 19
+    },
+    {
+      "label": "Ayah",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\Ayah.cs",
+      "source_location": "L6",
+      "id": "ayah_ayah",
+      "community": 19
+    },
+    {
+      "label": "Embedding.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\Embedding.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_models_entities_embedding_cs",
+      "community": 20
+    },
+    {
+      "label": "Embedding",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\Embedding.cs",
+      "source_location": "L7",
+      "id": "embedding_embedding",
+      "community": 20
+    },
+    {
+      "label": "Hadith.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\Hadith.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_models_entities_hadith_cs",
+      "community": 21
+    },
+    {
+      "label": "Hadith",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\Hadith.cs",
+      "source_location": "L6",
+      "id": "hadith_hadith",
+      "community": 21
+    },
+    {
+      "label": "HadithBook.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\HadithBook.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_models_entities_hadithbook_cs",
+      "community": 22
+    },
+    {
+      "label": "Hadithbook",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\HadithBook.cs",
+      "source_location": "L6",
+      "id": "hadithbook_hadithbook",
+      "community": 22
+    },
+    {
+      "label": "HadithChapter.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\HadithChapter.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_models_entities_hadithchapter_cs",
+      "community": 23
+    },
+    {
+      "label": "Hadithchapter",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\HadithChapter.cs",
+      "source_location": "L6",
+      "id": "hadithchapter_hadithchapter",
+      "community": 23
+    },
+    {
+      "label": "QuranMetadata.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\QuranMetadata.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_models_entities_quranmetadata_cs",
+      "community": 18
+    },
+    {
+      "label": "ChatBot.Engine.Models.Entities",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\QuranMetadata.cs",
+      "source_location": "L3",
+      "id": "quranmetadata_chatbot_engine_models_entities",
+      "community": 18
+    },
+    {
+      "label": "QuranMetadata",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\QuranMetadata.cs",
+      "source_location": "L5",
+      "id": "quranmetadata_quranmetadata",
+      "community": 18
+    },
+    {
+      "label": "Quranmetadatum.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\Quranmetadatum.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_models_entities_quranmetadatum_cs",
+      "community": 24
+    },
+    {
+      "label": "Quranmetadatum",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\Quranmetadatum.cs",
+      "source_location": "L6",
+      "id": "quranmetadatum_quranmetadatum",
+      "community": 24
+    },
+    {
+      "label": "Surah.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\Surah.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_models_entities_surah_cs",
+      "community": 25
+    },
+    {
+      "label": "Surah",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\Surah.cs",
+      "source_location": "L6",
+      "id": "surah_surah",
+      "community": 25
+    },
+    {
+      "label": "Tafsir.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\Tafsir.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_models_entities_tafsir_cs",
+      "community": 26
+    },
+    {
+      "label": "Tafsir",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\Tafsir.cs",
+      "source_location": "L6",
+      "id": "tafsir_tafsir",
+      "community": 26
+    },
+    {
+      "label": "Translation.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\Translation.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_models_entities_translation_cs",
+      "community": 27
+    },
+    {
+      "label": "Translation",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\Translation.cs",
+      "source_location": "L6",
+      "id": "translation_translation",
+      "community": 27
+    },
+    {
+      "label": "EmbeddingSourceType.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Enums\\EmbeddingSourceType.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_models_enums_embeddingsourcetype_cs",
+      "community": 28
+    },
+    {
+      "label": "ChatBot.Engine.Models.Enums",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Enums\\EmbeddingSourceType.cs",
+      "source_location": "L1",
+      "id": "embeddingsourcetype_chatbot_engine_models_enums",
+      "community": 28
+    },
+    {
+      "label": "MetadataType.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Enums\\MetadataType.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_models_enums_metadatatype_cs",
+      "community": 29
+    },
+    {
+      "label": "ChatBot.Engine.Models.Enums",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Enums\\MetadataType.cs",
+      "source_location": "L1",
+      "id": "metadatatype_chatbot_engine_models_enums",
+      "community": 29
+    },
+    {
+      "label": "QueryIntent.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Enums\\QueryIntent.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_models_enums_queryintent_cs",
+      "community": 30
+    },
+    {
+      "label": "ChatBot.Engine.Models.Enums",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Enums\\QueryIntent.cs",
+      "source_location": "L6",
+      "id": "queryintent_chatbot_engine_models_enums",
+      "community": 30
+    },
+    {
+      "label": "QueryLanguage.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Enums\\QueryLanguage.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_models_enums_querylanguage_cs",
+      "community": 31
+    },
+    {
+      "label": "ChatBot.Engine.Models.Enums",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Enums\\QueryLanguage.cs",
+      "source_location": "L3",
+      "id": "querylanguage_chatbot_engine_models_enums",
+      "community": 31
+    },
+    {
+      "label": "QueryOperation.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Enums\\QueryOperation.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_models_enums_queryoperation_cs",
+      "community": 32
+    },
+    {
+      "label": "ChatBot.Engine.Models.Enums",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Enums\\QueryOperation.cs",
+      "source_location": "L3",
+      "id": "queryoperation_chatbot_engine_models_enums",
+      "community": 32
+    },
+    {
+      "label": "Requirement.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Enums\\Requirement.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_models_enums_requirement_cs",
+      "community": 33
+    },
+    {
+      "label": "ChatBot.Engine.Models.Enums",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Enums\\Requirement.cs",
+      "source_location": "L3",
+      "id": "requirement_chatbot_engine_models_enums",
+      "community": 33
+    },
+    {
+      "label": "RetrievalStrategy.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Enums\\RetrievalStrategy.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_models_enums_retrievalstrategy_cs",
+      "community": 34
+    },
+    {
+      "label": "ChatBot.Engine.Models.Enums",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Models\\Enums\\RetrievalStrategy.cs",
+      "source_location": "L3",
+      "id": "retrievalstrategy_chatbot_engine_models_enums",
+      "community": 34
+    },
+    {
+      "label": "ChatBot.Engine.AssemblyInfo.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\obj\\Debug\\net10.0\\ChatBot.Engine.AssemblyInfo.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_obj_debug_net10_0_chatbot_engine_assemblyinfo_cs",
+      "community": 36
+    },
+    {
+      "label": "ChatBot.Engine.GlobalUsings.g.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\obj\\Debug\\net10.0\\ChatBot.Engine.GlobalUsings.g.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_obj_debug_net10_0_chatbot_engine_globalusings_g_cs",
+      "community": 37
+    },
+    {
+      "label": "EFCoreNpgsqlPgvector.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\obj\\Debug\\net10.0\\EFCoreNpgsqlPgvector.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_obj_debug_net10_0_efcorenpgsqlpgvector_cs",
+      "community": 38
+    },
+    {
+      "label": "Planner.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Planner\\Planner.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_planner_planner_cs",
+      "community": 6
+    },
+    {
+      "label": "Planner",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Planner\\Planner.cs",
+      "source_location": "L11",
+      "id": "planner_planner",
+      "community": 6
+    },
+    {
+      "label": ".ExecutePlanAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Planner\\Planner.cs",
+      "source_location": "L30",
+      "id": "planner_planner_executeplanasync",
+      "community": 6
+    },
+    {
+      "label": ".HandleOperation()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Planner\\Planner.cs",
+      "source_location": "L48",
+      "id": "planner_planner_handleoperation",
+      "community": 6
+    },
+    {
+      "label": ".CreateResult()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Planner\\Planner.cs",
+      "source_location": "L153",
+      "id": "planner_planner_createresult",
+      "community": 6
+    },
+    {
+      "label": ".ResolveAliasesAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Planner\\Planner.cs",
+      "source_location": "L164",
+      "id": "planner_planner_resolvealiasesasync",
+      "community": 6
+    },
+    {
+      "label": ".ResolveAliasAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Planner\\Planner.cs",
+      "source_location": "L184",
+      "id": "planner_planner_resolvealiasasync",
+      "community": 6
+    },
+    {
+      "label": ".SemanticSearchAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Planner\\Planner.cs",
+      "source_location": "L210",
+      "id": "planner_planner_semanticsearchasync",
+      "community": 6
+    },
+    {
+      "label": "RerankerService.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Retrieval\\RerankerService.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_retrieval_rerankerservice_cs",
+      "community": 5
+    },
+    {
+      "label": "ChatBot.Engine.Retrieval",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Retrieval\\RerankerService.cs",
+      "source_location": "L6",
+      "id": "rerankerservice_chatbot_engine_retrieval",
+      "community": 5
+    },
+    {
+      "label": "RerankingService",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Retrieval\\RerankerService.cs",
+      "source_location": "L8",
+      "id": "rerankerservice_rerankingservice",
+      "community": 5
+    },
+    {
+      "label": ".RerankAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Retrieval\\RerankerService.cs",
+      "source_location": "L21",
+      "id": "rerankerservice_rerankingservice_rerankasync",
+      "community": 5
+    },
+    {
+      "label": "RerankRequest",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Retrieval\\RerankerService.cs",
+      "source_location": "L79",
+      "id": "rerankerservice_rerankrequest",
+      "community": 5
+    },
+    {
+      "label": "QueryObject",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Retrieval\\RerankerService.cs",
+      "source_location": "L91",
+      "id": "rerankerservice_queryobject",
+      "community": 5
+    },
+    {
+      "label": "Passage",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Retrieval\\RerankerService.cs",
+      "source_location": "L97",
+      "id": "rerankerservice_passage",
+      "community": 5
+    },
+    {
+      "label": "RerankResponse",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Retrieval\\RerankerService.cs",
+      "source_location": "L104",
+      "id": "rerankerservice_rerankresponse",
+      "community": 5
+    },
+    {
+      "label": "RerankResult",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Retrieval\\RerankerService.cs",
+      "source_location": "L110",
+      "id": "rerankerservice_rerankresult",
+      "community": 5
+    },
+    {
+      "label": "RetirevalService.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Retrieval\\RetirevalService.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_retrieval_retirevalservice_cs",
+      "community": 10
+    },
+    {
+      "label": "ChatBot.Engine.Retrieval",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Retrieval\\RetirevalService.cs",
+      "source_location": "L12",
+      "id": "retirevalservice_chatbot_engine_retrieval",
+      "community": 10
+    },
+    {
+      "label": "RetirevalService",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Retrieval\\RetirevalService.cs",
+      "source_location": "L14",
+      "id": "retirevalservice_retirevalservice",
+      "community": 10
+    },
+    {
+      "label": ".FindAliasesAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Retrieval\\RetirevalService.cs",
+      "source_location": "L25",
+      "id": "retirevalservice_retirevalservice_findaliasesasync",
+      "community": 10
+    },
+    {
+      "label": ".SemanticSearchAsync()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Retrieval\\RetirevalService.cs",
+      "source_location": "L44",
+      "id": "retirevalservice_retirevalservice_semanticsearchasync",
+      "community": 10
+    },
+    {
+      "label": "TextChunker.cs",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Utilities\\TextChunker.cs",
+      "source_location": "L1",
+      "id": "chatbot_engine_utilities_textchunker_cs",
+      "community": 12
+    },
+    {
+      "label": "ChatBot.Engine.Utilities",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Utilities\\TextChunker.cs",
+      "source_location": "L5",
+      "id": "textchunker_chatbot_engine_utilities",
+      "community": 12
+    },
+    {
+      "label": "TextChunker",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Utilities\\TextChunker.cs",
+      "source_location": "L7",
+      "id": "textchunker_textchunker",
+      "community": 12
+    },
+    {
+      "label": ".Chunk()",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine\\Utilities\\TextChunker.cs",
+      "source_location": "L9",
+      "id": "textchunker_textchunker_chunk",
+      "community": 12
+    },
+    {
+      "label": "Smart Islamic Chat Bot",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "readme_smart_islamic_chat_bot",
+      "community": 0
+    },
+    {
+      "label": "ChatBot.Engine Project Build Output",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "filelist_chatbot_engine_project",
+      "community": 0
+    },
+    {
+      "label": "Microsoft.Extensions.AI",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 12",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "dep_microsoft_extensions_ai",
+      "community": 0
+    },
+    {
+      "label": "Microsoft.Extensions.AI.OpenAI",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 14",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "dep_microsoft_extensions_ai_openai",
+      "community": 0
+    },
+    {
+      "label": "OpenAI SDK",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 30",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "dep_openai_sdk",
+      "community": 0
+    },
+    {
+      "label": "Entity Framework Core",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 49",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "dep_entity_framework_core",
+      "community": 0
+    },
+    {
+      "label": "Npgsql",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 60",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "dep_npgsql",
+      "community": 0
+    },
+    {
+      "label": "Npgsql.EntityFrameworkCore.PostgreSQL",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 61",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "dep_npgsql_efcore_postgresql",
+      "community": 0
+    },
+    {
+      "label": "Pgvector",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 62",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "dep_pgvector",
+      "community": 0
+    },
+    {
+      "label": "Pgvector.EntityFrameworkCore",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 63",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "dep_pgvector_efcore",
+      "community": 0
+    },
+    {
+      "label": "Newtonsoft.Json",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 59",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "dep_newtonsoft_json",
+      "community": 0
+    },
+    {
+      "label": "System.Numerics.Tensors",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 33",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "dep_system_numerics_tensors",
+      "community": 0
+    },
+    {
+      "label": "Humanizer",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 41",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "dep_humanizer",
+      "community": 0
+    },
+    {
+      "label": "EFCoreNpgsqlPgvector.cs (Generated)",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 40",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "generated_efcorenpgsqlpgvector",
+      "community": 0
+    },
+    {
+      "label": "appsettings.json",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 7",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "config_appsettings",
+      "community": 0
+    },
+    {
+      "label": ".NET 10.0 Target Framework",
+      "file_type": "code",
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 1",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null,
+      "id": "target_net10",
+      "community": 0
+    }
+  ],
+  "links": [
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Builder\\ContextBuilder.cs",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_src": "chatbot_engine_builder_contextbuilder_cs",
+      "_tgt": "contextbuilder_chatbot_engine_builder",
+      "source": "chatbot_engine_builder_contextbuilder_cs",
+      "target": "contextbuilder_chatbot_engine_builder",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Builder\\ContextBuilder.cs",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_src": "chatbot_engine_builder_contextbuilder_cs",
+      "_tgt": "contextbuilder_contextbuilder",
+      "source": "chatbot_engine_builder_contextbuilder_cs",
+      "target": "contextbuilder_contextbuilder",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Builder\\ContextBuilder.cs",
+      "source_location": "L11",
+      "weight": 1.0,
+      "_src": "contextbuilder_contextbuilder",
+      "_tgt": "contextbuilder_contextbuilder_buildcontext",
+      "source": "contextbuilder_contextbuilder",
+      "target": "contextbuilder_contextbuilder_buildcontext",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\ChatClients\\AIClient.cs",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_src": "chatbot_engine_chatclients_aiclient_cs",
+      "_tgt": "aiclient_chatbot_engine_chatclients",
+      "source": "chatbot_engine_chatclients_aiclient_cs",
+      "target": "aiclient_chatbot_engine_chatclients",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\ChatClients\\AIClient.cs",
+      "source_location": "L12",
+      "weight": 1.0,
+      "_src": "chatbot_engine_chatclients_aiclient_cs",
+      "_tgt": "aiclient_aiclient",
+      "source": "chatbot_engine_chatclients_aiclient_cs",
+      "target": "aiclient_aiclient",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\ChatClients\\ChatClient.cs",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_src": "chatbot_engine_chatclients_chatclient_cs",
+      "_tgt": "chatclient_chatbot_engine_chatclients",
+      "source": "chatbot_engine_chatclients_chatclient_cs",
+      "target": "chatclient_chatbot_engine_chatclients",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\ChatClients\\ChatClient.cs",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_src": "chatbot_engine_chatclients_chatclient_cs",
+      "_tgt": "chatclient_chatclient",
+      "source": "chatbot_engine_chatclients_chatclient_cs",
+      "target": "chatclient_chatclient",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "inherits",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\ChatClients\\ChatClient.cs",
+      "source_location": "L10",
+      "weight": 1.0,
+      "_src": "chatclient_chatclient",
+      "_tgt": "aiclient",
+      "source": "chatclient_chatclient",
+      "target": "aiclient",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\ChatClients\\ChatClient.cs",
+      "source_location": "L53",
+      "weight": 1.0,
+      "_src": "chatclient_chatclient",
+      "_tgt": "chatclient_chatclient_generatestreamingresponseasync",
+      "source": "chatclient_chatclient",
+      "target": "chatclient_chatclient_generatestreamingresponseasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "inherits",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\ChatClients\\EmbeddingGenerator.cs",
+      "source_location": "L11",
+      "weight": 1.0,
+      "_src": "embeddinggenerator_embeddinggenerator",
+      "_tgt": "aiclient",
+      "source": "aiclient",
+      "target": "embeddinggenerator_embeddinggenerator",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "inherits",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\ChatClients\\QueryUnderstandingEngine.cs",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_src": "queryunderstandingengine_queryunderstandingengine",
+      "_tgt": "aiclient",
+      "source": "aiclient",
+      "target": "queryunderstandingengine_queryunderstandingengine",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\ChatClients\\EmbeddingGenerator.cs",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_src": "chatbot_engine_chatclients_embeddinggenerator_cs",
+      "_tgt": "embeddinggenerator_chatbot_engine_chatclients",
+      "source": "chatbot_engine_chatclients_embeddinggenerator_cs",
+      "target": "embeddinggenerator_chatbot_engine_chatclients",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\ChatClients\\EmbeddingGenerator.cs",
+      "source_location": "L11",
+      "weight": 1.0,
+      "_src": "chatbot_engine_chatclients_embeddinggenerator_cs",
+      "_tgt": "embeddinggenerator_embeddinggenerator",
+      "source": "chatbot_engine_chatclients_embeddinggenerator_cs",
+      "target": "embeddinggenerator_embeddinggenerator",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\ChatClients\\EmbeddingGenerator.cs",
+      "source_location": "L46",
+      "weight": 1.0,
+      "_src": "embeddinggenerator_embeddinggenerator",
+      "_tgt": "embeddinggenerator_embeddinggenerator_embedpassageasync",
+      "source": "embeddinggenerator_embeddinggenerator",
+      "target": "embeddinggenerator_embeddinggenerator_embedpassageasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\ChatClients\\EmbeddingGenerator.cs",
+      "source_location": "L58",
+      "weight": 1.0,
+      "_src": "embeddinggenerator_embeddinggenerator",
+      "_tgt": "embeddinggenerator_embeddinggenerator_embedqueryasync",
+      "source": "embeddinggenerator_embeddinggenerator",
+      "target": "embeddinggenerator_embeddinggenerator_embedqueryasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\ChatClients\\QueryUnderstandingEngine.cs",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_src": "chatbot_engine_chatclients_queryunderstandingengine_cs",
+      "_tgt": "queryunderstandingengine_chatbot_engine_chatclients",
+      "source": "chatbot_engine_chatclients_queryunderstandingengine_cs",
+      "target": "queryunderstandingengine_chatbot_engine_chatclients",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\ChatClients\\QueryUnderstandingEngine.cs",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_src": "chatbot_engine_chatclients_queryunderstandingengine_cs",
+      "_tgt": "queryunderstandingengine_queryunderstandingengine",
+      "source": "chatbot_engine_chatclients_queryunderstandingengine_cs",
+      "target": "queryunderstandingengine_queryunderstandingengine",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\ChatClients\\QueryUnderstandingEngine.cs",
+      "source_location": "L111",
+      "weight": 1.0,
+      "_src": "queryunderstandingengine_queryunderstandingengine",
+      "_tgt": "queryunderstandingengine_queryunderstandingengine_understandqueryasync",
+      "source": "queryunderstandingengine_queryunderstandingengine",
+      "target": "queryunderstandingengine_queryunderstandingengine_understandqueryasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Configuration\\AIConfig.cs",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_src": "chatbot_engine_configuration_aiconfig_cs",
+      "_tgt": "aiconfig_chatbot_engine_configuration",
+      "source": "chatbot_engine_configuration_aiconfig_cs",
+      "target": "aiconfig_chatbot_engine_configuration",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Configuration\\AIConfig.cs",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_src": "chatbot_engine_configuration_aiconfig_cs",
+      "_tgt": "aiconfig_aiconfig",
+      "source": "chatbot_engine_configuration_aiconfig_cs",
+      "target": "aiconfig_aiconfig",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Data\\IslamicDbContext.cs",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_src": "chatbot_engine_data_islamicdbcontext_cs",
+      "_tgt": "islamicdbcontext_islamicdbcontext",
+      "source": "chatbot_engine_data_islamicdbcontext_cs",
+      "target": "islamicdbcontext_islamicdbcontext",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "inherits",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Data\\IslamicDbContext.cs",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_src": "islamicdbcontext_islamicdbcontext",
+      "_tgt": "dbcontext",
+      "source": "islamicdbcontext_islamicdbcontext",
+      "target": "dbcontext",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Data\\IslamicDbContext.cs",
+      "source_location": "L37",
+      "weight": 1.0,
+      "_src": "islamicdbcontext_islamicdbcontext",
+      "_tgt": "islamicdbcontext_islamicdbcontext_onconfiguring",
+      "source": "islamicdbcontext_islamicdbcontext",
+      "target": "islamicdbcontext_islamicdbcontext_onconfiguring",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Data\\IslamicDbContext.cs",
+      "source_location": "L41",
+      "weight": 1.0,
+      "_src": "islamicdbcontext_islamicdbcontext",
+      "_tgt": "islamicdbcontext_islamicdbcontext_onmodelcreating",
+      "source": "islamicdbcontext_islamicdbcontext",
+      "target": "islamicdbcontext_islamicdbcontext_onmodelcreating",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Data\\IslamicDbContext.cs",
+      "source_location": "L283",
+      "weight": 1.0,
+      "_src": "islamicdbcontext_islamicdbcontext",
+      "_tgt": "islamicdbcontext_islamicdbcontext_onmodelcreatingpartial",
+      "source": "islamicdbcontext_islamicdbcontext",
+      "target": "islamicdbcontext_islamicdbcontext_onmodelcreatingpartial",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Data\\IslamicDbContext.cs",
+      "source_location": "L280",
+      "weight": 1.0,
+      "_src": "islamicdbcontext_islamicdbcontext_onmodelcreating",
+      "_tgt": "islamicdbcontext_islamicdbcontext_onmodelcreatingpartial",
+      "source": "islamicdbcontext_islamicdbcontext_onmodelcreating",
+      "target": "islamicdbcontext_islamicdbcontext_onmodelcreatingpartial",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Data\\Repository.cs",
+      "source_location": "L15",
+      "weight": 1.0,
+      "_src": "chatbot_engine_data_repository_cs",
+      "_tgt": "repository_chatbot_engine_data",
+      "source": "chatbot_engine_data_repository_cs",
+      "target": "repository_chatbot_engine_data",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Data\\Repository.cs",
+      "source_location": "L17",
+      "weight": 1.0,
+      "_src": "chatbot_engine_data_repository_cs",
+      "_tgt": "repository_repository",
+      "source": "chatbot_engine_data_repository_cs",
+      "target": "repository_repository",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Data\\Repository.cs",
+      "source_location": "L26",
+      "weight": 1.0,
+      "_src": "repository_repository",
+      "_tgt": "repository_repository_getayahasync",
+      "source": "repository_repository",
+      "target": "repository_repository_getayahasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Data\\Repository.cs",
+      "source_location": "L73",
+      "weight": 1.0,
+      "_src": "repository_repository",
+      "_tgt": "repository_repository_gethadithasync",
+      "source": "repository_repository",
+      "target": "repository_repository_gethadithasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Data\\Repository.cs",
+      "source_location": "L125",
+      "weight": 1.0,
+      "_src": "repository_repository",
+      "_tgt": "repository_repository_applytranslationasync",
+      "source": "repository_repository",
+      "target": "repository_repository_applytranslationasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Data\\Repository.cs",
+      "source_location": "L192",
+      "weight": 1.0,
+      "_src": "repository_repository",
+      "_tgt": "repository_repository_getayahmetadataasync",
+      "source": "repository_repository",
+      "target": "repository_repository_getayahmetadataasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Data\\Repository.cs",
+      "source_location": "L223",
+      "weight": 1.0,
+      "_src": "repository_repository",
+      "_tgt": "repository_repository_getboundarymetadataasync",
+      "source": "repository_repository",
+      "target": "repository_repository_getboundarymetadataasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Data\\Repository.cs",
+      "source_location": "L257",
+      "weight": 1.0,
+      "_src": "repository_repository",
+      "_tgt": "repository_repository_getaliasesasync",
+      "source": "repository_repository",
+      "target": "repository_repository_getaliasesasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Extensions\\HelperMethods.cs",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_src": "chatbot_engine_extensions_helpermethods_cs",
+      "_tgt": "helpermethods_chatbot_engine_extensions",
+      "source": "chatbot_engine_extensions_helpermethods_cs",
+      "target": "helpermethods_chatbot_engine_extensions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Extensions\\HelperMethods.cs",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_src": "chatbot_engine_extensions_helpermethods_cs",
+      "_tgt": "helpermethods_helpermethods",
+      "source": "chatbot_engine_extensions_helpermethods_cs",
+      "target": "helpermethods_helpermethods",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Extensions\\HelperMethods.cs",
+      "source_location": "L11",
+      "weight": 1.0,
+      "_src": "helpermethods_helpermethods",
+      "_tgt": "helpermethods_helpermethods_languagetocode",
+      "source": "helpermethods_helpermethods",
+      "target": "helpermethods_helpermethods_languagetocode",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Extensions\\HelperMethods.cs",
+      "source_location": "L20",
+      "weight": 1.0,
+      "_src": "helpermethods_helpermethods",
+      "_tgt": "helpermethods_helpermethods_getchatoptions",
+      "source": "helpermethods_helpermethods",
+      "target": "helpermethods_helpermethods_getchatoptions",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L13",
+      "weight": 1.0,
+      "_src": "chatbot_engine_ingestion_ingestionservice_cs",
+      "_tgt": "ingestionservice_ingestionservice",
+      "source": "chatbot_engine_ingestion_ingestionservice_cs",
+      "target": "ingestionservice_ingestionservice",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L31",
+      "weight": 1.0,
+      "_src": "ingestionservice_ingestionservice",
+      "_tgt": "ingestionservice_ingestionservice_runasync",
+      "source": "ingestionservice_ingestionservice",
+      "target": "ingestionservice_ingestionservice_runasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L73",
+      "weight": 1.0,
+      "_src": "ingestionservice_ingestionservice",
+      "_tgt": "ingestionservice_ingestionservice_ingestayahsasync",
+      "source": "ingestionservice_ingestionservice",
+      "target": "ingestionservice_ingestionservice_ingestayahsasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L162",
+      "weight": 1.0,
+      "_src": "ingestionservice_ingestionservice",
+      "_tgt": "ingestionservice_ingestionservice_ingesthadithsasync",
+      "source": "ingestionservice_ingestionservice",
+      "target": "ingestionservice_ingestionservice_ingesthadithsasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L236",
+      "weight": 1.0,
+      "_src": "ingestionservice_ingestionservice",
+      "_tgt": "ingestionservice_ingestionservice_ingestsurahaliasesasync",
+      "source": "ingestionservice_ingestionservice",
+      "target": "ingestionservice_ingestionservice_ingestsurahaliasesasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L304",
+      "weight": 1.0,
+      "_src": "ingestionservice_ingestionservice",
+      "_tgt": "ingestionservice_ingestionservice_ingesthadithbookaliasesasync",
+      "source": "ingestionservice_ingestionservice",
+      "target": "ingestionservice_ingestionservice_ingesthadithbookaliasesasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L371",
+      "weight": 1.0,
+      "_src": "ingestionservice_ingestionservice",
+      "_tgt": "ingestionservice_ingestionservice_ingesthadithchaptersasync",
+      "source": "ingestionservice_ingestionservice",
+      "target": "ingestionservice_ingestionservice_ingesthadithchaptersasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L440",
+      "weight": 1.0,
+      "_src": "ingestionservice_ingestionservice",
+      "_tgt": "ingestionservice_ingestionservice_embedandbatchasync",
+      "source": "ingestionservice_ingestionservice",
+      "target": "ingestionservice_ingestionservice_embedandbatchasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L483",
+      "weight": 1.0,
+      "_src": "ingestionservice_ingestionservice",
+      "_tgt": "ingestionservice_ingestionservice_flushbatchasync",
+      "source": "ingestionservice_ingestionservice",
+      "target": "ingestionservice_ingestionservice_flushbatchasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L43",
+      "weight": 1.0,
+      "_src": "ingestionservice_ingestionservice_runasync",
+      "_tgt": "ingestionservice_ingestionservice_ingestayahsasync",
+      "source": "ingestionservice_ingestionservice_runasync",
+      "target": "ingestionservice_ingestionservice_ingestayahsasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L48",
+      "weight": 1.0,
+      "_src": "ingestionservice_ingestionservice_runasync",
+      "_tgt": "ingestionservice_ingestionservice_ingesthadithsasync",
+      "source": "ingestionservice_ingestionservice_runasync",
+      "target": "ingestionservice_ingestionservice_ingesthadithsasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L53",
+      "weight": 1.0,
+      "_src": "ingestionservice_ingestionservice_runasync",
+      "_tgt": "ingestionservice_ingestionservice_ingestsurahaliasesasync",
+      "source": "ingestionservice_ingestionservice_runasync",
+      "target": "ingestionservice_ingestionservice_ingestsurahaliasesasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L58",
+      "weight": 1.0,
+      "_src": "ingestionservice_ingestionservice_runasync",
+      "_tgt": "ingestionservice_ingestionservice_ingesthadithbookaliasesasync",
+      "source": "ingestionservice_ingestionservice_runasync",
+      "target": "ingestionservice_ingestionservice_ingesthadithbookaliasesasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L63",
+      "weight": 1.0,
+      "_src": "ingestionservice_ingestionservice_runasync",
+      "_tgt": "ingestionservice_ingestionservice_ingesthadithchaptersasync",
+      "source": "ingestionservice_ingestionservice_runasync",
+      "target": "ingestionservice_ingestionservice_ingesthadithchaptersasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L143",
+      "weight": 1.0,
+      "_src": "ingestionservice_ingestionservice_ingestayahsasync",
+      "_tgt": "ingestionservice_ingestionservice_embedandbatchasync",
+      "source": "ingestionservice_ingestionservice_ingestayahsasync",
+      "target": "ingestionservice_ingestionservice_embedandbatchasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L155",
+      "weight": 1.0,
+      "_src": "ingestionservice_ingestionservice_ingestayahsasync",
+      "_tgt": "ingestionservice_ingestionservice_flushbatchasync",
+      "source": "ingestionservice_ingestionservice_ingestayahsasync",
+      "target": "ingestionservice_ingestionservice_flushbatchasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L217",
+      "weight": 1.0,
+      "_src": "ingestionservice_ingestionservice_ingesthadithsasync",
+      "_tgt": "ingestionservice_ingestionservice_embedandbatchasync",
+      "source": "ingestionservice_ingestionservice_ingesthadithsasync",
+      "target": "ingestionservice_ingestionservice_embedandbatchasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L229",
+      "weight": 1.0,
+      "_src": "ingestionservice_ingestionservice_ingesthadithsasync",
+      "_tgt": "ingestionservice_ingestionservice_flushbatchasync",
+      "source": "ingestionservice_ingestionservice_ingesthadithsasync",
+      "target": "ingestionservice_ingestionservice_flushbatchasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L287",
+      "weight": 1.0,
+      "_src": "ingestionservice_ingestionservice_ingestsurahaliasesasync",
+      "_tgt": "ingestionservice_ingestionservice_embedandbatchasync",
+      "source": "ingestionservice_ingestionservice_ingestsurahaliasesasync",
+      "target": "ingestionservice_ingestionservice_embedandbatchasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L296",
+      "weight": 1.0,
+      "_src": "ingestionservice_ingestionservice_ingestsurahaliasesasync",
+      "_tgt": "ingestionservice_ingestionservice_flushbatchasync",
+      "source": "ingestionservice_ingestionservice_ingestsurahaliasesasync",
+      "target": "ingestionservice_ingestionservice_flushbatchasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L354",
+      "weight": 1.0,
+      "_src": "ingestionservice_ingestionservice_ingesthadithbookaliasesasync",
+      "_tgt": "ingestionservice_ingestionservice_embedandbatchasync",
+      "source": "ingestionservice_ingestionservice_ingesthadithbookaliasesasync",
+      "target": "ingestionservice_ingestionservice_embedandbatchasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L363",
+      "weight": 1.0,
+      "_src": "ingestionservice_ingestionservice_ingesthadithbookaliasesasync",
+      "_tgt": "ingestionservice_ingestionservice_flushbatchasync",
+      "source": "ingestionservice_ingestionservice_ingesthadithbookaliasesasync",
+      "target": "ingestionservice_ingestionservice_flushbatchasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L424",
+      "weight": 1.0,
+      "_src": "ingestionservice_ingestionservice_ingesthadithchaptersasync",
+      "_tgt": "ingestionservice_ingestionservice_embedandbatchasync",
+      "source": "ingestionservice_ingestionservice_ingesthadithchaptersasync",
+      "target": "ingestionservice_ingestionservice_embedandbatchasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L433",
+      "weight": 1.0,
+      "_src": "ingestionservice_ingestionservice_ingesthadithchaptersasync",
+      "_tgt": "ingestionservice_ingestionservice_flushbatchasync",
+      "source": "ingestionservice_ingestionservice_ingesthadithchaptersasync",
+      "target": "ingestionservice_ingestionservice_flushbatchasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Ingestion\\IngestionService.cs",
+      "source_location": "L468",
+      "weight": 1.0,
+      "_src": "ingestionservice_ingestionservice_embedandbatchasync",
+      "_tgt": "ingestionservice_ingestionservice_flushbatchasync",
+      "source": "ingestionservice_ingestionservice_embedandbatchasync",
+      "target": "ingestionservice_ingestionservice_flushbatchasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\QueryEntities.cs",
+      "source_location": "L1",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_queryentities_cs",
+      "_tgt": "queryentities_chatbot_engine_models",
+      "source": "chatbot_engine_models_queryentities_cs",
+      "target": "queryentities_chatbot_engine_models",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\QueryEntities.cs",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_queryentities_cs",
+      "_tgt": "queryentities_queryentities",
+      "source": "chatbot_engine_models_queryentities_cs",
+      "target": "queryentities_queryentities",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\QueryUnderstandingResult.cs",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_queryunderstandingresult_cs",
+      "_tgt": "queryunderstandingresult_chatbot_engine_models",
+      "source": "chatbot_engine_models_queryunderstandingresult_cs",
+      "target": "queryunderstandingresult_chatbot_engine_models",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\QueryUnderstandingResult.cs",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_queryunderstandingresult_cs",
+      "_tgt": "queryunderstandingresult_queryunderstandingresult",
+      "source": "chatbot_engine_models_queryunderstandingresult_cs",
+      "target": "queryunderstandingresult_queryunderstandingresult",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\RetrievalInfo.cs",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_retrievalinfo_cs",
+      "_tgt": "retrievalinfo_chatbot_engine_models",
+      "source": "chatbot_engine_models_retrievalinfo_cs",
+      "target": "retrievalinfo_chatbot_engine_models",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\RetrievalInfo.cs",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_retrievalinfo_cs",
+      "_tgt": "retrievalinfo_retrievalinfo",
+      "source": "chatbot_engine_models_retrievalinfo_cs",
+      "target": "retrievalinfo_retrievalinfo",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\AyahContent.cs",
+      "source_location": "L4",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_dtos_ayahcontent_cs",
+      "_tgt": "ayahcontent_chatbot_engine_models_dtos",
+      "source": "chatbot_engine_models_dtos_ayahcontent_cs",
+      "target": "ayahcontent_chatbot_engine_models_dtos",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\AyahContent.cs",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_dtos_ayahcontent_cs",
+      "_tgt": "ayahcontent_ayahcontent",
+      "source": "chatbot_engine_models_dtos_ayahcontent_cs",
+      "target": "ayahcontent_ayahcontent",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "inherits",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\AyahContent.cs",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_src": "ayahcontent_ayahcontent",
+      "_tgt": "iknowledgecontent",
+      "source": "ayahcontent_ayahcontent",
+      "target": "iknowledgecontent",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\AyahContent.cs",
+      "source_location": "L16",
+      "weight": 1.0,
+      "_src": "ayahcontent_ayahcontent",
+      "_tgt": "ayahcontent_ayahcontent_buildcontext",
+      "source": "ayahcontent_ayahcontent",
+      "target": "ayahcontent_ayahcontent_buildcontext",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "inherits",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\EmbeddingRetrievalContent.cs",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_src": "embeddingretrievalcontent_embeddingretrievalcontent",
+      "_tgt": "iknowledgecontent",
+      "source": "iknowledgecontent",
+      "target": "embeddingretrievalcontent_embeddingretrievalcontent",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "inherits",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\HadithContent.cs",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_src": "hadithcontent_hadithcontent",
+      "_tgt": "iknowledgecontent",
+      "source": "iknowledgecontent",
+      "target": "hadithcontent_hadithcontent",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\EmbeddingRetrievalContent.cs",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_dtos_embeddingretrievalcontent_cs",
+      "_tgt": "embeddingretrievalcontent_chatbot_engine_models_dtos",
+      "source": "chatbot_engine_models_dtos_embeddingretrievalcontent_cs",
+      "target": "embeddingretrievalcontent_chatbot_engine_models_dtos",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\EmbeddingRetrievalContent.cs",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_dtos_embeddingretrievalcontent_cs",
+      "_tgt": "embeddingretrievalcontent_embeddingretrievalcontent",
+      "source": "chatbot_engine_models_dtos_embeddingretrievalcontent_cs",
+      "target": "embeddingretrievalcontent_embeddingretrievalcontent",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\EmbeddingRetrievalContent.cs",
+      "source_location": "L14",
+      "weight": 1.0,
+      "_src": "embeddingretrievalcontent_embeddingretrievalcontent",
+      "_tgt": "embeddingretrievalcontent_embeddingretrievalcontent_buildcontext",
+      "source": "embeddingretrievalcontent_embeddingretrievalcontent",
+      "target": "embeddingretrievalcontent_embeddingretrievalcontent_buildcontext",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\HadithContent.cs",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_dtos_hadithcontent_cs",
+      "_tgt": "hadithcontent_chatbot_engine_models_dtos",
+      "source": "chatbot_engine_models_dtos_hadithcontent_cs",
+      "target": "hadithcontent_chatbot_engine_models_dtos",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\HadithContent.cs",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_dtos_hadithcontent_cs",
+      "_tgt": "hadithcontent_hadithcontent",
+      "source": "chatbot_engine_models_dtos_hadithcontent_cs",
+      "target": "hadithcontent_hadithcontent",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\HadithContent.cs",
+      "source_location": "L17",
+      "weight": 1.0,
+      "_src": "hadithcontent_hadithcontent",
+      "_tgt": "hadithcontent_hadithcontent_buildcontext",
+      "source": "hadithcontent_hadithcontent",
+      "target": "hadithcontent_hadithcontent_buildcontext",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\IKnowledgeContent.cs",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_dtos_iknowledgecontent_cs",
+      "_tgt": "iknowledgecontent_chatbot_engine_models_dtos",
+      "source": "chatbot_engine_models_dtos_iknowledgecontent_cs",
+      "target": "iknowledgecontent_chatbot_engine_models_dtos",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\IKnowledgeContent.cs",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_dtos_iknowledgecontent_cs",
+      "_tgt": "iknowledgecontent_iknowledgecontent",
+      "source": "chatbot_engine_models_dtos_iknowledgecontent_cs",
+      "target": "iknowledgecontent_iknowledgecontent",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\IKnowledgeContent.cs",
+      "source_location": "L11",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_dtos_iknowledgecontent_cs",
+      "_tgt": "iknowledgecontent_retrievalresult",
+      "source": "chatbot_engine_models_dtos_iknowledgecontent_cs",
+      "target": "iknowledgecontent_retrievalresult",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\DTOs\\IKnowledgeContent.cs",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_src": "iknowledgecontent_iknowledgecontent",
+      "_tgt": "iknowledgecontent_iknowledgecontent_buildcontext",
+      "source": "iknowledgecontent_iknowledgecontent",
+      "target": "iknowledgecontent_iknowledgecontent_buildcontext",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\Ayah.cs",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_entities_ayah_cs",
+      "_tgt": "ayah_ayah",
+      "source": "chatbot_engine_models_entities_ayah_cs",
+      "target": "ayah_ayah",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\Embedding.cs",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_entities_embedding_cs",
+      "_tgt": "embedding_embedding",
+      "source": "chatbot_engine_models_entities_embedding_cs",
+      "target": "embedding_embedding",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\Hadith.cs",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_entities_hadith_cs",
+      "_tgt": "hadith_hadith",
+      "source": "chatbot_engine_models_entities_hadith_cs",
+      "target": "hadith_hadith",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\HadithBook.cs",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_entities_hadithbook_cs",
+      "_tgt": "hadithbook_hadithbook",
+      "source": "chatbot_engine_models_entities_hadithbook_cs",
+      "target": "hadithbook_hadithbook",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\HadithChapter.cs",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_entities_hadithchapter_cs",
+      "_tgt": "hadithchapter_hadithchapter",
+      "source": "chatbot_engine_models_entities_hadithchapter_cs",
+      "target": "hadithchapter_hadithchapter",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\QuranMetadata.cs",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_entities_quranmetadata_cs",
+      "_tgt": "quranmetadata_chatbot_engine_models_entities",
+      "source": "chatbot_engine_models_entities_quranmetadata_cs",
+      "target": "quranmetadata_chatbot_engine_models_entities",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\QuranMetadata.cs",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_entities_quranmetadata_cs",
+      "_tgt": "quranmetadata_quranmetadata",
+      "source": "chatbot_engine_models_entities_quranmetadata_cs",
+      "target": "quranmetadata_quranmetadata",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\Quranmetadatum.cs",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_entities_quranmetadatum_cs",
+      "_tgt": "quranmetadatum_quranmetadatum",
+      "source": "chatbot_engine_models_entities_quranmetadatum_cs",
+      "target": "quranmetadatum_quranmetadatum",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\Surah.cs",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_entities_surah_cs",
+      "_tgt": "surah_surah",
+      "source": "chatbot_engine_models_entities_surah_cs",
+      "target": "surah_surah",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\Tafsir.cs",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_entities_tafsir_cs",
+      "_tgt": "tafsir_tafsir",
+      "source": "chatbot_engine_models_entities_tafsir_cs",
+      "target": "tafsir_tafsir",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\Entities\\Translation.cs",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_entities_translation_cs",
+      "_tgt": "translation_translation",
+      "source": "chatbot_engine_models_entities_translation_cs",
+      "target": "translation_translation",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\Enums\\EmbeddingSourceType.cs",
+      "source_location": "L1",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_enums_embeddingsourcetype_cs",
+      "_tgt": "embeddingsourcetype_chatbot_engine_models_enums",
+      "source": "chatbot_engine_models_enums_embeddingsourcetype_cs",
+      "target": "embeddingsourcetype_chatbot_engine_models_enums",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\Enums\\MetadataType.cs",
+      "source_location": "L1",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_enums_metadatatype_cs",
+      "_tgt": "metadatatype_chatbot_engine_models_enums",
+      "source": "chatbot_engine_models_enums_metadatatype_cs",
+      "target": "metadatatype_chatbot_engine_models_enums",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\Enums\\QueryIntent.cs",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_enums_queryintent_cs",
+      "_tgt": "queryintent_chatbot_engine_models_enums",
+      "source": "chatbot_engine_models_enums_queryintent_cs",
+      "target": "queryintent_chatbot_engine_models_enums",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\Enums\\QueryLanguage.cs",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_enums_querylanguage_cs",
+      "_tgt": "querylanguage_chatbot_engine_models_enums",
+      "source": "chatbot_engine_models_enums_querylanguage_cs",
+      "target": "querylanguage_chatbot_engine_models_enums",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\Enums\\QueryOperation.cs",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_enums_queryoperation_cs",
+      "_tgt": "queryoperation_chatbot_engine_models_enums",
+      "source": "chatbot_engine_models_enums_queryoperation_cs",
+      "target": "queryoperation_chatbot_engine_models_enums",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\Enums\\Requirement.cs",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_enums_requirement_cs",
+      "_tgt": "requirement_chatbot_engine_models_enums",
+      "source": "chatbot_engine_models_enums_requirement_cs",
+      "target": "requirement_chatbot_engine_models_enums",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Models\\Enums\\RetrievalStrategy.cs",
+      "source_location": "L3",
+      "weight": 1.0,
+      "_src": "chatbot_engine_models_enums_retrievalstrategy_cs",
+      "_tgt": "retrievalstrategy_chatbot_engine_models_enums",
+      "source": "chatbot_engine_models_enums_retrievalstrategy_cs",
+      "target": "retrievalstrategy_chatbot_engine_models_enums",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Planner\\Planner.cs",
+      "source_location": "L11",
+      "weight": 1.0,
+      "_src": "chatbot_engine_planner_planner_cs",
+      "_tgt": "planner_planner",
+      "source": "chatbot_engine_planner_planner_cs",
+      "target": "planner_planner",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Planner\\Planner.cs",
+      "source_location": "L30",
+      "weight": 1.0,
+      "_src": "planner_planner",
+      "_tgt": "planner_planner_executeplanasync",
+      "source": "planner_planner",
+      "target": "planner_planner_executeplanasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Planner\\Planner.cs",
+      "source_location": "L48",
+      "weight": 1.0,
+      "_src": "planner_planner",
+      "_tgt": "planner_planner_handleoperation",
+      "source": "planner_planner",
+      "target": "planner_planner_handleoperation",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Planner\\Planner.cs",
+      "source_location": "L153",
+      "weight": 1.0,
+      "_src": "planner_planner",
+      "_tgt": "planner_planner_createresult",
+      "source": "planner_planner",
+      "target": "planner_planner_createresult",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Planner\\Planner.cs",
+      "source_location": "L164",
+      "weight": 1.0,
+      "_src": "planner_planner",
+      "_tgt": "planner_planner_resolvealiasesasync",
+      "source": "planner_planner",
+      "target": "planner_planner_resolvealiasesasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Planner\\Planner.cs",
+      "source_location": "L184",
+      "weight": 1.0,
+      "_src": "planner_planner",
+      "_tgt": "planner_planner_resolvealiasasync",
+      "source": "planner_planner",
+      "target": "planner_planner_resolvealiasasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Planner\\Planner.cs",
+      "source_location": "L210",
+      "weight": 1.0,
+      "_src": "planner_planner",
+      "_tgt": "planner_planner_semanticsearchasync",
+      "source": "planner_planner",
+      "target": "planner_planner_semanticsearchasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Planner\\Planner.cs",
+      "source_location": "L34",
+      "weight": 1.0,
+      "_src": "planner_planner_executeplanasync",
+      "_tgt": "planner_planner_handleoperation",
+      "source": "planner_planner_executeplanasync",
+      "target": "planner_planner_handleoperation",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Planner\\Planner.cs",
+      "source_location": "L72",
+      "weight": 1.0,
+      "_src": "planner_planner_handleoperation",
+      "_tgt": "planner_planner_createresult",
+      "source": "planner_planner_handleoperation",
+      "target": "planner_planner_createresult",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Planner\\Planner.cs",
+      "source_location": "L99",
+      "weight": 1.0,
+      "_src": "planner_planner_handleoperation",
+      "_tgt": "planner_planner_resolvealiasesasync",
+      "source": "planner_planner_handleoperation",
+      "target": "planner_planner_resolvealiasesasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Planner\\Planner.cs",
+      "source_location": "L120",
+      "weight": 1.0,
+      "_src": "planner_planner_handleoperation",
+      "_tgt": "planner_planner_semanticsearchasync",
+      "source": "planner_planner_handleoperation",
+      "target": "planner_planner_semanticsearchasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Planner\\Planner.cs",
+      "source_location": "L168",
+      "weight": 1.0,
+      "_src": "planner_planner_resolvealiasesasync",
+      "_tgt": "planner_planner_resolvealiasasync",
+      "source": "planner_planner_resolvealiasesasync",
+      "target": "planner_planner_resolvealiasasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Retrieval\\RerankerService.cs",
+      "source_location": "L6",
+      "weight": 1.0,
+      "_src": "chatbot_engine_retrieval_rerankerservice_cs",
+      "_tgt": "rerankerservice_chatbot_engine_retrieval",
+      "source": "chatbot_engine_retrieval_rerankerservice_cs",
+      "target": "rerankerservice_chatbot_engine_retrieval",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Retrieval\\RerankerService.cs",
+      "source_location": "L8",
+      "weight": 1.0,
+      "_src": "chatbot_engine_retrieval_rerankerservice_cs",
+      "_tgt": "rerankerservice_rerankingservice",
+      "source": "chatbot_engine_retrieval_rerankerservice_cs",
+      "target": "rerankerservice_rerankingservice",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Retrieval\\RerankerService.cs",
+      "source_location": "L79",
+      "weight": 1.0,
+      "_src": "chatbot_engine_retrieval_rerankerservice_cs",
+      "_tgt": "rerankerservice_rerankrequest",
+      "source": "chatbot_engine_retrieval_rerankerservice_cs",
+      "target": "rerankerservice_rerankrequest",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Retrieval\\RerankerService.cs",
+      "source_location": "L91",
+      "weight": 1.0,
+      "_src": "chatbot_engine_retrieval_rerankerservice_cs",
+      "_tgt": "rerankerservice_queryobject",
+      "source": "chatbot_engine_retrieval_rerankerservice_cs",
+      "target": "rerankerservice_queryobject",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Retrieval\\RerankerService.cs",
+      "source_location": "L97",
+      "weight": 1.0,
+      "_src": "chatbot_engine_retrieval_rerankerservice_cs",
+      "_tgt": "rerankerservice_passage",
+      "source": "chatbot_engine_retrieval_rerankerservice_cs",
+      "target": "rerankerservice_passage",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Retrieval\\RerankerService.cs",
+      "source_location": "L104",
+      "weight": 1.0,
+      "_src": "chatbot_engine_retrieval_rerankerservice_cs",
+      "_tgt": "rerankerservice_rerankresponse",
+      "source": "chatbot_engine_retrieval_rerankerservice_cs",
+      "target": "rerankerservice_rerankresponse",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Retrieval\\RerankerService.cs",
+      "source_location": "L110",
+      "weight": 1.0,
+      "_src": "chatbot_engine_retrieval_rerankerservice_cs",
+      "_tgt": "rerankerservice_rerankresult",
+      "source": "chatbot_engine_retrieval_rerankerservice_cs",
+      "target": "rerankerservice_rerankresult",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Retrieval\\RerankerService.cs",
+      "source_location": "L21",
+      "weight": 1.0,
+      "_src": "rerankerservice_rerankingservice",
+      "_tgt": "rerankerservice_rerankingservice_rerankasync",
+      "source": "rerankerservice_rerankingservice",
+      "target": "rerankerservice_rerankingservice_rerankasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Retrieval\\RetirevalService.cs",
+      "source_location": "L12",
+      "weight": 1.0,
+      "_src": "chatbot_engine_retrieval_retirevalservice_cs",
+      "_tgt": "retirevalservice_chatbot_engine_retrieval",
+      "source": "chatbot_engine_retrieval_retirevalservice_cs",
+      "target": "retirevalservice_chatbot_engine_retrieval",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Retrieval\\RetirevalService.cs",
+      "source_location": "L14",
+      "weight": 1.0,
+      "_src": "chatbot_engine_retrieval_retirevalservice_cs",
+      "_tgt": "retirevalservice_retirevalservice",
+      "source": "chatbot_engine_retrieval_retirevalservice_cs",
+      "target": "retirevalservice_retirevalservice",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Retrieval\\RetirevalService.cs",
+      "source_location": "L25",
+      "weight": 1.0,
+      "_src": "retirevalservice_retirevalservice",
+      "_tgt": "retirevalservice_retirevalservice_findaliasesasync",
+      "source": "retirevalservice_retirevalservice",
+      "target": "retirevalservice_retirevalservice_findaliasesasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Retrieval\\RetirevalService.cs",
+      "source_location": "L44",
+      "weight": 1.0,
+      "_src": "retirevalservice_retirevalservice",
+      "_tgt": "retirevalservice_retirevalservice_semanticsearchasync",
+      "source": "retirevalservice_retirevalservice",
+      "target": "retirevalservice_retirevalservice_semanticsearchasync",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Utilities\\TextChunker.cs",
+      "source_location": "L5",
+      "weight": 1.0,
+      "_src": "chatbot_engine_utilities_textchunker_cs",
+      "_tgt": "textchunker_chatbot_engine_utilities",
+      "source": "chatbot_engine_utilities_textchunker_cs",
+      "target": "textchunker_chatbot_engine_utilities",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Utilities\\TextChunker.cs",
+      "source_location": "L7",
+      "weight": 1.0,
+      "_src": "chatbot_engine_utilities_textchunker_cs",
+      "_tgt": "textchunker_textchunker",
+      "source": "chatbot_engine_utilities_textchunker_cs",
+      "target": "textchunker_textchunker",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "ChatBot.Engine\\Utilities\\TextChunker.cs",
+      "source_location": "L9",
+      "weight": 1.0,
+      "_src": "textchunker_textchunker",
+      "_tgt": "textchunker_textchunker_chunk",
+      "source": "textchunker_textchunker",
+      "target": "textchunker_textchunker_chunk",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "conceptually_related_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": null,
+      "weight": 1.0,
+      "_src": "filelist_chatbot_engine_project",
+      "_tgt": "readme_smart_islamic_chat_bot",
+      "source": "readme_smart_islamic_chat_bot",
+      "target": "filelist_chatbot_engine_project"
+    },
+    {
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 1",
+      "weight": 1.0,
+      "_src": "filelist_chatbot_engine_project",
+      "_tgt": "target_net10",
+      "source": "filelist_chatbot_engine_project",
+      "target": "target_net10"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 12",
+      "weight": 1.0,
+      "_src": "filelist_chatbot_engine_project",
+      "_tgt": "dep_microsoft_extensions_ai",
+      "source": "filelist_chatbot_engine_project",
+      "target": "dep_microsoft_extensions_ai"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 14",
+      "weight": 1.0,
+      "_src": "filelist_chatbot_engine_project",
+      "_tgt": "dep_microsoft_extensions_ai_openai",
+      "source": "filelist_chatbot_engine_project",
+      "target": "dep_microsoft_extensions_ai_openai"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 30",
+      "weight": 1.0,
+      "_src": "filelist_chatbot_engine_project",
+      "_tgt": "dep_openai_sdk",
+      "source": "filelist_chatbot_engine_project",
+      "target": "dep_openai_sdk"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 49",
+      "weight": 1.0,
+      "_src": "filelist_chatbot_engine_project",
+      "_tgt": "dep_entity_framework_core",
+      "source": "filelist_chatbot_engine_project",
+      "target": "dep_entity_framework_core"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 60",
+      "weight": 1.0,
+      "_src": "filelist_chatbot_engine_project",
+      "_tgt": "dep_npgsql",
+      "source": "filelist_chatbot_engine_project",
+      "target": "dep_npgsql"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 61",
+      "weight": 1.0,
+      "_src": "filelist_chatbot_engine_project",
+      "_tgt": "dep_npgsql_efcore_postgresql",
+      "source": "filelist_chatbot_engine_project",
+      "target": "dep_npgsql_efcore_postgresql"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 62",
+      "weight": 1.0,
+      "_src": "filelist_chatbot_engine_project",
+      "_tgt": "dep_pgvector",
+      "source": "filelist_chatbot_engine_project",
+      "target": "dep_pgvector"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 63",
+      "weight": 1.0,
+      "_src": "filelist_chatbot_engine_project",
+      "_tgt": "dep_pgvector_efcore",
+      "source": "filelist_chatbot_engine_project",
+      "target": "dep_pgvector_efcore"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 59",
+      "weight": 1.0,
+      "_src": "filelist_chatbot_engine_project",
+      "_tgt": "dep_newtonsoft_json",
+      "source": "filelist_chatbot_engine_project",
+      "target": "dep_newtonsoft_json"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 33",
+      "weight": 1.0,
+      "_src": "filelist_chatbot_engine_project",
+      "_tgt": "dep_system_numerics_tensors",
+      "source": "filelist_chatbot_engine_project",
+      "target": "dep_system_numerics_tensors"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 41",
+      "weight": 1.0,
+      "_src": "filelist_chatbot_engine_project",
+      "_tgt": "dep_humanizer",
+      "source": "filelist_chatbot_engine_project",
+      "target": "dep_humanizer"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 7",
+      "weight": 1.0,
+      "_src": "filelist_chatbot_engine_project",
+      "_tgt": "config_appsettings",
+      "source": "filelist_chatbot_engine_project",
+      "target": "config_appsettings"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 14",
+      "weight": 1.0,
+      "_src": "dep_microsoft_extensions_ai_openai",
+      "_tgt": "dep_microsoft_extensions_ai",
+      "source": "dep_microsoft_extensions_ai",
+      "target": "dep_microsoft_extensions_ai_openai"
+    },
+    {
+      "relation": "conceptually_related_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.75,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": null,
+      "weight": 1.0,
+      "_src": "dep_system_numerics_tensors",
+      "_tgt": "dep_microsoft_extensions_ai",
+      "source": "dep_microsoft_extensions_ai",
+      "target": "dep_system_numerics_tensors"
+    },
+    {
+      "relation": "conceptually_related_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.65,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": null,
+      "weight": 1.0,
+      "_src": "dep_microsoft_extensions_ai",
+      "_tgt": "dep_entity_framework_core",
+      "source": "dep_microsoft_extensions_ai",
+      "target": "dep_entity_framework_core"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 14",
+      "weight": 1.0,
+      "_src": "dep_microsoft_extensions_ai_openai",
+      "_tgt": "dep_openai_sdk",
+      "source": "dep_microsoft_extensions_ai_openai",
+      "target": "dep_openai_sdk"
+    },
+    {
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.9,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": null,
+      "weight": 1.0,
+      "_src": "dep_npgsql",
+      "_tgt": "dep_entity_framework_core",
+      "source": "dep_entity_framework_core",
+      "target": "dep_npgsql"
+    },
+    {
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 61",
+      "weight": 1.0,
+      "_src": "dep_npgsql_efcore_postgresql",
+      "_tgt": "dep_entity_framework_core",
+      "source": "dep_entity_framework_core",
+      "target": "dep_npgsql_efcore_postgresql"
+    },
+    {
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 63",
+      "weight": 1.0,
+      "_src": "dep_pgvector_efcore",
+      "_tgt": "dep_entity_framework_core",
+      "source": "dep_entity_framework_core",
+      "target": "dep_pgvector_efcore"
+    },
+    {
+      "relation": "references",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 40",
+      "weight": 1.0,
+      "_src": "generated_efcorenpgsqlpgvector",
+      "_tgt": "dep_entity_framework_core",
+      "source": "dep_entity_framework_core",
+      "target": "generated_efcorenpgsqlpgvector"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 61",
+      "weight": 1.0,
+      "_src": "dep_npgsql_efcore_postgresql",
+      "_tgt": "dep_npgsql",
+      "source": "dep_npgsql",
+      "target": "dep_npgsql_efcore_postgresql"
+    },
+    {
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 63",
+      "weight": 1.0,
+      "_src": "dep_pgvector_efcore",
+      "_tgt": "dep_pgvector",
+      "source": "dep_pgvector",
+      "target": "dep_pgvector_efcore"
+    },
+    {
+      "relation": "conceptually_related_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.7,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": null,
+      "weight": 1.0,
+      "_src": "dep_pgvector",
+      "_tgt": "dep_system_numerics_tensors",
+      "source": "dep_pgvector",
+      "target": "dep_system_numerics_tensors"
+    },
+    {
+      "relation": "references",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt",
+      "source_location": "line 40",
+      "weight": 1.0,
+      "_src": "generated_efcorenpgsqlpgvector",
+      "_tgt": "dep_pgvector_efcore",
+      "source": "dep_pgvector_efcore",
+      "target": "generated_efcorenpgsqlpgvector"
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "rag_vector_search_pipeline",
+      "label": "RAG Vector Search Pipeline",
+      "nodes": [
+        "dep_entity_framework_core",
+        "dep_npgsql_efcore_postgresql",
+        "dep_pgvector",
+        "dep_pgvector_efcore",
+        "dep_system_numerics_tensors"
+      ],
+      "relation": "participate_in",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt"
+    },
+    {
+      "id": "openai_llm_integration",
+      "label": "OpenAI LLM Integration Stack",
+      "nodes": [
+        "dep_microsoft_extensions_ai",
+        "dep_microsoft_extensions_ai_openai",
+        "dep_openai_sdk",
+        "dep_system_numerics_tensors"
+      ],
+      "relation": "form",
+      "confidence": "INFERRED",
+      "confidence_score": 0.9,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt"
+    },
+    {
+      "id": "postgresql_data_layer",
+      "label": "PostgreSQL Data Access Layer",
+      "nodes": [
+        "dep_npgsql",
+        "dep_npgsql_efcore_postgresql",
+        "dep_entity_framework_core",
+        "generated_efcorenpgsqlpgvector"
+      ],
+      "relation": "implement",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "ChatBot.Engine/obj/Debug/net10.0/ChatBot.Engine.csproj.FileListAbsolute.txt"
+    }
+  ]
+}

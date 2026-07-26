@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.AI;
+﻿using ChatBot.Engine.Configuration;
+using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using System;
 using System.ClientModel;
@@ -28,9 +29,9 @@ namespace ChatBot.Engine.ChatClients
                 ["truncate"] = "END"
             }
         };
-        public EmbeddingGenerator(IConfiguration configuration) : base(configuration)
+        public EmbeddingGenerator(AIConfig configuration) : base(configuration)
         {
-            Model = configuration.GetValue<string>("NvidiaAI:EmbeddingModel");
+            Model = configuration.EmbeddingModel;
             embeddingGenerator = openAIClient
                                 .GetEmbeddingClient(Model)
                                 .AsIEmbeddingGenerator();

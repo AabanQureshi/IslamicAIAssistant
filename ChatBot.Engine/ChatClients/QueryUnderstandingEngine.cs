@@ -1,4 +1,5 @@
-﻿using ChatBot.Engine.Models;
+﻿using ChatBot.Engine.Configuration;
+using ChatBot.Engine.Models;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using System.Diagnostics;
@@ -9,10 +10,10 @@ namespace ChatBot.Engine.ChatClients
     {
         private readonly IChatClient chatClient;
         private readonly Stopwatch sw = new();
-        public QueryUnderstandingEngine(IConfiguration configuration) : base(configuration)
+        public QueryUnderstandingEngine(AIConfig configuration) : base(configuration)
         {
             chatClient = openAIClient
-                        .GetChatClient(configuration.GetValue<string>("NvidiaAI:QUModel"))
+                        .GetChatClient(configuration.QUEModel)
                         .AsIChatClient();
         }
 

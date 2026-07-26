@@ -13,15 +13,18 @@ public sealed class Planner
     private readonly Repository _repository;
     private readonly ContextBuilder _contextBuilder;
     private readonly RetirevalService _retirevalService;
+    private readonly RerankingService _rerankingService;
 
     public Planner(
         Repository repository,
         ContextBuilder contextBuilder,
-        RetirevalService retirevalService)
+        RetirevalService retirevalService,
+        RerankingService rerankingService)
     {
         _repository = repository;
         _contextBuilder = contextBuilder;
         _retirevalService = retirevalService;
+        _rerankingService = rerankingService;
     }
 
     public async Task<string> ExecutePlanAsync(
@@ -216,7 +219,13 @@ public sealed class Planner
                 sourceType,
                cancellationToken: cancellationToken)
             .ConfigureAwait(false);
-
+        if (results.Count > 20)
+        {
+            results = await _rerankingService.RerankAsync(
+                elaboratedQuery,
+                results,
+                cancellationToken);
+        }
         if (language != QueryLanguage.English)
         {
             await _repository

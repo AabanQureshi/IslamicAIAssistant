@@ -15,6 +15,7 @@ namespace ChatBot.Engine.Retrieval
     {
         private readonly IslamicDbContext _context;
         private readonly EmbeddingGenerator _embeddingGenerator;
+        private const double threshold = 0.5;
 
         public RetirevalService(IslamicDbContext context, EmbeddingGenerator embeddingGenerator)
         {
@@ -31,7 +32,7 @@ namespace ChatBot.Engine.Retrieval
             var result = await _context.Embeddings
                 .Where(x =>
                     x.Sourcetype == sourceType.ToString() &&
-                    x.Vector.CosineDistance(vector) <= 0.4)
+                    x.Vector.CosineDistance(vector) <= threshold)
                 .OrderBy(x => x.Vector.CosineDistance(vector))
                 .AsNoTracking()
                 .Select(x => x.Sourceid)
@@ -40,7 +41,7 @@ namespace ChatBot.Engine.Retrieval
 
             return result == 0 ? null : result;
         }
-        public async Task<List<EmbeddingRetrievalContent>> SemanticSearchAsync(string query, EmbeddingSourceType sourceType, int topK = 10, CancellationToken cancellationToken = default)
+        public async Task<List<EmbeddingRetrievalContent>> SemanticSearchAsync(string query, EmbeddingSourceType sourceType, CancellationToken cancellationToken = default)
         {
             var queryVector = await _embeddingGenerator.EmbedQueryAsync(query, cancellationToken)
                 .ConfigureAwait(false);
@@ -50,9 +51,8 @@ namespace ChatBot.Engine.Retrieval
             var results = await _context.Embeddings
                 .Where(x =>
                     x.Sourcetype == sourceType.ToString() &&
-                    x.Vector.CosineDistance(vector) <= 0.4)
+                    x.Vector.CosineDistance(vector) <= threshold)
                 .OrderBy(x => x.Vector.CosineDistance(vector))
-                .Take(topK * 3)
                 .AsNoTracking()
                 .Select(x => new
                 {
@@ -66,7 +66,6 @@ namespace ChatBot.Engine.Retrieval
             return results
                 .GroupBy(x => x.SourceId)
                 .Select(g => g.MinBy(x => x.Distance)!)
-                .Take(topK)
                 .Select(x => new EmbeddingRetrievalContent
                 {
                     SourceId = x.SourceId,

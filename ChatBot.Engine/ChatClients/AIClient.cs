@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using ChatBot.Engine.Configuration;
+using Microsoft.Extensions.Configuration;
 using Npgsql.Internal;
 using OpenAI;
 using System;
@@ -11,11 +12,11 @@ namespace ChatBot.Engine.ChatClients
     public abstract class AIClient
     {
         protected OpenAIClient openAIClient;
-        protected AIClient(IConfiguration configuration)
+        protected AIClient(AIConfig configuration)
         {
             openAIClient = new OpenAIClient(
-                new ApiKeyCredential(configuration.GetValue<string>("NvidiaAI:ApiKey")),
-                new OpenAIClientOptions { Endpoint = new Uri(configuration.GetValue<string>("NvidiaAI:BaseUrl")) }
+                new ApiKeyCredential(configuration.ApiKey),
+                new OpenAIClientOptions { Endpoint = new Uri(configuration.BaseUrl) }
                 );
         }
 

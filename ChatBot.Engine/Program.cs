@@ -1,5 +1,6 @@
 ﻿using ChatBot.Engine.Builder;
 using ChatBot.Engine.ChatClients;
+using ChatBot.Engine.Configuration;
 using ChatBot.Engine.Data;
 using ChatBot.Engine.Ingestion;
 using ChatBot.Engine.Models;
@@ -12,12 +13,20 @@ using Microsoft.Extensions.Configuration;
 using Npgsql;
 using Pgvector;
 using Pgvector.EntityFrameworkCore;
+using System.ClientModel.Primitives;
+using System.Diagnostics;
 using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 var config = new ConfigurationBuilder()
             .AddJsonFile("appsettings.json")
             .Build();
-
+var localAiConfig = config
+                    .GetSection("NvidiaAI")
+                    //.GetSection("LocalAI")
+                    .Get<AIConfig>()!;
+var NvidiaAiConfig = config
+                    .GetSection("NvidiaAI")
+                    .Get<AIConfig>()!;
 
 #region DB INSTANCIATION AND CONFIGURATION
 var dataSourceBuilder = new NpgsqlDataSourceBuilder(
@@ -34,26 +43,27 @@ IslamicDbContext islamicDbContext = new(options);
 #endregion
 
 #region CONFIGURATION OF SERVICES
-QueryUnderstandingEngine queryUnderstandingEngine = new(config);
+QueryUnderstandingEngine queryUnderstandingEngine = new(localAiConfig);
 Repository repository = new(islamicDbContext);
 ContextBuilder contextBuilder = new();
-RetirevalService retirevalService = new(islamicDbContext, new EmbeddingGenerator(config));
-Planner planner = new(repository, contextBuilder, retirevalService);
-ChatClient chatClient = new(config);
-EmbeddingGenerator embeddingGenerator = new(config);
+EmbeddingGenerator embeddingGenerator = new(NvidiaAiConfig);
+RetirevalService retirevalService = new(islamicDbContext, embeddingGenerator);
+RerankingService rerankingService = new(localAiConfig);
+Planner planner = new(repository, contextBuilder, retirevalService, rerankingService);
+ChatClient chatClient = new(localAiConfig);
 IngestionService ingestionService = new IngestionService(islamicDbContext, embeddingGenerator);
 #endregion
 #region INGESTION EMBEDDINGS
-List<EmbeddingSourceType> embeddingSourceTypes =
-    [
-        EmbeddingSourceType.Ayah,
-        EmbeddingSourceType.Hadith,
-        EmbeddingSourceType.HadithBook,
-        EmbeddingSourceType.Surah,
-        EmbeddingSourceType.Scholar,
-        EmbeddingSourceType.HadithChapter,
-        //EmbeddingSourceType.Tafsir
-    ];
+//List<EmbeddingSourceType> embeddingSourceTypes =
+//    [
+//        EmbeddingSourceType.Ayah,
+//        //EmbeddingSourceType.Hadith,
+//        //EmbeddingSourceType.HadithBook,
+//        //EmbeddingSourceType.Surah,
+//        //EmbeddingSourceType.Scholar,
+//        //EmbeddingSourceType.HadithChapter,
+//        //EmbeddingSourceType.Tafsir
+//    ];
 //await ingestionService.RunAsync(embeddingSourceTypes, CancellationToken.None).ConfigureAwait(false);
 #endregion
 #region SAMPLE QUERIES
@@ -177,57 +187,68 @@ List<string> sampleQueries =
     //"What is the longest Surah in the Quran?",
     //"What is the shortest Surah in the Quran?"
 ];
+await main();
 
 
-//Console.Write("User Query: ");
-//QueryUnderstandingResult result = new();
-//foreach (var query in sampleQueries)
-//{
-//    Console.WriteLine(query);
-//    Console.WriteLine();
-
-//    Console.WriteLine("QueryUnderstandingEngine is Interpreting the User Query /n");
-//    Console.WriteLine();
-//    result = await queryUnderstandingEngine.UnderstandQueryAsync(query, CancellationToken.None);
-//    Console.WriteLine($"Result: Elaborated Query: {result.Retrieval.ElaboratedQuery}");
-//    Console.WriteLine();
-//    Console.WriteLine("Planner is Planning the Workflow based on the Query Understanding Result /n");
-//    Console.WriteLine();
-//    var context = await planner.ExecutePlanAsync(result, CancellationToken.None);
-//    Console.WriteLine("Planner Planned the Workflow and Executed.......");
-//    Console.WriteLine("ContextBuilder, Built the Context:");
-//    Console.WriteLine();
-//    Console.WriteLine(context);
-//    Console.WriteLine();
-//    Console.WriteLine("Giving Context To Chat Client........");
-//    Console.WriteLine();
-//    await chatClient.GenerateStreamingResponseAsync(context, result.Operation, Console.OpenStandardOutput(), CancellationToken.None);
-//    Console.WriteLine();
-//    Console.WriteLine();
-//    Console.WriteLine();
-//    Console.WriteLine();
-//}
 #endregion
-foreach (var sampleQuery in sampleQueries)
-{
-    Console.WriteLine(sampleQuery);
-    var queryVector = await embeddingGenerator.EmbedQueryAsync(sampleQuery)
-                .ConfigureAwait(false);
+//foreach (var sampleQuery in sampleQueries)
+//{
+//    Console.WriteLine(sampleQuery);
+//    var queryVector = await embeddingGenerator.EmbedQueryAsync(sampleQuery)
+//                .ConfigureAwait(false);
 
-    var vector = new Pgvector.Vector(queryVector);
-    var results = await islamicDbContext.Embeddings
-        .Where(x => x.Sourcetype == EmbeddingSourceType.Ayah.ToString())
-        .OrderBy(x => x.Vector.CosineDistance(vector))
-        .Select(x => new
-        {
-            x.Sourceid,
-            x.Content,
-            Distance = x.Vector.CosineDistance(vector)
-        })
-        .Take(9)
-        .ToListAsync();
-    foreach (var item in results)
+//    var vector = new Pgvector.Vector(queryVector);
+//    var results = await islamicDbContext.Embeddings
+//        .Where(x => x.Sourcetype == EmbeddingSourceType.Ayah.ToString())
+//        .OrderBy(x => x.Vector.CosineDistance(vector))
+//        .Select(x => new
+//        {
+//            x.Sourceid,
+//            x.Content,
+//            Distance = x.Vector.CosineDistance(vector)
+//        })
+//        .Take(9)
+//        .ToListAsync();
+//    foreach (var item in results)
+//    {
+//        Console.WriteLine($"{item.Sourceid} | {item.Distance:F4} | {new string(item.Content.Take(50).ToArray())}");
+//    }
+//}
+//Stopwatch sw = new();
+//sw.Start();
+//await chatClient.GenerateStreamingResponseAsync("Hello",QueryOperation.Greeting,Console.OpenStandardError(),CancellationToken.None);
+////await queryUnderstandingEngine.UnderstandQueryAsync("Hello",CancellationToken.None);
+//sw.Stop();
+//Console.WriteLine($"Time {sw.Elapsed.TotalSeconds} secs");
+
+async Task main()
+{
+    Console.Write("User Query: ");
+    QueryUnderstandingResult result = new();
+    foreach (var query in sampleQueries)
     {
-        Console.WriteLine($"{item.Sourceid} | {item.Distance:F4} | {item.Content}");
+        Console.WriteLine(query);
+        Console.WriteLine();
+
+        Console.WriteLine("QueryUnderstandingEngine is Interpreting the User Query /n");
+        Console.WriteLine();
+        result = await queryUnderstandingEngine.UnderstandQueryAsync(query, CancellationToken.None);
+        Console.WriteLine($"Result: Elaborated Query: {result.Retrieval.ElaboratedQuery}");
+        Console.WriteLine();
+        Console.WriteLine("Planner is Planning the Workflow based on the Query Understanding Result /n");
+        Console.WriteLine();
+        var context = await planner.ExecutePlanAsync(result, CancellationToken.None);
+        Console.WriteLine("Planner Planned the Workflow and Executed.......");
+        Console.WriteLine("ContextBuilder, Built the Context:");
+        Console.WriteLine();
+        Console.WriteLine(context);
+        Console.WriteLine();
+        Console.WriteLine("Giving Context To Chat Client........");
+        Console.WriteLine();
+        await chatClient.GenerateStreamingResponseAsync(context, result.Operation, Console.OpenStandardOutput(), CancellationToken.None);
+        Console.WriteLine();
+        Console.WriteLine();
+        Console.WriteLine();
+        Console.WriteLine();
     }
 }
