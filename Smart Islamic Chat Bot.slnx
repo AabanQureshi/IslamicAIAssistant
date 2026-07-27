@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="ChatBot.Engine/ChatBot.Engine.csproj" />
+  <Project Path="IslamCopilot.Core/IslamCopilot.Core.csproj" Id="0cd50e1f-ea05-4c5d-a397-749d093276fc" />
 </Solution>

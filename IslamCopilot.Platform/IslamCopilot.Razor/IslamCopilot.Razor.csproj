@@ -1,0 +1,22 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\IslamCopilot.Base\IslamCopilot.Framework\IslamCopilot.Framework.csproj" />
+	<ProjectReference Include="..\IslamCopilot.Client.Shared\IslamCopilot.Client.Shared.csproj" />
+    <ProjectReference Include="..\IslamCopilot.ServiceContracts\IslamCopilot.ServiceContracts.csproj" />
+  </ItemGroup>
+
+  <!-- UI Framework Packages -->
+  
+
+  
+
+  
+
+</Project>

@@ -1,0 +1,4 @@
+CLAUDE.md
+IslamCopilot.Common\IslamCopilot.Common\readme.md
+IslamCopilot.HybridApp\Resources\Raw\AboutAssets.txt
+IslamCopilot.WebPortal\IslamCopilot.WebPortal\TAILWIND_README.md

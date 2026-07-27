@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\IslamCopilot.Base\IslamCopilot.Framework\IslamCopilot.Framework.csproj" />
+    <ProjectReference Include="..\..\IslamCopilot.Common\IslamCopilot.Common\IslamCopilot.Common.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,21 +1,15 @@
-﻿using ChatBot.Engine.Builder;
-using ChatBot.Engine.ChatClients;
-using ChatBot.Engine.Configuration;
-using ChatBot.Engine.Data;
-using ChatBot.Engine.Ingestion;
-using ChatBot.Engine.Models;
-using ChatBot.Engine.Models.Enums;
-using ChatBot.Engine.Planner;
-using ChatBot.Engine.Retrieval;
+﻿using IslamCopilot.Core.Builder;
+using IslamCopilot.Core.ChatClients;
+using IslamCopilot.Core.Configuration;
+using IslamCopilot.Core.Data;
+using IslamCopilot.Core.Ingestion;
+using IslamCopilot.Core.Models;
+using IslamCopilot.Core.Planner;
+using IslamCopilot.Core.Planner.Strategies;
+using IslamCopilot.Core.Retrieval;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Configuration;
 using Npgsql;
-using Pgvector;
-using Pgvector.EntityFrameworkCore;
-using System.ClientModel.Primitives;
-using System.Diagnostics;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 var config = new ConfigurationBuilder()
             .AddJsonFile("appsettings.json")
@@ -49,7 +43,21 @@ ContextBuilder contextBuilder = new();
 EmbeddingGenerator embeddingGenerator = new(NvidiaAiConfig);
 RetirevalService retirevalService = new(islamicDbContext, embeddingGenerator);
 RerankingService rerankingService = new(localAiConfig);
-Planner planner = new(repository, contextBuilder, retirevalService, rerankingService);
+AliasCache aliasCache = new();
+
+// Pipeline components
+ResourceEstimator estimator = new(repository, retirevalService);
+StrategySelector strategySelector = new();
+var strategies = new Dictionary<ProcessingStrategy, IProcessingStrategy>
+{
+    [ProcessingStrategy.Direct] = new DirectStrategy(contextBuilder),
+    [ProcessingStrategy.Ranked] = new RankedStrategy(contextBuilder),
+    [ProcessingStrategy.Categorized] = new CategorizedStrategy(),
+    [ProcessingStrategy.Structured] = new StructuredStrategy(),
+};
+
+Planner planner = new(repository, contextBuilder, retirevalService, rerankingService,
+    estimator, strategySelector, strategies, aliasCache);
 ChatClient chatClient = new(localAiConfig);
 IngestionService ingestionService = new IngestionService(islamicDbContext, embeddingGenerator);
 #endregion
@@ -65,6 +73,9 @@ IngestionService ingestionService = new IngestionService(islamicDbContext, embed
 //        //EmbeddingSourceType.Tafsir
 //    ];
 //await ingestionService.RunAsync(embeddingSourceTypes, CancellationToken.None).ConfigureAwait(false);
+
+// Run once to remove embeddings whose hadith is only a chain-reference
+//await ingestionService.CleanupChainReferenceEmbeddingsAsync(CancellationToken.None).ConfigureAwait(false);
 #endregion
 #region SAMPLE QUERIES
 
@@ -125,7 +136,7 @@ List<string> sampleQueries =
     //"Show all hadiths from Sahih al-Bukhari.",
     //"Show hadiths from the Book of Prayer.",
     //"Find hadiths about Zakat.",
-    "Find verses mentioning Musa.",
+    //"Find verses mentioning Musa.",
     //"Find verses mentioning Maryam.",
     //"Find verses mentioning Isa.",
     //"Find hadiths mentioning intention.",
@@ -177,7 +188,7 @@ List<string> sampleQueries =
     //"Ayatul Kursi kis juz mein hai?",
     //"Bukhari ki pehli hadith dikhao.",
     //"Namaz ke mutaliq Quran kya kehta hai?",
-    //"Roza ke bare mein authentic hadith batao.",
+    "Roza ke bare mein authentic hadith batao.",
     //"Tell me about patience in Islam.",
     //"I want Quran verses about depression.",
     //"Which Surah talks about Prophet Yusuf?",
@@ -187,39 +198,9 @@ List<string> sampleQueries =
     //"What is the longest Surah in the Quran?",
     //"What is the shortest Surah in the Quran?"
 ];
+#endregion
 await main();
 
-
-#endregion
-//foreach (var sampleQuery in sampleQueries)
-//{
-//    Console.WriteLine(sampleQuery);
-//    var queryVector = await embeddingGenerator.EmbedQueryAsync(sampleQuery)
-//                .ConfigureAwait(false);
-
-//    var vector = new Pgvector.Vector(queryVector);
-//    var results = await islamicDbContext.Embeddings
-//        .Where(x => x.Sourcetype == EmbeddingSourceType.Ayah.ToString())
-//        .OrderBy(x => x.Vector.CosineDistance(vector))
-//        .Select(x => new
-//        {
-//            x.Sourceid,
-//            x.Content,
-//            Distance = x.Vector.CosineDistance(vector)
-//        })
-//        .Take(9)
-//        .ToListAsync();
-//    foreach (var item in results)
-//    {
-//        Console.WriteLine($"{item.Sourceid} | {item.Distance:F4} | {new string(item.Content.Take(50).ToArray())}");
-//    }
-//}
-//Stopwatch sw = new();
-//sw.Start();
-//await chatClient.GenerateStreamingResponseAsync("Hello",QueryOperation.Greeting,Console.OpenStandardError(),CancellationToken.None);
-////await queryUnderstandingEngine.UnderstandQueryAsync("Hello",CancellationToken.None);
-//sw.Stop();
-//Console.WriteLine($"Time {sw.Elapsed.TotalSeconds} secs");
 
 async Task main()
 {
@@ -230,18 +211,34 @@ async Task main()
         Console.WriteLine(query);
         Console.WriteLine();
 
-        Console.WriteLine("QueryUnderstandingEngine is Interpreting the User Query /n");
+        // ── Phase 0: QUE ──
+        Console.WriteLine("QueryUnderstandingEngine is Interpreting the User Query...");
         Console.WriteLine();
         result = await queryUnderstandingEngine.UnderstandQueryAsync(query, CancellationToken.None);
-        Console.WriteLine($"Result: Elaborated Query: {result.Retrieval.ElaboratedQuery}");
+        Console.WriteLine($"Result: Intent={result.Intent}, Operation={result.Operation}, Elaborated={result.Retrieval.ElaboratedQuery}");
         Console.WriteLine();
-        Console.WriteLine("Planner is Planning the Workflow based on the Query Understanding Result /n");
+
+        // ── Pipeline ──
+        var (context, telemetry, statusMessage) = await planner.ExecutePlanAsync(result, CancellationToken.None);
+
+        // Write status preamble if provided (makes the system feel responsive)
+        if (statusMessage is not null)
+        {
+            Console.Write(statusMessage);
+            Console.WriteLine(" done.");
+        }
+        else
+        {
+            Console.WriteLine("Planner executed the workflow.");
+        }
+
+        // Display telemetry
+        Console.WriteLine("Pipeline telemetry: " + telemetry);
         Console.WriteLine();
-        var context = await planner.ExecutePlanAsync(result, CancellationToken.None);
-        Console.WriteLine("Planner Planned the Workflow and Executed.......");
+
         Console.WriteLine("ContextBuilder, Built the Context:");
         Console.WriteLine();
-        Console.WriteLine(context);
+        Console.WriteLine("(context omitted for readability — see strategy output above)");
         Console.WriteLine();
         Console.WriteLine("Giving Context To Chat Client........");
         Console.WriteLine();

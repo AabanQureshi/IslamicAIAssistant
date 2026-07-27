@@ -1,0 +1,1078 @@
+{
+  "nodes": [
+    {
+      "id": "claude_project_overview",
+      "label": "Smart Islamic Chat Bot Project Overview",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "Project Overview",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "claude_architecture",
+      "label": "Architecture Description",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "claude_graphify_rule",
+      "label": "Graphify Update Rule",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "Rules",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "claude_chatclients",
+      "label": "ChatClients Component",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/ChatClients",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "claude_ingestion",
+      "label": "Ingestion Component",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Ingestion",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "claude_retrieval",
+      "label": "Retrieval Component",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Retrieval",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "claude_planner",
+      "label": "Planner Component",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Planner",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "claude_builder",
+      "label": "Builder Component",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Builder",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "claude_data",
+      "label": "Data Component",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Data",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "claude_models",
+      "label": "Models Component",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Models",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "claude_openai_embeddings",
+      "label": "OpenAI Embeddings",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "Project Overview",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "claude_pgvector",
+      "label": "pgvector Semantic Search",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "Project Overview",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "claude_postgresql",
+      "label": "PostgreSQL Database",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "Project Overview",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "claude_efcore",
+      "label": "Entity Framework Core",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "Project Overview",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "claude_msextensions_ai",
+      "label": "Microsoft.Extensions.AI",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "Project Overview",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "claude_quran_hadith",
+      "label": "Quran and Hadith Corpus",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "Project Overview",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "claude_ingestionservice",
+      "label": "IngestionService",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Ingestion",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "claude_retrievalservice",
+      "label": "RetrievalService",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Retrieval",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "claude_rerankerservice",
+      "label": "RerankerService",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Retrieval",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "claude_contextbuilder",
+      "label": "ContextBuilder",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Builder",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "claude_islamicdbcontext",
+      "label": "IslamicDbContext",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Data",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "claude_repository",
+      "label": "Repository (Data)",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Data",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "claude_queryunderstanding_client",
+      "label": "QueryUnderstanding Client",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/ChatClients",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "claude_planner_orchestration_rationale",
+      "label": "Planner Orchestration Rationale",
+      "file_type": "document",
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Planner",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "common_class_library",
+      "label": "IslamCopilot.Common Class Library",
+      "file_type": "document",
+      "source_file": "IslamCopilot.Common/IslamCopilot.Common/readme.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "common_enums",
+      "label": "Shared Enums",
+      "file_type": "document",
+      "source_file": "IslamCopilot.Common/IslamCopilot.Common/readme.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "common_enums_placement_rationale",
+      "label": "Enums Placement Rationale",
+      "file_type": "document",
+      "source_file": "IslamCopilot.Common/IslamCopilot.Common/readme.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "common_ui_razor_projects",
+      "label": "UI Razor and Client Shared Projects",
+      "file_type": "document",
+      "source_file": "IslamCopilot.Common/IslamCopilot.Common/readme.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "aboutassets_maui_asset",
+      "label": "MauiAsset Build Action",
+      "file_type": "document",
+      "source_file": "IslamCopilot.HybridApp/Resources/Raw/AboutAssets.txt",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "aboutassets_essentials_filesystem",
+      "label": "Essentials FileSystem.OpenAppPackageFileAsync",
+      "file_type": "document",
+      "source_file": "IslamCopilot.HybridApp/Resources/Raw/AboutAssets.txt",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "aboutassets_raw_resources",
+      "label": "Resources/Raw Asset Directory",
+      "file_type": "document",
+      "source_file": "IslamCopilot.HybridApp/Resources/Raw/AboutAssets.txt",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "tailwind_setup",
+      "label": "Tailwind CSS Setup",
+      "file_type": "document",
+      "source_file": "IslamCopilot.WebPortal/IslamCopilot.WebPortal/TAILWIND_README.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "tailwind_app_css_source",
+      "label": "Styles/app.css Source File",
+      "file_type": "document",
+      "source_file": "IslamCopilot.WebPortal/IslamCopilot.WebPortal/TAILWIND_README.md",
+      "source_location": "File Structure",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "tailwind_generated_css",
+      "label": "wwwroot/css/app.css Generated CSS",
+      "file_type": "document",
+      "source_file": "IslamCopilot.WebPortal/IslamCopilot.WebPortal/TAILWIND_README.md",
+      "source_location": "File Structure",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "tailwind_config_js",
+      "label": "tailwind.config.js",
+      "file_type": "document",
+      "source_file": "IslamCopilot.WebPortal/IslamCopilot.WebPortal/TAILWIND_README.md",
+      "source_location": "File Structure",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "tailwind_postcss_config",
+      "label": "postcss.config.js",
+      "file_type": "document",
+      "source_file": "IslamCopilot.WebPortal/IslamCopilot.WebPortal/TAILWIND_README.md",
+      "source_location": "File Structure",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "tailwind_package_json",
+      "label": "package.json (Tailwind)",
+      "file_type": "document",
+      "source_file": "IslamCopilot.WebPortal/IslamCopilot.WebPortal/TAILWIND_README.md",
+      "source_location": "File Structure",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "tailwind_forms_plugin",
+      "label": "@tailwindcss/forms Plugin",
+      "file_type": "document",
+      "source_file": "IslamCopilot.WebPortal/IslamCopilot.WebPortal/TAILWIND_README.md",
+      "source_location": "Plugins Included",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "tailwind_typography_plugin",
+      "label": "@tailwindcss/typography Plugin",
+      "file_type": "document",
+      "source_file": "IslamCopilot.WebPortal/IslamCopilot.WebPortal/TAILWIND_README.md",
+      "source_location": "Plugins Included",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "tailwind_aspectratio_plugin",
+      "label": "@tailwindcss/aspect-ratio Plugin",
+      "file_type": "document",
+      "source_file": "IslamCopilot.WebPortal/IslamCopilot.WebPortal/TAILWIND_README.md",
+      "source_location": "Plugins Included",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "tailwind_watcher",
+      "label": "Tailwind CSS Watcher (build-css)",
+      "file_type": "document",
+      "source_file": "IslamCopilot.WebPortal/IslamCopilot.WebPortal/TAILWIND_README.md",
+      "source_location": "Development",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "tailwind_prod_build",
+      "label": "Tailwind Production Build (build-css-prod)",
+      "file_type": "document",
+      "source_file": "IslamCopilot.WebPortal/IslamCopilot.WebPortal/TAILWIND_README.md",
+      "source_location": "Production Build",
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    },
+    {
+      "id": "readme_root",
+      "label": "Root README",
+      "file_type": "document",
+      "source_file": "README.md",
+      "source_location": null,
+      "source_url": null,
+      "captured_at": null,
+      "author": null,
+      "contributor": null
+    }
+  ],
+  "edges": [
+    {
+      "source": "claude_architecture",
+      "target": "claude_project_overview",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_architecture",
+      "target": "claude_chatclients",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_architecture",
+      "target": "claude_ingestion",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_architecture",
+      "target": "claude_retrieval",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_architecture",
+      "target": "claude_planner",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_architecture",
+      "target": "claude_builder",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_architecture",
+      "target": "claude_data",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_architecture",
+      "target": "claude_models",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_project_overview",
+      "target": "claude_openai_embeddings",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": "Project Overview",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_project_overview",
+      "target": "claude_pgvector",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": "Project Overview",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_project_overview",
+      "target": "claude_postgresql",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": "Project Overview",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_project_overview",
+      "target": "claude_efcore",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": "Project Overview",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_project_overview",
+      "target": "claude_msextensions_ai",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": "Project Overview",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_project_overview",
+      "target": "claude_quran_hadith",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": "Project Overview",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_pgvector",
+      "target": "claude_postgresql",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "CLAUDE.md",
+      "source_location": "Project Overview",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_pgvector",
+      "target": "claude_openai_embeddings",
+      "relation": "shares_data_with",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "CLAUDE.md",
+      "source_location": "Project Overview",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_efcore",
+      "target": "claude_postgresql",
+      "relation": "references",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "CLAUDE.md",
+      "source_location": "Project Overview",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_ingestion",
+      "target": "claude_ingestionservice",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Ingestion",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_retrieval",
+      "target": "claude_retrievalservice",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Retrieval",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_retrieval",
+      "target": "claude_rerankerservice",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Retrieval",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_builder",
+      "target": "claude_contextbuilder",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Builder",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_data",
+      "target": "claude_islamicdbcontext",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Data",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_data",
+      "target": "claude_repository",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Data",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_chatclients",
+      "target": "claude_queryunderstanding_client",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/ChatClients",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_planner",
+      "target": "claude_retrieval",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Planner",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_planner_orchestration_rationale",
+      "target": "claude_planner",
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Planner",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_ingestionservice",
+      "target": "claude_openai_embeddings",
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Ingestion",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_ingestionservice",
+      "target": "claude_quran_hadith",
+      "relation": "references",
+      "confidence": "INFERRED",
+      "confidence_score": 0.75,
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Ingestion",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_retrievalservice",
+      "target": "claude_pgvector",
+      "relation": "calls",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Retrieval",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_islamicdbcontext",
+      "target": "claude_efcore",
+      "relation": "implements",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Data",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_contextbuilder",
+      "target": "claude_msextensions_ai",
+      "relation": "references",
+      "confidence": "INFERRED",
+      "confidence_score": 0.7,
+      "source_file": "CLAUDE.md",
+      "source_location": "Architecture/Builder",
+      "weight": 1.0
+    },
+    {
+      "source": "claude_graphify_rule",
+      "target": "claude_project_overview",
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CLAUDE.md",
+      "source_location": "Rules",
+      "weight": 1.0
+    },
+    {
+      "source": "common_class_library",
+      "target": "common_enums",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "IslamCopilot.Common/IslamCopilot.Common/readme.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "common_enums_placement_rationale",
+      "target": "common_enums",
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "IslamCopilot.Common/IslamCopilot.Common/readme.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "common_enums",
+      "target": "common_ui_razor_projects",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "IslamCopilot.Common/IslamCopilot.Common/readme.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "common_enums",
+      "target": "claude_efcore",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "IslamCopilot.Common/IslamCopilot.Common/readme.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "common_class_library",
+      "target": "claude_project_overview",
+      "relation": "references",
+      "confidence": "INFERRED",
+      "confidence_score": 0.75,
+      "source_file": "IslamCopilot.Common/IslamCopilot.Common/readme.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "common_enums",
+      "target": "claude_models",
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.7,
+      "source_file": "IslamCopilot.Common/IslamCopilot.Common/readme.md",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "aboutassets_maui_asset",
+      "target": "aboutassets_raw_resources",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "IslamCopilot.HybridApp/Resources/Raw/AboutAssets.txt",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "aboutassets_essentials_filesystem",
+      "target": "aboutassets_maui_asset",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "IslamCopilot.HybridApp/Resources/Raw/AboutAssets.txt",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "aboutassets_essentials_filesystem",
+      "target": "aboutassets_raw_resources",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "IslamCopilot.HybridApp/Resources/Raw/AboutAssets.txt",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "tailwind_setup",
+      "target": "tailwind_app_css_source",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "IslamCopilot.WebPortal/IslamCopilot.WebPortal/TAILWIND_README.md",
+      "source_location": "File Structure",
+      "weight": 1.0
+    },
+    {
+      "source": "tailwind_setup",
+      "target": "tailwind_generated_css",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "IslamCopilot.WebPortal/IslamCopilot.WebPortal/TAILWIND_README.md",
+      "source_location": "File Structure",
+      "weight": 1.0
+    },
+    {
+      "source": "tailwind_setup",
+      "target": "tailwind_config_js",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "IslamCopilot.WebPortal/IslamCopilot.WebPortal/TAILWIND_README.md",
+      "source_location": "File Structure",
+      "weight": 1.0
+    },
+    {
+      "source": "tailwind_setup",
+      "target": "tailwind_postcss_config",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "IslamCopilot.WebPortal/IslamCopilot.WebPortal/TAILWIND_README.md",
+      "source_location": "File Structure",
+      "weight": 1.0
+    },
+    {
+      "source": "tailwind_setup",
+      "target": "tailwind_package_json",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "IslamCopilot.WebPortal/IslamCopilot.WebPortal/TAILWIND_README.md",
+      "source_location": "File Structure",
+      "weight": 1.0
+    },
+    {
+      "source": "tailwind_config_js",
+      "target": "tailwind_forms_plugin",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "IslamCopilot.WebPortal/IslamCopilot.WebPortal/TAILWIND_README.md",
+      "source_location": "Plugins Included",
+      "weight": 1.0
+    },
+    {
+      "source": "tailwind_config_js",
+      "target": "tailwind_typography_plugin",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "IslamCopilot.WebPortal/IslamCopilot.WebPortal/TAILWIND_README.md",
+      "source_location": "Plugins Included",
+      "weight": 1.0
+    },
+    {
+      "source": "tailwind_config_js",
+      "target": "tailwind_aspectratio_plugin",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "IslamCopilot.WebPortal/IslamCopilot.WebPortal/TAILWIND_README.md",
+      "source_location": "Plugins Included",
+      "weight": 1.0
+    },
+    {
+      "source": "tailwind_app_css_source",
+      "target": "tailwind_generated_css",
+      "relation": "shares_data_with",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "IslamCopilot.WebPortal/IslamCopilot.WebPortal/TAILWIND_README.md",
+      "source_location": "File Structure",
+      "weight": 1.0
+    },
+    {
+      "source": "tailwind_watcher",
+      "target": "tailwind_app_css_source",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "IslamCopilot.WebPortal/IslamCopilot.WebPortal/TAILWIND_README.md",
+      "source_location": "Development",
+      "weight": 1.0
+    },
+    {
+      "source": "tailwind_prod_build",
+      "target": "tailwind_generated_css",
+      "relation": "references",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "IslamCopilot.WebPortal/IslamCopilot.WebPortal/TAILWIND_README.md",
+      "source_location": "Production Build",
+      "weight": 1.0
+    },
+    {
+      "source": "tailwind_postcss_config",
+      "target": "tailwind_config_js",
+      "relation": "references",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "IslamCopilot.WebPortal/IslamCopilot.WebPortal/TAILWIND_README.md",
+      "source_location": "File Structure",
+      "weight": 1.0
+    },
+    {
+      "source": "aboutassets_maui_asset",
+      "target": "tailwind_prod_build",
+      "relation": "semantically_similar_to",
+      "confidence": "INFERRED",
+      "confidence_score": 0.65,
+      "source_file": "IslamCopilot.HybridApp/Resources/Raw/AboutAssets.txt",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "readme_root",
+      "target": "claude_project_overview",
+      "relation": "references",
+      "confidence": "INFERRED",
+      "confidence_score": 0.7,
+      "source_file": "README.md",
+      "source_location": null,
+      "weight": 1.0
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "rag_pipeline_flow",
+      "label": "RAG Ingestion-to-Retrieval Pipeline",
+      "nodes": [
+        "claude_ingestionservice",
+        "claude_openai_embeddings",
+        "claude_pgvector",
+        "claude_retrievalservice",
+        "claude_rerankerservice",
+        "claude_contextbuilder"
+      ],
+      "relation": "participate_in",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "CLAUDE.md"
+    },
+    {
+      "id": "semantic_search_stack",
+      "label": "Semantic Search Over Quran and Hadith",
+      "nodes": [
+        "claude_openai_embeddings",
+        "claude_pgvector",
+        "claude_postgresql",
+        "claude_quran_hadith"
+      ],
+      "relation": "form",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "CLAUDE.md"
+    },
+    {
+      "id": "tailwind_build_pipeline",
+      "label": "Tailwind CSS Build Pipeline",
+      "nodes": [
+        "tailwind_app_css_source",
+        "tailwind_config_js",
+        "tailwind_postcss_config",
+        "tailwind_generated_css",
+        "tailwind_watcher"
+      ],
+      "relation": "participate_in",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "IslamCopilot.WebPortal/IslamCopilot.WebPortal/TAILWIND_README.md"
+    }
+  ],
+  "input_tokens": 0,
+  "output_tokens": 0
+}

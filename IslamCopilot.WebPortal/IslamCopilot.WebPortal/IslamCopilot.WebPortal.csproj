@@ -1,0 +1,31 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>8365e78e-6995-482c-9a58-5e0a1ff444ed</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\IslamCopilot.Platform\IslamCopilot.Server.DataServices\IslamCopilot.Server.DataServices.csproj" />
+    <ProjectReference Include="..\..\IslamCopilot.ServiceDefaults\IslamCopilot.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\IslamCopilot.WebPortal.Client\IslamCopilot.WebPortal.Client.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="10.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.0" />
+  </ItemGroup>
+
+  <!-- UI Framework Packages -->
+  
+
+  
+
+  
+
+  <!-- Tailwind CSS Build Configuration -->
+  
+
+</Project>
