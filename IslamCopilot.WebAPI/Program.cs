@@ -14,6 +14,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddServerSideFeatureServices();
 
+// Register the IslamCopilot AI engine services (Planner, ChatClient, Repository, etc.)
+builder.Services.AddAiEngineServices(builder.Configuration);
+
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();

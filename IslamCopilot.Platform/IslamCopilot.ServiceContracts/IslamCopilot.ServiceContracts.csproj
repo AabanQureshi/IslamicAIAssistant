@@ -9,6 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\IslamCopilot.Base\IslamCopilot.Framework\IslamCopilot.Framework.csproj" />
     <ProjectReference Include="..\..\IslamCopilot.Common\IslamCopilot.Common\IslamCopilot.Common.csproj" />
+    <ProjectReference Include="..\..\IslamCopilot.Common\IslamCopilot.Server.Data\IslamCopilot.Server.Data.csproj" />
   </ItemGroup>
 
 </Project>
