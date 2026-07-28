@@ -11,6 +11,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\IslamCopilot.Core\IslamCopilot.Core.csproj" />
     <ProjectReference Include="..\IslamCopilot.Platform\IslamCopilot.Server.DataServices\IslamCopilot.Server.DataServices.csproj" />
     <ProjectReference Include="..\IslamCopilot.ServiceDefaults\IslamCopilot.ServiceDefaults.csproj" />
   </ItemGroup>
