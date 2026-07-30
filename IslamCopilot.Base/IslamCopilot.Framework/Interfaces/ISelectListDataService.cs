@@ -1,4 +1,4 @@
-﻿namespace IslamCopilot.Framework
+﻿namespace IslamCopilot.Framework.Interfaces
 {
     public interface ISelectListDataService<TSelectModel, TFilterModel>
     {

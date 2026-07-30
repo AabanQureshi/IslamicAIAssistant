@@ -1,0 +1,54 @@
+@using IslamCopilot.Framework.Components
+
+<div class="chat-message d-flex @(IsUser ? "justify-content-end" : "justify-content-start") mb-3">
+    <div class="message-bubble @(IsUser ? "user-message" : "assistant-message")"
+         role="article"
+         aria-label="@(IsUser ? "Your message" : "Assistant message")">
+        <div class="message-role small fw-bold mb-1 @(IsUser ? "text-end text-success" : "text-start text-muted")">
+            @(IsUser ? "You" : "IslamCopilot")
+        </div>
+        <div class="message-content">
+            @Content
+        </div>
+        @if (!string.IsNullOrEmpty(Sources))
+        {
+            <div class="message-sources small text-muted mt-2 pt-2 border-top">
+                <details>
+                    <summary class="text-decoration-underline cursor-pointer">Sources</summary>
+                    <div class="mt-1">@Sources</div>
+                </details>
+            </div>
+        }
+        <div class="message-time small text-muted mt-1 @(IsUser ? "text-end" : "text-start")">
+            @Timestamp.ToString("hh:mm tt")
+        </div>
+    </div>
+</div>
+
+<style>
+    .message-bubble {
+        max-width: 80%;
+        padding: 0.75rem 1rem;
+        border-radius: 1rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .user-message {
+        background-color: #198754;
+        color: white;
+        border-bottom-right-radius: 0.25rem;
+    }
+    .assistant-message {
+        background-color: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-bottom-left-radius: 0.25rem;
+    }
+    .user-message .text-muted { color: rgba(255,255,255,0.7) !important; }
+    .user-message .border-top { border-color: rgba(255,255,255,0.2) !important; }
+</style>
+
+@code {
+    [Parameter] public bool IsUser { get; set; }
+    [Parameter] public string Content { get; set; } = string.Empty;
+    [Parameter] public string? Sources { get; set; }
+    [Parameter] public DateTime Timestamp { get; set; } = DateTime.Now;
+}

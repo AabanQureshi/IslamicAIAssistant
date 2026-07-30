@@ -67,7 +67,7 @@ public class PluralizationService
         }
 
         // Words ending in 's', 'ss', 'sh', 'ch', 'x', 'z': add 'es'
-        if (lower.EndsWith("s") || lower.EndsWith("ss") || lower.EndsWith("sh") || 
+        if (lower.EndsWith("s") || lower.EndsWith("ss") || lower.EndsWith("sh") ||
             lower.EndsWith("ch") || lower.EndsWith("x") || lower.EndsWith("z"))
         {
             return singular + "es";
@@ -154,8 +154,8 @@ public class PluralizationService
         {
             var withoutEs = plural[..^2];
             var lowerWithoutEs = withoutEs.ToLowerInvariant();
-            if (lowerWithoutEs.EndsWith("s") || lowerWithoutEs.EndsWith("sh") || 
-                lowerWithoutEs.EndsWith("ch") || lowerWithoutEs.EndsWith("x") || 
+            if (lowerWithoutEs.EndsWith("s") || lowerWithoutEs.EndsWith("sh") ||
+                lowerWithoutEs.EndsWith("ch") || lowerWithoutEs.EndsWith("x") ||
                 lowerWithoutEs.EndsWith("z"))
             {
                 return withoutEs;

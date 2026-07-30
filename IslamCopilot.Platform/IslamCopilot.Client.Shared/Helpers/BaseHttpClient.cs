@@ -1,11 +1,10 @@
-﻿using System.Net;
+﻿using IslamCopilot.Framework.Interfaces;
+using IslamCopilot.Framework.Utils;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using IslamCopilot.Framework;
-using IslamCopilot.Framework.Utils;
-using IslamCopilot.ServiceContracts.Models;
 
-namespace IslamCopilot.ClientShared;
+namespace IslamCopilot.Client.Shared.Helpers;
 
 public interface BaseHttpClient
 {

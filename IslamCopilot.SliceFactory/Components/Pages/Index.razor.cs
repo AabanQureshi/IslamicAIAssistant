@@ -1,9 +1,9 @@
-﻿using System.ComponentModel.DataAnnotations;
-using System.Text.Json;
-using Microsoft.AspNetCore.Components;
-using IslamCopilot.SliceFactory.Cli;
-using IslamCopilot.SliceFactory.Services;
+﻿using IslamCopilot.SliceFactory.Cli;
 using IslamCopilot.SliceFactory.Models;
+using IslamCopilot.SliceFactory.Services;
+using Microsoft.AspNetCore.Components;
+using System.ComponentModel.DataAnnotations;
+using System.Text.Json;
 
 namespace IslamCopilot.SliceFactory.Components.Pages;
 

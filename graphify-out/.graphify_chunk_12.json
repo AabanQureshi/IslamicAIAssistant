@@ -1,0 +1,8 @@
+{
+  "chunk": 12,
+  "chunk_label": "Controls VM + Enums (Chunk 13 of 20)",
+  "status": "not_found",
+  "message": "None of the 21 files listed for this chunk exist in the codebase. IslamCopilot.HybridApp exists but has no ViewModels/Controls/ or Models/Enums/ directories. The HybridApp is a MAUI Blazor app with Components/ instead.",
+  "nodes": [],
+  "edges": []
+}

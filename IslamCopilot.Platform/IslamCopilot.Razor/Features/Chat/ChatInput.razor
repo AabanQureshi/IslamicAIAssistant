@@ -1,0 +1,68 @@
+<div class="chat-input-container border-top bg-white p-3">
+    <form @onsubmit="HandleSubmit" class="d-flex gap-2">
+        <div class="flex-grow-1 position-relative">
+            <textarea @bind="Message"
+                      class="form-control chat-textarea"
+                      placeholder="Ask a question about the Quran, Hadith, or Islamic knowledge…"
+                      rows="1"
+                      aria-label="Chat message input"
+                      disabled="@IsDisabled"
+                      @onkeydown="HandleKeyDown"></textarea>
+        </div>
+        <button type="submit"
+                class="btn btn-success px-4 d-flex align-items-center gap-2"
+                disabled="@(string.IsNullOrWhiteSpace(Message) || IsSending)"
+                aria-label="Send message">
+            @if (IsSending)
+            {
+                <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            }
+            else
+            {
+                <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 0 0-.082.887l.41.26.001.002 4.995 3.178 3.178 4.995.002.002.26.41a.5.5 0 0 0 .886-.083zm-1.833 1.89L6.637 10.07l-.215-.338a.5.5 0 0 0-.154-.154l-.338-.215 7.494-7.494 1.178-.471z"/>
+                </svg>
+                <span class="d-none d-sm-inline">Send</span>
+            }
+        </button>
+    </form>
+</div>
+
+<style>
+    .chat-textarea {
+        resize: none;
+        border-radius: 1.5rem;
+        padding: 0.625rem 1rem;
+        min-height: 44px;
+        max-height: 120px;
+        line-height: 1.5;
+    }
+    .chat-textarea:focus {
+        box-shadow: 0 0 0 2px rgba(25,135,84,0.25);
+        border-color: #198754;
+    }
+</style>
+
+@code {
+    [Parameter] public bool IsDisabled { get; set; }
+    [Parameter] public bool IsSending { get; set; }
+    [Parameter] public EventCallback<string> OnSend { get; set; }
+
+    private string? Message { get; set; }
+
+    private async Task HandleSubmit()
+    {
+        if (string.IsNullOrWhiteSpace(Message) || IsSending) return;
+        var text = Message.Trim();
+        Message = null;
+        await OnSend.InvokeAsync(text);
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !e.ShiftKey)
+        {
+            await HandleSubmit();
+        }
+    }
+}

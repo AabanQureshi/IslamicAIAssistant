@@ -1,0 +1,22 @@
+docs\05-AI\Coding Standards.md
+docs\05-AI\Context Rules.md
+docs\05-AI\Definition of Done.md
+docs\05-AI\Development Workflow.md
+docs\05-AI\Model Selection.md
+docs\05-AI\Prompt Engineering.md
+docs\05-AI\Testing Rules.md
+docs\06-Features\Achievements.md
+docs\06-Features\AI Search.md
+docs\06-Features\Authentication.md
+docs\06-Features\Bookmarks.md
+docs\06-Features\Chat.md
+docs\06-Features\Collections.md
+docs\06-Features\Favorites.md
+docs\06-Features\Feedback.md
+docs\06-Features\Hadith Reader.md
+docs\06-Features\Notes.md
+docs\06-Features\Notifications.md
+docs\06-Features\Offline.md
+docs\06-Features\Profile.md
+docs\06-Features\Quran Reader.md
+docs\06-Features\Reading Progress.md

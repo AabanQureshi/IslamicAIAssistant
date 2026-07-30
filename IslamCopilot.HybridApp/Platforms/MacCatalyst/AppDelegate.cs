@@ -1,6 +1,6 @@
 ﻿using Foundation;
 
-namespace IslamCopilot.HybridApp
+namespace IslamCopilot.HybridApp.Platforms.MacCatalyst
 {
     [Register("AppDelegate")]
     public class AppDelegate : MauiUIApplicationDelegate

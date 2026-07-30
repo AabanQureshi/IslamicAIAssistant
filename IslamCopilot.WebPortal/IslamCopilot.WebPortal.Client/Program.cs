@@ -1,9 +1,9 @@
-﻿using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
-using IslamCopilot.ClientShared;
-using IslamCopilot.ClientShared.Extensions;
-using IslamCopilot.Framework;
-using IslamCopilot.WebPortal.Client;
-
+using IslamCopilot.Client.Shared.Extensions;
+using IslamCopilot.Client.Shared.Helpers;
+using IslamCopilot.Framework.Interfaces;
+using IslamCopilot.Razor.Services;
+using IslamCopilot.WebPortal.Client.Helpers;
+using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
@@ -12,20 +12,26 @@ builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddAuthenticationStateDeserialization();
 builder.Services.AddClientSideFeatureServices();
 
-// UI Framework Services
+// Standard HttpClient for direct service use
+builder.Services.AddScoped(sp => new HttpClient
+{
+    BaseAddress = new Uri(builder.HostEnvironment.BaseAddress)
+});
 
+// Platform detection (Web - no IHttpClientFactory)
+builder.Services.AddSingleton<PlatformDetector>();
 
-
-
-
+// Shared services
+builder.Services.AddScoped<QuranService>();
+builder.Services.AddScoped<HadithService>();
+builder.Services.AddScoped<ChatService>();
+builder.Services.AddScoped<LocalUserDataService>();
 
 builder.Services.AddSingleton<ILocalStorageService, LocalStorageService>();
 builder.Services.AddTransient<CookieHandler>();
 
-// Dialog Service
+// UI Framework Services
 builder.Services.AddSingleton<IslamCopilot.Framework.Services.DialogService>();
-
-// Toast Service
 builder.Services.AddSingleton<IslamCopilot.Framework.Services.ToastService>();
 
 builder.Services.AddHttpClient<BaseHttpClient, HttpCookieClient>("ServerAPI", client =>

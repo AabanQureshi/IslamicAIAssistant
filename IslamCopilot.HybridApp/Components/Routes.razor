@@ -1,5 +1,6 @@
-﻿<Router AppAssembly="@typeof(MauiProgram).Assembly" AdditionalAssemblies="@([typeof(IslamCopilot.Razor._Imports).Assembly])">
+<Router AppAssembly="@typeof(MauiProgram).Assembly"
+        AdditionalAssemblies="@(new[] { typeof(IslamCopilot.Razor._Imports).Assembly })">
     <Found Context="routeData">
-        <RouteView RouteData="@routeData" DefaultLayout="@typeof(Layout.MainLayout)" />
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(IslamCopilot.Razor.Layout.AdaptiveLayout)" />
     </Found>
 </Router>

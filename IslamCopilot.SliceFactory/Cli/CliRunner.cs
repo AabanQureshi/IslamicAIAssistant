@@ -1,7 +1,7 @@
-﻿using System.Text.Json;
-using IslamCopilot.SliceFactory.Components.Pages;
+﻿using IslamCopilot.SliceFactory.Components.Pages;
 using IslamCopilot.SliceFactory.Models;
 using IslamCopilot.SliceFactory.Services;
+using System.Text.Json;
 
 namespace IslamCopilot.SliceFactory.Cli;
 
@@ -82,9 +82,9 @@ public class CliRunner
         Console.WriteLine($"  Namespace:    {sliceDefinition.Namespace}");
         Console.WriteLine($"  Directory:    {sliceDefinition.Directory}");
         Console.WriteLine($"  Primary Key:  {sliceDefinition.PrimaryKeyType}");
-        if (sliceDefinition.Listing is { } l)  Console.WriteLine($"  Listing:      {l.Name} (prefix: {l.Prefix})");
-        if (sliceDefinition.Form is { } f)     Console.WriteLine($"  Form:         {f.Name} (prefix: {f.Prefix})");
-        if (sliceDefinition.Action is { } a)   Console.WriteLine($"  Action:       {a.Name} (prefix: {a.Prefix})");
+        if (sliceDefinition.Listing is { } l) Console.WriteLine($"  Listing:      {l.Name} (prefix: {l.Prefix})");
+        if (sliceDefinition.Form is { } f) Console.WriteLine($"  Form:         {f.Name} (prefix: {f.Prefix})");
+        if (sliceDefinition.Action is { } a) Console.WriteLine($"  Action:       {a.Name} (prefix: {a.Prefix})");
         if (sliceDefinition.SelectList is { } s) Console.WriteLine($"  SelectList:   {s.Name} (prefix: {s.Prefix})");
         Console.WriteLine();
 
@@ -328,8 +328,8 @@ public class CliRunner
         {
             var types = new List<string>();
             if (slice.Listing is not null) types.Add("Listing");
-            if (slice.Form is not null)    types.Add("Form");
-            if (slice.Action is not null)  types.Add("Action");
+            if (slice.Form is not null) types.Add("Form");
+            if (slice.Action is not null) types.Add("Action");
             if (slice.SelectList is not null) types.Add("Select");
 
             Console.WriteLine($"{slice.Id,-40} {slice.Namespace,-25} {string.Join(",", types),-20} {slice.LastGeneratedAt:yyyy-MM-dd HH:mm}");

@@ -1,0 +1,69 @@
+@page "/achievements"
+@inject NavigationManager Navigation
+@inject LocalUserDataService UserData
+
+<div>
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <button class="btn btn-outline btn-sm" @onclick='() => NavTo("/")'>← Back</button>
+        <h1 style="font-size: 22px;">Achievements</h1>
+    </div>
+
+    @if (IsLoading)
+    {
+        <div class="grid-3">
+            <SkeletonLoader Style="height: 120px;" />
+            <SkeletonLoader Style="height: 120px;" />
+            <SkeletonLoader Style="height: 120px;" />
+        </div>
+    }
+    else
+    {
+        <div class="grid-3">
+            @foreach (var ach in Achievements)
+            {
+                <div class="card text-center p-3" style="opacity: @(ach.IsUnlocked ? "1" : "0.5");">
+                    <div style="font-size: 36px; margin-bottom: 8px;">@(ach.IsUnlocked ? ach.Icon : "🔒")</div>
+                    <div style="font-size: 13px; font-weight: 600; color: var(--indigo);">@ach.Name</div>
+                    <div style="font-size: 11px; color: var(--charcoal-mid); margin-top: 4px;">@ach.Description</div>
+                    @if (ach.IsUnlocked)
+                    {
+                        <div style="font-size: 10px; color: var(--teal); margin-top: 6px;">✓ Unlocked</div>
+                    }
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private bool IsLoading = true;
+    private List<AchievementItem> Achievements = [];
+
+    private static readonly List<AchievementItem> DefaultAchievements =
+    [
+        new() { Id = "first-surah", Name = "First Surah", Description = "Complete your first Surah", Icon = "📖" },
+        new() { Id = "ten-ayahs", Name = "10 Ayahs", Description = "Read 10 ayahs", Icon = "📝" },
+        new() { Id = "knowledge-seeker", Name = "Knowledge Seeker", Description = "Complete 5 Surahs", Icon = "📚" },
+        new() { Id = "scholar", Name = "Scholar", Description = "Complete 10 Surahs", Icon = "🎓" },
+        new() { Id = "streak-3", Name = "Streak 3", Description = "3-day reading streak", Icon = "🔥" },
+        new() { Id = "streak-7", Name = "Streak 7", Description = "7-day reading streak", Icon = "🔥" },
+        new() { Id = "chatter", Name = "Chatter", Description = "10 chat queries", Icon = "💬" },
+        new() { Id = "researcher", Name = "Researcher", Description = "50 chat queries", Icon = "🔍" },
+        new() { Id = "collector", Name = "Collector", Description = "5 bookmarks", Icon = "⭐" },
+        new() { Id = "hadith-student", Name = "Hadith Student", Description = "Read 10 hadith", Icon = "📜" },
+        new() { Id = "referrer", Name = "Referrer", Description = "Refer a friend", Icon = "👥" },
+        new() { Id = "dedicated", Name = "Dedicated", Description = "30-day streak", Icon = "💪" },
+    ];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var saved = await UserData.GetAchievementsAsync();
+            Achievements = saved.Count > 0 ? saved : DefaultAchievements;
+        }
+        finally { IsLoading = false; }
+    }
+
+    private void NavTo(string path) => Navigation.NavigateTo(path);
+}

@@ -1,19 +1,19 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using IslamCopilot.Framework.Extensions;
+using IslamCopilot.Framework.Interfaces;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
 using Newtonsoft.Json;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using IslamCopilot.Framework.Extensions;
 
-namespace IslamCopilot.Framework;
- 
-   public abstract class ListingBase<TListViewModel, TListBusinessObject, TFilterViewModel, TFilterBusinessObject, TService> : FrameworkBaseComponent, INotifyPropertyChanged
-    where TListViewModel : class
-    where TListBusinessObject : class
-    where TService : IListingDataService<TListBusinessObject, TFilterBusinessObject>
-    where TFilterViewModel : BaseFilterViewModel, new()
-    where TFilterBusinessObject : BaseFilterBusinessObject, new()
+namespace IslamCopilot.Framework.BaseTypes;
+
+public abstract class ListingBase<TListViewModel, TListBusinessObject, TFilterViewModel, TFilterBusinessObject, TService> : FrameworkBaseComponent, INotifyPropertyChanged
+ where TListViewModel : class
+ where TListBusinessObject : class
+ where TService : IListingDataService<TListBusinessObject, TFilterBusinessObject>
+ where TFilterViewModel : BaseFilterViewModel, new()
+ where TFilterBusinessObject : BaseFilterBusinessObject, new()
 {
     [Parameter]
     public bool UsePagination { get; set; } = true;

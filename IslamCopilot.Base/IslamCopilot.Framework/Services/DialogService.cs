@@ -1,11 +1,10 @@
-﻿using System.Collections.Concurrent;
-using Microsoft.AspNetCore.Components;
+﻿using Microsoft.AspNetCore.Components;
 
 namespace IslamCopilot.Framework.Services
 {
-     /// <summary>
-     /// Service for managing application dialogs
-     /// </summary>
+    /// <summary>
+    /// Service for managing application dialogs
+    /// </summary>
     public class DialogService
     {
         private readonly List<DialogOptions> _dialogs = new();

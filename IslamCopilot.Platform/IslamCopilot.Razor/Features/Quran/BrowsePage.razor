@@ -1,0 +1,104 @@
+@page "/quran"
+@using System.Net.Http
+@using System.Net.Http.Json
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+<div class="quran-browse-page container py-4">
+    @* Header *@
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <a href="/" class="btn btn-sm btn-outline-secondary rounded-circle p-1 d-flex align-items-center justify-content-center"
+           style="width:36px;height:36px" aria-label="Back">
+            <svg width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+                <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/>
+            </svg>
+        </a>
+        <div>
+            <h5 class="mb-0 fw-semibold">Browse the Quran</h5>
+            <small class="text-muted">@totalSurahs surahs · @totalAyahs ayahs</small>
+        </div>
+    </div>
+
+    @* Loading *@
+    @if (IsLoading)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-success" role="status">
+                <span class="visually-hidden">Loading Surahs…</span>
+            </div>
+            <p class="text-muted mt-2"><small>Loading Surahs…</small></p>
+        </div>
+    }
+
+    @* Error *@
+    @if (!string.IsNullOrEmpty(Error))
+    {
+        <div class="alert alert-danger">
+            <strong>Error loading Surahs.</strong> @Error
+            <button class="btn btn-sm btn-outline-danger ms-3" @onclick="LoadSurahs">Retry</button>
+        </div>
+    }
+
+    @* Surahs Grid *@
+    @if (!IsLoading && surahs != null)
+    {
+        <div class="row g-3">
+            @foreach (var surah in surahs)
+            {
+                <div class="col-12">
+                    <SurahCard SurahNumber="@surah.Number"
+                                NameEnglish="@surah.NameEnglish"
+                                NameArabic="@surah.NameArabic"
+                                RevelationType="@surah.RevelationType"
+                                TotalAyahs="@surah.TotalAyahs" />
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<SurahItem>? surahs;
+    private bool IsLoading = true;
+    private string? Error;
+    private int totalSurahs;
+    private int totalAyahs;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadSurahs();
+    }
+
+    private async Task LoadSurahs()
+    {
+        IsLoading = true;
+        Error = null;
+        try
+        {
+            surahs = await Http.GetFromJsonAsync<List<SurahItem>>("api/quran/surahs");
+            if (surahs != null)
+            {
+                totalSurahs = surahs.Count;
+                totalAyahs = surahs.Sum(s => s.TotalAyahs ?? 0);
+            }
+        }
+        catch (Exception ex)
+        {
+            Error = ex.Message;
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private class SurahItem
+    {
+        public int Number { get; set; }
+        public string? NameArabic { get; set; }
+        public string? NameEnglish { get; set; }
+        public string? NameTransliteration { get; set; }
+        public string? RevelationType { get; set; }
+        public int? TotalAyahs { get; set; }
+    }
+}

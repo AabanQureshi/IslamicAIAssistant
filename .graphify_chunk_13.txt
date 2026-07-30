@@ -1,0 +1,1 @@
+IslamCopilot.SliceFactory\wwwroot\favicon.png

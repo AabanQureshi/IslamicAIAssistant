@@ -1,0 +1,59 @@
+@page "/progress"
+@inject NavigationManager Navigation
+@inject LocalUserDataService UserData
+
+<div class="screen active">
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <button class="btn btn-outline btn-sm" @onclick='() => NavTo("/")'>← Back</button>
+        <h1 style="font-size:22px;">Reading Progress</h1>
+    </div>
+    @if (IsLoading) { <div class="skeleton-loader" style="height:100px;"></div> }
+    else
+    {
+        <div class="grid-3 mb-4">
+            <div class="card text-center" style="border-top:3px solid var(--teal);"><div style="font-size:28px;font-weight:700;color:var(--teal);">@CompletedSurahs</div><div style="font-size:12px;color:var(--charcoal-mid);margin-top:4px;">Surahs Done</div></div>
+            <div class="card text-center" style="border-top:3px solid var(--gold);"><div style="font-size:28px;font-weight:700;color:var(--gold);">@TotalAyahs</div><div style="font-size:12px;color:var(--charcoal-mid);margin-top:4px;">Ayahs Read</div></div>
+            <div class="card text-center" style="border-top:3px solid var(--indigo);"><div style="font-size:28px;font-weight:700;color:var(--indigo);">@Streak</div><div style="font-size:12px;color:var(--charcoal-mid);margin-top:4px;">🔥 Streak</div></div>
+        </div>
+        @if (Last is not null)
+        {
+            <h2>Last Read</h2>
+            <div class="card p-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span style="font-weight:600;">@Last.SurahName</span>
+                    <span style="color:var(--gold);font-weight:600;">@Last.LastAyah/@Last.TotalAyahs</span>
+                </div>
+                <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden;"><div style="height:100%;width:@Pct%;background:var(--grad-accent);border-radius:3px;"></div></div>
+                <button class="btn btn-primary btn-sm mt-3" @onclick='() => NavTo($"/quran/{Last.SurahNumber}")'>Continue</button>
+            </div>
+        }
+        else
+        {
+            <div class="card text-center py-4">
+                <div style="font-size:36px;margin-bottom:8px;">📖</div>
+                <p class="text-muted">Start reading to track progress</p>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    private bool IsLoading = true;
+    private int CompletedSurahs, TotalAyahs, Streak, Pct;
+    private ReadingProgress? Last;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            Streak = await UserData.GetStreakAsync();
+            var all = await UserData.GetAllProgressAsync();
+            Last = all.FirstOrDefault();
+            CompletedSurahs = all.Count(p => p.LastAyah >= p.TotalAyahs);
+            TotalAyahs = all.Sum(p => p.LastAyah);
+            if (Last is not null) Pct = (int)((double)Last.LastAyah / Last.TotalAyahs * 100);
+        }
+        finally { IsLoading = false; }
+    }
+    private void NavTo(string path) => Navigation.NavigateTo(path);
+}

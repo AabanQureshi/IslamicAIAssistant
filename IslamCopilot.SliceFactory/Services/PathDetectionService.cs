@@ -73,7 +73,7 @@ public class PathDetectionService
             var commonProjectPatterns = new[]
             {
                 "*Platform*/*ServiceContracts*",
-                "*Platform*/*Server.DataServices*", 
+                "*Platform*/*Server.DataServices*",
                 "*Platform*/*Client.Shared*",
                 "*Platform*/*Razor*",
                 "*WebPortal*/*WebPortal.Client*",
@@ -88,7 +88,7 @@ public class PathDetectionService
                 {
                     var relativePath = Path.GetRelativePath(solutionRoot, dir);
                     var projectName = Path.GetFileName(dir);
-                    
+
                     if (!projectPaths.ContainsKey(projectName))
                     {
                         projectPaths[projectName] = relativePath;
@@ -157,7 +157,7 @@ public class PathDetectionService
             var indicators = new[]
             {
                 "Platform",
-                "WebPortal", 
+                "WebPortal",
                 "HybridApp",
                 "ServiceContracts",
                 "Server.DataServices"

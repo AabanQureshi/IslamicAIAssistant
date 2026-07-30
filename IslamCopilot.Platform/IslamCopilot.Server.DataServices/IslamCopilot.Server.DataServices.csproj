@@ -1,17 +1,17 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
-	<ItemGroup>
-		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
-	</ItemGroup>
- 
 
   <ItemGroup>
-    <ProjectReference Include="..\..\IslamCopilot.Common\IslamCopilot.Server.Data\IslamCopilot.Server.Data.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\IslamCopilot.Core\IslamCopilot.Core.csproj" />
     <ProjectReference Include="..\IslamCopilot.ServiceContracts\IslamCopilot.ServiceContracts.csproj" />
   </ItemGroup>
 

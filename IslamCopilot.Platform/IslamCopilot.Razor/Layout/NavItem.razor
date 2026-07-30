@@ -1,0 +1,20 @@
+<button class="nav-item @(IsActive ? "active" : "")" @onclick="Navigate">
+    <svg viewBox="0 0 24 24">
+        @((MarkupString)Item.SvgPath)
+    </svg>
+    @Item.Label
+</button>
+
+@code {
+    [Parameter] public NavItemRecord Item { get; set; } = default!;
+    [Parameter] public string? CurrentPath { get; set; }
+
+    private bool IsActive =>
+        string.IsNullOrEmpty(Item.Route)
+            ? string.IsNullOrEmpty(CurrentPath) || CurrentPath is "/" or ""
+            : CurrentPath?.Trim('/').Equals(Item.Route, StringComparison.OrdinalIgnoreCase) == true;
+
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+
+    private void Navigate() => Navigation.NavigateTo($"/{Item.Route}");
+}

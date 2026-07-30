@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace IslamCopilot.Server.DataServices.Extensions
 {
@@ -6,10 +6,7 @@ namespace IslamCopilot.Server.DataServices.Extensions
     {
         public static void AddServerSideFeatureServices(this IServiceCollection services)
         {
-            // Products
-            services.AddScoped<ServiceContracts.Features.Products.IProductListingDataService, Features.Products.ProductListingServerDataService>();
-            services.AddScoped<ServiceContracts.Features.Products.IProductFormDataService, Features.Products.ProductFormServerDataService>();
-
+            // Islamic Chat services will be registered here
             //##ServerDataService##
         }
     }

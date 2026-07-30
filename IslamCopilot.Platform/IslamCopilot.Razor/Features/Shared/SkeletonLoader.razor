@@ -1,0 +1,29 @@
+<div class="skeleton-loader @Class" style="@Style" role="status" aria-label="Loading">
+    <div class="skeleton-shimmer"></div>
+</div>
+
+@code {
+    [Parameter] public string Class { get; set; } = "";
+    [Parameter] public string Style { get; set; } = "";
+}
+
+<style>
+    .skeleton-loader {
+        position: relative;
+        background: var(--border, #E8E4DE);
+        border-radius: 8px;
+        overflow: hidden;
+        min-height: 1em;
+    }
+    .skeleton-shimmer {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+        background-size: 200% 100%;
+        animation: skeleton-shimmer 1.5s ease-in-out infinite;
+    }
+    @@keyframes skeleton-shimmer {
+        0% { background-position: -200% 0; }
+        100% { background-position: 200% 0; }
+    }
+</style>

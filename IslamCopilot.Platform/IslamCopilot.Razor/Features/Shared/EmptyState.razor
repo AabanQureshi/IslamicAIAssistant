@@ -1,0 +1,38 @@
+<div class="empty-state text-center py-5">
+    <div class="mb-3">
+        <svg width="64" height="64" fill="currentColor" class="text-muted" viewBox="0 0 16 16" aria-hidden="true">
+            @if (Icon == "chat")
+            {
+                <path d="M2.678 11.894a1 1 0 0 1 .287.801 11 11 0 0 1-.398 2c.51-.225.978-.463 1.416-.6a1 1 0 0 1 .615.04A9.4 9.4 0 0 0 8 14c3.996 0 7-2.807 7-6s-3.004-6-7-6-7 2.808-7 6c0 1.468.617 2.83 1.678 3.894m-.493 3.905a22 22 0 0 1-.713.129c-.382.055-.802.088-1.215.088-.55 0-1-.447-1-1 0-.276.11-.526.291-.717 1.326-1.403 1.926-3.312 1.926-5.171C1.888 4.512 4.625 1 8 1s6.112 3.512 6.112 6.999c0 3.491-2.738 6-6.112 6-1.076 0-2.106-.237-3.059-.68a9.9 9.9 0 0 1-1.365-.712z"/>
+            }
+            else if (Icon == "book")
+            {
+                <path d="M1 2.828c.885-.37 2.154-.769 3.388-.893 1.33-.134 2.458.063 3.112.752v9.746c-.935-.53-2.12-.603-3.213-.493-1.18.12-2.37.461-3.287.811zm7.5-.141c.654-.689 1.782-.886 3.112-.752 1.234.124 2.503.523 3.388.893v9.923c-.918-.35-2.107-.692-3.287-.81-1.094-.111-2.278-.039-3.213.492z"/>
+            }
+            else
+            {
+                <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/>
+                <path d="M8 4a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5.5.5 0 0 1-.5-.5v-3A.5.5 0 0 1 8 4m0 8a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/>
+            }
+        </svg>
+    </div>
+    <h5 class="text-muted mb-2">@Title</h5>
+    <p class="text-muted mb-3">@Description</p>
+    @if (!string.IsNullOrEmpty(ActionText))
+    {
+        <a href="@ActionUrl" class="btn btn-success">
+            <svg class="bi me-1" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4"/>
+            </svg>
+            @ActionText
+        </a>
+    }
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "Nothing here yet";
+    [Parameter] public string Description { get; set; } = "";
+    [Parameter] public string? ActionText { get; set; }
+    [Parameter] public string? ActionUrl { get; set; }
+    [Parameter] public string Icon { get; set; } = "info";
+}

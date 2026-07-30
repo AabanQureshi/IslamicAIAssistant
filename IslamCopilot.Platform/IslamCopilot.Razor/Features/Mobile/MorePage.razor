@@ -1,0 +1,96 @@
+@page "/more"
+@inject NavigationManager Navigation
+@inject LocalUserDataService UserData
+
+<div>
+    <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--i);margin-bottom:16px">More</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        @foreach (var item in GridItems)
+        {
+            <div class="cd" style="padding:12px;cursor:pointer;border-top:3px solid @item.Color;text-align:center;" @onclick='() => OpenScreen(item.Key)'>
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="@item.Color" stroke-width="2" style="display:block;margin:0 auto 4px;">
+                    <path d="@item.SvgPath"/>
+                </svg>
+                <div style="font-size:11px;font-weight:600;color:var(--i);">@item.Label</div>
+            </div>
+        }
+    </div>
+
+    @if (ActiveScreen is not null)
+    {
+        <div class="ov show" style="display:flex;z-index:160;position:fixed;top:0;left:0;right:0;bottom:0;">
+            <div class="c" style="padding:24px 20px;align-items:stretch;">
+                <button class="bk" @onclick='() => ActiveScreen = null' style="align-self:flex-start;margin-bottom:8px;">
+                    <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Back
+                </button>
+                <div style="font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--i);margin-bottom:12px;">@ActiveScreen.Title</div>
+                @ActiveScreen.Content
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private SubScreenData? ActiveScreen;
+
+    private record SubScreenData(string Title, RenderFragment Content);
+
+    private void OpenScreen(string key)
+    {
+        ActiveScreen = key switch
+        {
+            "bookmarks" => new("Bookmarks", RenderBookmarks()),
+            "favorites" => new("Favorites", RenderFavorites()),
+            "progress" => new("Progress", RenderProgress()),
+            "achievements" => new("Achievements", RenderAchievements()),
+            "profile" => new("Profile", RenderProfile()),
+            "settings" => new("Settings", RenderSettings()),
+            "subscription" => new("Subscription", RenderSubscription()),
+            "referral" => new("Referral", RenderReferral()),
+            "feedback" => new("Feedback", RenderFeedback()),
+            "notifications" => new("Notifications", RenderNotifications()),
+            "rewards" => new("Rewards", RenderRewards()),
+            _ => null
+        };
+    }
+
+    private List<GridItemData> GridItems => [
+        new("bookmarks", "bm", "Bookmarks", "var(--g)", "M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"),
+        new("favorites", "fv", "Favorites", "var(--g)", "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"),
+        new("progress", "pr", "Progress", "var(--t)", "M22 12h-4l-3 9L9 3l-3 9H2"),
+        new("achievements", "ac", "Achievements", "var(--i)", "M12 8c-3.86 0-7 3.14-7 7 0 2.21.68 4.17 1.83 5.83L12 20l5.17 1.83A6.98 6.98 0 0019 15c0-3.86-3.14-7-7-7z"),
+        new("profile", "pf", "Profile", "var(--t)", "M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m12-14a4 4 0 11-8 0 4 4 0 018 0z"),
+        new("settings", "st", "Settings", "var(--g)", "M12 15a3 3 0 100-6 3 3 0 000 6z"),
+        new("referral", "rf", "Referral", "var(--t)", "M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2m22 0v-2a4 4 0 00-3-3.87"),
+        new("subscription", "sb", "Subscription", "var(--g)", "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"),
+        new("feedback", "fb", "Feedback", "var(--i)", "M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"),
+        new("notifications", "nt", "Notifications", "var(--g)", "M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"),
+        new("rewards", "rw", "Rewards", "var(--t)", "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"),
+        new("offline", "ol", "Offline", "var(--i)", "M12 2L2 7l10 5 10-5-10-5z"),
+    ];
+
+    private record GridItemData(string Key, string Id, string Label, string Color, string SvgPath);
+
+    // RenderFragment builders for each sub-screen
+    private RenderFragment RenderEmpty(string emoji, string title, string desc) => builder =>
+    {
+        builder.OpenElement(0, "div"); builder.AddAttribute(1, "class", "cd");
+        builder.AddAttribute(2, "style", "text-align:center;padding:40px 20px;");
+        builder.AddMarkupContent(3, $"<div style=\"font-size:36px;margin-bottom:12px;opacity:0.4\">{emoji}</div>");
+        builder.AddMarkupContent(4, $"<div style=\"font-size:15px;font-weight:600;color:var(--i);margin-bottom:4px\">{title}</div>");
+        builder.AddMarkupContent(5, $"<p style=\"font-size:12px;color:var(--c2)\">{desc}</p>");
+        builder.CloseElement();
+    };
+
+    private RenderFragment RenderBookmarks() => RenderEmpty("📑", "No bookmarks yet", "Save verses, hadith, and chats");
+    private RenderFragment RenderFavorites() => RenderEmpty("⭐", "No favorites yet", "Mark your favorite Surahs and collections");
+    private RenderFragment RenderProgress() => _build => { };
+    private RenderFragment RenderAchievements() => _build => { };
+    private RenderFragment RenderProfile() => _build => { };
+    private RenderFragment RenderSettings() => _build => { };
+    private RenderFragment RenderSubscription() => _build => { };
+    private RenderFragment RenderReferral() => _build => { };
+    private RenderFragment RenderFeedback() => _build => { };
+    private RenderFragment RenderNotifications() => _build => { };
+    private RenderFragment RenderRewards() => _build => { };
+}

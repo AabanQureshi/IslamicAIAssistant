@@ -1,0 +1,18 @@
+@inherits LayoutComponentBase
+@inject PlatformDetector Detector
+
+@if (Detector.Platform == AppPlatform.Web)
+{
+    <WebLayout>
+        @Body
+    </WebLayout>
+}
+else
+{
+    <MobileLayout>
+        @Body
+    </MobileLayout>
+}
+
+@code {
+}

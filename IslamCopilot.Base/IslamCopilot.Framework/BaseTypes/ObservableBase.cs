@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace IslamCopilot.Framework;
+namespace IslamCopilot.Framework.BaseTypes;
 
 public class ObservableBase : INotifyPropertyChanged
 {

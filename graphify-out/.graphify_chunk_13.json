@@ -1,0 +1,8 @@
+{
+  "chunk": 13,
+  "source": "IslamCopilot.HybridApp/Models/Enums/*.cs (requested but absent)",
+  "status": "not_found",
+  "nodes": [],
+  "edges": [],
+  "summary": "The directory IslamCopilot.HybridApp/Models/Enums/ does not exist. The 21 requested enum files (NotificationType, UserRole, UserStatus, SubscriptionTier, PaymentStatus, OrderStatus, ContentType, MediaType, FileType, Language, Theme, Gender, Country, City, Timezone, Currency, Unit, PageType, ViewMode, SortOrder, Layout) were not found in the codebase. Enum types exist elsewhere in IslamCopilot.Core/Models/Enums/ and IslamCopilot.Common/Enums/ but are outside this chunk's scope."
+}

@@ -1,38 +1,43 @@
-﻿using Microsoft.AspNetCore.Mvc.ApplicationParts;
+using IslamCopilot.Core;
+using IslamCopilot.Core.Configuration;
+using IslamCopilot.Core.Data;
+using IslamCopilot.ServiceDefaults;
+using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.EntityFrameworkCore;
-using IslamCopilot.Server.Data;
-using IslamCopilot.Server.DataServices.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 
+var connectionString = builder.Configuration.GetConnectionString("IslamicDb")
+    ?? "Host=localhost;Port=5432;Database=IslamicChatBot;Username=bidengine;Password=yourpassword";
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+// AppDbContext — Identity + V1 user entities (Conversations, Messages, Preferences)
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(connectionString));
+    options.UseNpgsql(connectionString));
 
-builder.Services.AddServerSideFeatureServices();
+// AI Engine — registers IslamicDbContext, QUE, Planner, ChatClient, strategies
+var nvidiaConfig = builder.Configuration
+    .GetSection("NvidiaAI")
+    .Get<AIConfig>() ?? new AIConfig();
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddAiEngine(nvidiaConfig, nvidiaConfig, connectionString);
+
 builder.Services.AddOpenApi();
-
 builder.Services.AddControllers()
-    .PartManager.ApplicationParts.Add(new AssemblyPart(typeof(IslamCopilot.Server.DataServices.Extensions.FeaturesRegistrationExt).Assembly));
+    .PartManager.ApplicationParts.Add(new AssemblyPart(
+        typeof(IslamCopilot.Server.DataServices.Extensions.FeaturesRegistrationExt).Assembly));
 
 var app = builder.Build();
 
 app.MapDefaultEndpoints();
 app.UseMiddleware<ErrorHandlerMiddleware>();
-// Configure the HTTP request pipeline.
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
 app.UseHttpsRedirection();
-
 app.MapControllers();
-
 app.Run();

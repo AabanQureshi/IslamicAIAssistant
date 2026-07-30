@@ -1,0 +1,377 @@
+{
+  "nodes": [
+    {
+      "id": "IslamCopilot.HybridApp/App.xaml",
+      "type": "xaml_file",
+      "label": "App.xaml - Application Resources",
+      "properties": {
+        "file_path": "IslamCopilot.HybridApp/App.xaml",
+        "kind": "xaml",
+        "x_class": "IslamCopilot.HybridApp.App",
+        "xmlns": "http://schemas.microsoft.com/dotnet/2021/maui",
+        "has_resources": true,
+        "summary": "Root Application XAML defining resource dictionary for MAUI app"
+      }
+    },
+    {
+      "id": "IslamCopilot.HybridApp/App.xaml.cs",
+      "type": "csharp_file",
+      "label": "App.xaml.cs - Application Entry",
+      "properties": {
+        "file_path": "IslamCopilot.HybridApp/App.xaml.cs",
+        "kind": "code_behind",
+        "class": "IslamCopilot.HybridApp.App",
+        "base_class": "Application",
+        "creates_window_with": "MainPage",
+        "window_title": "IslamCopilot.HybridApp"
+      }
+    },
+    {
+      "id": "IslamCopilot.HybridApp/MainPage.xaml",
+      "type": "xaml_file",
+      "label": "MainPage.xaml - BlazorWebView Host",
+      "properties": {
+        "file_path": "IslamCopilot.HybridApp/MainPage.xaml",
+        "kind": "xaml",
+        "x_class": "IslamCopilot.HybridApp.MainPage",
+        "root_element": "ContentPage",
+        "blazor_host": true,
+        "host_page": "wwwroot/index.html",
+        "root_component": "Routes",
+        "selector": "#app"
+      }
+    },
+    {
+      "id": "IslamCopilot.HybridApp/MainPage.xaml.cs",
+      "type": "csharp_file",
+      "label": "MainPage.xaml.cs",
+      "properties": {
+        "file_path": "IslamCopilot.HybridApp/MainPage.xaml.cs",
+        "kind": "code_behind",
+        "class": "IslamCopilot.HybridApp.MainPage",
+        "base_class": "ContentPage",
+        "calls_initialize_component": true
+      }
+    },
+    {
+      "id": "IslamCopilot.HybridApp/MauiProgram.cs",
+      "type": "csharp_file",
+      "label": "MauiProgram.cs - DI Container Configuration",
+      "properties": {
+        "file_path": "IslamCopilot.HybridApp/MauiProgram.cs",
+        "kind": "startup",
+        "class": "MauiProgram",
+        "method": "CreateMauiApp",
+        "uses_maui_blazor_webview": true,
+        "http_base_address": "https://localhost:7202",
+        "registered_services": [
+          "HttpClient",
+          "TokenHandler",
+          "BaseHttpClient/HttpTokenClient",
+          "ILocalStorageService/LocalStorageService",
+          "DialogService",
+          "ClientSideFeatureServices"
+        ]
+      }
+    },
+    {
+      "id": "IslamCopilot.HybridApp/Components/Routes.razor",
+      "type": "razor_component",
+      "label": "Routes.razor - Blazor Router",
+      "properties": {
+        "file_path": "IslamCopilot.HybridApp/Components/Routes.razor",
+        "component_type": "Router",
+        "app_assembly": "MauiProgram.Assembly",
+        "additional_assemblies": ["IslamCopilot.Razor._Imports"],
+        "default_layout": "MainLayout",
+        "found_template": "RouteView"
+      }
+    },
+    {
+      "id": "IslamCopilot.HybridApp/Components/Pages/Home.razor",
+      "type": "razor_page",
+      "label": "Home.razor - Landing Page",
+      "properties": {
+        "file_path": "IslamCopilot.HybridApp/Components/Pages/Home.razor",
+        "route": "/",
+        "has_hero_section": true,
+        "hero_title": "IslamCopilot",
+        "tagline": "Your AI-powered assistant for Islamic knowledge",
+        "has_features_section": true,
+        "features": [
+          "Quran and Hadith - Search across the entire Quran and major Hadith collections",
+          "Ask Anything - Natural language queries about Islamic concepts and rulings",
+          "Multi-Language - Arabic, English, and Urdu support for Quranic text"
+        ],
+        "cta_links": ["/chat", "/quran"],
+        "page_style": "background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%)"
+      }
+    },
+    {
+      "id": "IslamCopilot.HybridApp/Components/Layout/MainLayout.razor",
+      "type": "razor_layout",
+      "label": "MainLayout.razor - App Shell",
+      "properties": {
+        "file_path": "IslamCopilot.HybridApp/Components/Layout/MainLayout.razor",
+        "layout_base": true,
+        "has_sidebar": true,
+        "sidebar_component": "NavMenu",
+        "has_top_bar": true,
+        "has_error_ui": true,
+        "includes_dialog_container": true,
+        "includes_toast_container": true,
+        "framework_components": ["DialogContainer", "ToastContainer"]
+      }
+    },
+    {
+      "id": "IslamCopilot.HybridApp/Components/Layout/NavMenu.razor",
+      "type": "razor_component",
+      "label": "NavMenu.razor - Navigation",
+      "properties": {
+        "file_path": "IslamCopilot.HybridApp/Components/Layout/NavMenu.razor",
+        "implements_IDisposable": true,
+        "injects_NavigationManager": true,
+        "nav_links": [
+          {"label": "Home", "href": "", "icon": "house"},
+          {"label": "Chat", "href": "chat", "icon": "chat"},
+          {"label": "Quran", "href": "quran", "icon": "book"}
+        ],
+        "placeholder_comment": "##MenuItem##",
+        "active_link_tracking": true,
+        "has_dispose": true
+      }
+    },
+    {
+      "id": "IslamCopilot.HybridApp/Components/_Imports.razor",
+      "type": "razor_imports",
+      "label": "_Imports.razor - Component Imports",
+      "properties": {
+        "file_path": "IslamCopilot.HybridApp/Components/_Imports.razor",
+        "imported_namespaces": [
+          "System.Net.Http", "System.Net.Http.Json",
+          "Microsoft.AspNetCore.Components.Forms", "Microsoft.AspNetCore.Components.Routing",
+          "Microsoft.AspNetCore.Components.Web", "Microsoft.AspNetCore.Components.Web.Virtualization",
+          "Microsoft.JSInterop",
+          "IslamCopilot.HybridApp", "IslamCopilot.HybridApp.Components",
+          "IslamCopilot.HybridApp.Components.Layout", "IslamCopilot.HybridApp.Components.Pages",
+          "IslamCopilot.Razor", "IslamCopilot.Razor.Features.Shared",
+          "IslamCopilot.Razor.Features.Chat", "IslamCopilot.Razor.Features.Quran",
+          "IslamCopilot.Framework.Components"
+        ]
+      }
+    },
+    {
+      "id": "IslamCopilot.HybridApp/Services/LocalStorageService.cs",
+      "type": "csharp_service",
+      "label": "LocalStorageService - Secure Storage",
+      "properties": {
+        "file_path": "IslamCopilot.HybridApp/Services/LocalStorageService.cs",
+        "implements": "ILocalStorageService",
+        "storage_backend": "SecureStorage.Default",
+        "key_prefix": "__{memberName}__",
+        "methods": ["GetValue", "SetValue", "RemoveValue"],
+        "singleton": true
+      }
+    },
+    {
+      "id": "IslamCopilot.HybridApp/Services/TokenHandler.cs",
+      "type": "csharp_service",
+      "label": "TokenHandler - HTTP Auth DelegatingHandler",
+      "properties": {
+        "file_path": "IslamCopilot.HybridApp/Services/TokenHandler.cs",
+        "class": "TokenHandler",
+        "base_class": "DelegatingHandler",
+        "injects": "ILocalStorageService",
+        "purpose": "HTTP auth token injection for outgoing requests",
+        "registered_as_scoped": true
+      }
+    },
+    {
+      "id": "IslamCopilot.HybridApp/Platforms/Windows/App.xaml",
+      "type": "xaml_file",
+      "label": "Windows Platform App.xaml",
+      "properties": {
+        "file_path": "IslamCopilot.HybridApp/Platforms/Windows/App.xaml",
+        "kind": "platform_specific",
+        "x_class": "IslamCopilot.HybridApp.WinUI.App",
+        "root_element": "maui:MauiWinUIApplication"
+      }
+    },
+    {
+      "id": "IslamCopilot.HybridApp/Views/Pages/_PLANNED_",
+      "type": "directory",
+      "label": "Planned XAML Pages (NOT YET IMPLEMENTED)",
+      "properties": {
+        "file_path": "IslamCopilot.HybridApp/Views/Pages/",
+        "status": "not_created",
+        "architecture_note": "This project uses Blazor Hybrid (Razor components under Components/Pages/), not traditional XAML ContentPages. The listed XAML files represent a planned or alternate architecture that was never implemented.",
+        "planned_pages": [
+          "NotificationsPage.xaml", "SearchPage.xaml", "QuranPage.xaml",
+          "HadithPage.xaml", "PrayerTimesPage.xaml", "BookmarksPage.xaml",
+          "DownloadPage.xaml", "PlayerPage.xaml", "ReciterPage.xaml",
+          "FeedbackPage.xaml", "HelpPage.xaml", "WebViewPage.xaml",
+          "SplashPage.xaml", "ErrorPage.xaml", "EmptyPage.xaml",
+          "ComingSoonPage.xaml", "MainPage.xaml", "BasePage.xaml"
+        ]
+      }
+    },
+    {
+      "id": "IslamCopilot.HybridApp/Views/Controls/_PLANNED_",
+      "type": "directory",
+      "label": "Planned XAML Controls (NOT YET IMPLEMENTED)",
+      "properties": {
+        "file_path": "IslamCopilot.HybridApp/Views/Controls/",
+        "status": "not_created",
+        "planned_controls": [
+          "MessageView.xaml", "ChatView.xaml", "MediaView.xaml"
+        ]
+      }
+    },
+    {
+      "id": "IslamCopilot.HybridApp/Components/_FRAMEWORK_REFERENCES_",
+      "type": "external_assembly_dependency",
+      "label": "External Razor Assembly: IslamCopilot.Razor",
+      "properties": {
+        "assembly": "IslamCopilot.Razor",
+        "provides_pages": true,
+        "matches_imported_features": ["Shared", "Chat", "Quran"],
+        "provides_framework": "IslamCopilot.Framework",
+        "framework_components_used": ["DialogContainer", "ToastContainer", "ILocalStorageService", "DialogService"],
+        "note": "Chat and Quran pages are provided by this external Razor assembly, not as local XAML files"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "IslamCopilot.HybridApp/App.xaml.cs",
+      "target": "IslamCopilot.HybridApp/MainPage.xaml",
+      "relationship": "creates_window_with",
+      "label": "App creates MainPage as root window"
+    },
+    {
+      "source": "IslamCopilot.HybridApp/MauiProgram.cs",
+      "target": "IslamCopilot.HybridApp/App.xaml",
+      "relationship": "configures_app",
+      "label": "MauiProgram registers App for MAUI lifecycle"
+    },
+    {
+      "source": "IslamCopilot.HybridApp/MainPage.xaml",
+      "target": "IslamCopilot.HybridApp/Components/Routes.razor",
+      "relationship": "hosts_blazor_component",
+      "label": "MainPage BlazorWebView hosts Routes component"
+    },
+    {
+      "source": "IslamCopilot.HybridApp/Components/Routes.razor",
+      "target": "IslamCopilot.HybridApp/Components/Layout/MainLayout.razor",
+      "relationship": "uses_default_layout",
+      "label": "Router uses MainLayout as default layout"
+    },
+    {
+      "source": "IslamCopilot.HybridApp/Components/Layout/MainLayout.razor",
+      "target": "IslamCopilot.HybridApp/Components/Layout/NavMenu.razor",
+      "relationship": "contains_component",
+      "label": "MainLayout sidebar contains NavMenu"
+    },
+    {
+      "source": "IslamCopilot.HybridApp/Components/Layout/MainLayout.razor",
+      "target": "IslamCopilot.HybridApp/Components/Pages/Home.razor",
+      "relationship": "renders_body_components",
+      "label": "MainLayout renders page components via @Body"
+    },
+    {
+      "source": "IslamCopilot.HybridApp/MauiProgram.cs",
+      "target": "IslamCopilot.HybridApp/Services/TokenHandler.cs",
+      "relationship": "registers_service",
+      "label": "MauiProgram registers TokenHandler as scoped service"
+    },
+    {
+      "source": "IslamCopilot.HybridApp/MauiProgram.cs",
+      "target": "IslamCopilot.HybridApp/Services/LocalStorageService.cs",
+      "relationship": "registers_service",
+      "label": "MauiProgram registers LocalStorageService as singleton"
+    },
+    {
+      "source": "IslamCopilot.HybridApp/Services/TokenHandler.cs",
+      "target": "IslamCopilot.HybridApp/Services/LocalStorageService.cs",
+      "relationship": "depends_on",
+      "label": "TokenHandler depends on ILocalStorageService for token persistence"
+    },
+    {
+      "source": "IslamCopilot.HybridApp/Components/Routes.razor",
+      "target": "IslamCopilot.HybridApp/Components/_FRAMEWORK_REFERENCES_",
+      "relationship": "references_assembly",
+      "label": "Routes loads pages from IslamCopilot.Razor assembly"
+    },
+    {
+      "source": "IslamCopilot.HybridApp/Components/Layout/MainLayout.razor",
+      "target": "IslamCopilot.HybridApp/Components/_FRAMEWORK_REFERENCES_",
+      "relationship": "uses_framework_component",
+      "label": "MainLayout uses DialogContainer and ToastContainer from framework"
+    },
+    {
+      "source": "IslamCopilot.HybridApp/Components/Pages/Home.razor",
+      "target": "IslamCopilot.HybridApp/Components/_FRAMEWORK_REFERENCES_",
+      "relationship": "references_namespace",
+      "label": "Home page uses @using IslamCopilot.Framework.Components"
+    },
+    {
+      "source": "IslamCopilot.HybridApp/Components/Layout/NavMenu.razor",
+      "target": "IslamCopilot.HybridApp/Components/Pages/Home.razor",
+      "relationship": "links_to",
+      "label": "NavMenu links to Home (/)"
+    },
+    {
+      "source": "IslamCopilot.HybridApp/Components/_Imports.razor",
+      "target": "IslamCopilot.HybridApp/Components/_FRAMEWORK_REFERENCES_",
+      "relationship": "imports_namespace",
+      "label": "_Imports imports IslamCopilot.Razor and IslamCopilot.Framework.Components"
+    },
+    {
+      "source": "IslamCopilot.HybridApp/Views/Pages/_PLANNED_",
+      "target": "IslamCopilot.HybridApp/Components/Pages/Home.razor",
+      "relationship": "alternate_architecture",
+      "label": "Planned XAML pages were replaced by Blazor Razor components"
+    }
+  ],
+  "hyperedges": [
+    {
+      "id": "he_hybridapp_ui_architecture",
+      "label": "HybridApp UI Architecture Decision",
+      "members": [
+        "IslamCopilot.HybridApp/MainPage.xaml",
+        "IslamCopilot.HybridApp/Components/Routes.razor",
+        "IslamCopilot.HybridApp/Components/Layout/MainLayout.razor",
+        "IslamCopilot.HybridApp/Components/Layout/NavMenu.razor",
+        "IslamCopilot.HybridApp/Components/Pages/Home.razor",
+        "IslamCopilot.HybridApp/Components/_FRAMEWORK_REFERENCES_",
+        "IslamCopilot.HybridApp/Views/Pages/_PLANNED_",
+        "IslamCopilot.HybridApp/Views/Controls/_PLANNED_"
+      ],
+      "properties": {
+        "pattern": "Blazor Hybrid",
+        "shell": "XAML ContentPage containing BlazorWebView",
+        "ui_layer": "Razor components (not XAML ContentPages)",
+        "framework": "IslamCopilot.Razor (external assembly provides Chat, Quran pages)",
+        "planned_but_unimplemented": true,
+        "summary": "The app uses .NET MAUI Blazor Hybrid, where MainPage.xaml is the only native XAML page. All actual UI pages are Razor components. The 21 XAML files listed for this chunk were never created - they likely represent an earlier planned architecture that was replaced by Blazor components."
+      }
+    },
+    {
+      "id": "he_hybridapp_services_layer",
+      "label": "HybridApp Services Layer",
+      "members": [
+        "IslamCopilot.HybridApp/MauiProgram.cs",
+        "IslamCopilot.HybridApp/Services/LocalStorageService.cs",
+        "IslamCopilot.HybridApp/Services/TokenHandler.cs"
+      ],
+      "properties": {
+        "pattern": "DI registration via MauiProgram",
+        "http_client_setup": "Auth-enabled HttpClient via TokenHandler delegating handler",
+        "storage": "SecureStorage-backed ILocalStorageService singleton",
+        "api_base_url": "https://localhost:7202"
+      }
+    }
+  ],
+  "input_tokens": 0,
+  "output_tokens": 0
+}

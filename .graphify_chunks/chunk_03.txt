@@ -1,0 +1,22 @@
+docs\06-Features\Referral.md
+docs\06-Features\Rewards.md
+docs\06-Features\Search.md
+docs\06-Features\Settings.md
+docs\06-Features\Subscription Management.md
+docs\06-Features\Widgets.md
+docs\07-Development\API Standards.md
+docs\07-Development\Background Jobs.md
+docs\07-Development\Caching.md
+docs\07-Development\CI-CD.md
+docs\07-Development\Clean Architecture.md
+docs\07-Development\Database Standards.md
+docs\07-Development\Dependency Injection.md
+docs\07-Development\Deployment.md
+docs\07-Development\EF Core Guidelines.md
+docs\07-Development\Error Handling.md
+docs\07-Development\Logging.md
+docs\07-Development\Monitoring.md
+docs\07-Development\Performance.md
+docs\07-Development\Repository Pattern.md
+docs\07-Development\Security.md
+docs\07-Development\Technology Stack.md

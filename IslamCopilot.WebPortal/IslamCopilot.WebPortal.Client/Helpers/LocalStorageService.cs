@@ -1,7 +1,7 @@
-﻿using Microsoft.JSInterop;
-using IslamCopilot.Framework;
+﻿using IslamCopilot.Framework.Interfaces;
+using Microsoft.JSInterop;
 
-namespace IslamCopilot.WebPortal.Client
+namespace IslamCopilot.WebPortal.Client.Helpers
 {
     public class LocalStorageService : ILocalStorageService
     {
@@ -13,7 +13,7 @@ namespace IslamCopilot.WebPortal.Client
         }
         public async Task<string> GetValue(string key)
         {
-           return await jSRuntime.InvokeAsync<string>("localStorage.getItem", key);
+            return await jSRuntime.InvokeAsync<string>("localStorage.getItem", key);
         }
 
         public async Task RemoveValue(string key)

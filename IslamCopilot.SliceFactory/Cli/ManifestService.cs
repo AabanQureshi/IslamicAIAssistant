@@ -1,5 +1,5 @@
-﻿using System.Text.Json;
-using IslamCopilot.SliceFactory.Services;
+﻿using IslamCopilot.SliceFactory.Services;
+using System.Text.Json;
 
 namespace IslamCopilot.SliceFactory.Cli;
 
@@ -88,32 +88,32 @@ public class ManifestService
 
         foreach (var el in slicesEl.EnumerateArray())
         {
-            var prefix    = el.TryGetProperty("componentPrefix", out var p) ? p.GetString() ?? "" : "";
-            var plural    = el.TryGetProperty("featurePluralName", out var pl) ? pl.GetString() ?? prefix + "s" : prefix + "s";
-            var ns        = el.TryGetProperty("namespace", out var ns_) ? ns_.GetString() ?? "" : "";
-            var dir       = el.TryGetProperty("directoryName", out var d) ? d.GetString() ?? "" : "";
-            var pk        = el.TryGetProperty("primaryKeyType", out var pk_) ? pk_.GetString() ?? "Guid" : "Guid";
-            var hasList   = el.TryGetProperty("generateListing", out var gl) && gl.GetBoolean();
-            var hasForm   = el.TryGetProperty("generateForm", out var gf) && gf.GetBoolean();
-            var hasSel    = el.TryGetProperty("generateSelectList", out var gs) && gs.GetBoolean();
+            var prefix = el.TryGetProperty("componentPrefix", out var p) ? p.GetString() ?? "" : "";
+            var plural = el.TryGetProperty("featurePluralName", out var pl) ? pl.GetString() ?? prefix + "s" : prefix + "s";
+            var ns = el.TryGetProperty("namespace", out var ns_) ? ns_.GetString() ?? "" : "";
+            var dir = el.TryGetProperty("directoryName", out var d) ? d.GetString() ?? "" : "";
+            var pk = el.TryGetProperty("primaryKeyType", out var pk_) ? pk_.GetString() ?? "Guid" : "Guid";
+            var hasList = el.TryGetProperty("generateListing", out var gl) && gl.GetBoolean();
+            var hasForm = el.TryGetProperty("generateForm", out var gf) && gf.GetBoolean();
+            var hasSel = el.TryGetProperty("generateSelectList", out var gs) && gs.GetBoolean();
             var modelType = el.TryGetProperty("selectListModelType", out var mt) ? mt.GetString() ?? "SelectOption" : "SelectOption";
-            var dataType  = el.TryGetProperty("selectListDataType", out var dt) ? dt.GetString() ?? "string" : "string";
+            var dataType = el.TryGetProperty("selectListDataType", out var dt) ? dt.GetString() ?? "string" : "string";
             var createdAt = el.TryGetProperty("createdAt", out var ca) ? ca.GetDateTime() : DateTime.UtcNow;
-            var lastGen   = el.TryGetProperty("lastGeneratedAt", out var lg) ? lg.GetDateTime() : DateTime.UtcNow;
-            var files     = el.TryGetProperty("generatedFiles", out var gf2)
+            var lastGen = el.TryGetProperty("lastGeneratedAt", out var lg) ? lg.GetDateTime() : DateTime.UtcNow;
+            var files = el.TryGetProperty("generatedFiles", out var gf2)
                             ? gf2.EnumerateArray().Select(f => f.GetString() ?? "").ToList()
                             : new List<string>();
 
             var slice = new SliceDefinition
             {
-                Id            = SliceDefinition.GenerateId(ns, dir),
-                Namespace     = ns,
-                Directory     = dir,
+                Id = SliceDefinition.GenerateId(ns, dir),
+                Namespace = ns,
+                Directory = dir,
                 PrimaryKeyType = pk,
-                Listing       = hasList  ? new SliceDescriptor(plural, prefix) : null,
-                Form          = hasForm  ? new SliceDescriptor(prefix, prefix) : null,
-                SelectList    = hasSel   ? new SelectListDescriptor(prefix + " Types", prefix, modelType, dataType) : null,
-                CreatedAt     = createdAt,
+                Listing = hasList ? new SliceDescriptor(plural, prefix) : null,
+                Form = hasForm ? new SliceDescriptor(prefix, prefix) : null,
+                SelectList = hasSel ? new SelectListDescriptor(prefix + " Types", prefix, modelType, dataType) : null,
+                CreatedAt = createdAt,
                 LastGeneratedAt = lastGen,
                 GeneratedFiles = files
             };
@@ -226,14 +226,14 @@ public class ManifestService
 
         return new SliceDefinition
         {
-            Id             = SliceDefinition.GenerateId(options.Namespace!, options.DirectoryName!),
-            Namespace      = options.Namespace!,
-            Directory      = options.DirectoryName!,
+            Id = SliceDefinition.GenerateId(options.Namespace!, options.DirectoryName!),
+            Namespace = options.Namespace!,
+            Directory = options.DirectoryName!,
             PrimaryKeyType = options.PrimaryKeyType,
-            Listing        = listing,
-            Form           = form,
-            Action         = action,
-            SelectList     = selectList
+            Listing = listing,
+            Form = form,
+            Action = action,
+            SelectList = selectList
         };
     }
 

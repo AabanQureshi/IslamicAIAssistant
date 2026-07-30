@@ -1,7 +1,6 @@
-﻿using ObjCRuntime;
-using UIKit;
+﻿using UIKit;
 
-namespace IslamCopilot.HybridApp
+namespace IslamCopilot.HybridApp.Platforms.MacCatalyst
 {
     public class Program
     {

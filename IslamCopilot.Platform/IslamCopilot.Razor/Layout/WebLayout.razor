@@ -1,0 +1,28 @@
+@inherits ComponentBase
+@inject NavigationManager Navigation
+
+<div class="app-layout">
+    <WebSidebar CurrentPath="@CurrentPath" />
+    <div class="main-content-area">
+        <WebTopBar />
+        <div class="content-area">
+            @ChildContent
+        </div>
+    </div>
+</div>
+
+<style>
+    .app-layout { display: flex; width: 100%; min-height: 100vh; }
+    .main-content-area { flex: 1; margin-left: 260px; display: flex; flex-direction: column; min-height: 100vh; }
+    .content-area { padding: 24px 32px; flex: 1; }
+    @@media (max-width: 768px) {
+        .main-content-area { margin-left: 0; }
+    }
+</style>
+
+@code {
+    [Parameter]
+    public RenderFragment ChildContent { get; set; } = default!;
+
+    private string CurrentPath => Navigation.ToBaseRelativePath(Navigation.Uri);
+}

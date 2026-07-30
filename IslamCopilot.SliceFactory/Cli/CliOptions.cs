@@ -39,24 +39,38 @@ public class CliOptions
 
             switch (arg)
             {
-                case "generate": case "gen": case "g":
+                case "generate":
+                case "gen":
+                case "g":
                     options.Command = CliCommand.Generate; break;
-                case "regenerate": case "regen": case "r":
+                case "regenerate":
+                case "regen":
+                case "r":
                     options.Command = CliCommand.Regenerate; break;
-                case "regenerate-all": case "regen-all": case "ra":
+                case "regenerate-all":
+                case "regen-all":
+                case "ra":
                     options.Command = CliCommand.RegenerateAll; break;
-                case "list": case "ls": case "l":
+                case "list":
+                case "ls":
+                case "l":
                     options.Command = CliCommand.List; break;
-                case "remove": case "rm": case "delete":
+                case "remove":
+                case "rm":
+                case "delete":
                     options.Command = CliCommand.Remove; break;
 
-                case "--listing": case "-l":
+                case "--listing":
+                case "-l":
                     options.ListingName = GetNextArg(args, ref i); break;
-                case "--form": case "-f":
+                case "--form":
+                case "-f":
                     options.FormName = GetNextArg(args, ref i); break;
-                case "--action": case "-a":
+                case "--action":
+                case "-a":
                     options.ActionName = GetNextArg(args, ref i); break;
-                case "--select-list": case "-s":
+                case "--select-list":
+                case "-s":
                     options.SelectListName = GetNextArg(args, ref i); break;
 
                 case "--select-model":
@@ -64,17 +78,23 @@ public class CliOptions
                 case "--select-type":
                     options.SelectListDataType = GetNextArg(args, ref i) ?? "string"; break;
 
-                case "--namespace": case "-n":
+                case "--namespace":
+                case "-n":
                     options.Namespace = GetNextArg(args, ref i); break;
-                case "--directory": case "-d":
+                case "--directory":
+                case "-d":
                     options.DirectoryName = GetNextArg(args, ref i); break;
-                case "--pk": case "--primary-key":
+                case "--pk":
+                case "--primary-key":
                     options.PrimaryKeyType = GetNextArg(args, ref i) ?? "Guid"; break;
                 case "--preview":
                     options.Preview = true; break;
                 case "--id":
                     options.SliceId = GetNextArg(args, ref i); break;
-                case "--help": case "-h": case "help": case "?":
+                case "--help":
+                case "-h":
+                case "help":
+                case "?":
                     options.ShowHelp = true; break;
 
                 default:

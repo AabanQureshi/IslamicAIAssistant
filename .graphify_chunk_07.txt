@@ -1,0 +1,22 @@
+docs\12-Database\Index Strategy.md
+docs\12-Database\Quran Schema.md
+docs\12-Database\Referral Schema.md
+docs\12-Database\Reward Schema.md
+docs\12-Database\Subscription Schema.md
+docs\12-Database\User Schema.md
+docs\13-Security\Abuse Prevention.md
+docs\13-Security\AI Safety.md
+docs\13-Security\Authentication.md
+docs\13-Security\Authorization.md
+docs\13-Security\Compliance.md
+docs\13-Security\Data Protection.md
+docs\13-Security\Threat Model.md
+docs\14-Deployment\Backups.md
+docs\14-Deployment\Caching Infrastructure.md
+docs\14-Deployment\Disaster Recovery.md
+docs\14-Deployment\Docker.md
+docs\14-Deployment\Environment Variables.md
+docs\14-Deployment\Health Checks.md
+docs\14-Deployment\Logging.md
+docs\14-Deployment\Monitoring.md
+docs\superpowers\plans\2026-07-30-islamcopilot-v1-ui-implementation.md

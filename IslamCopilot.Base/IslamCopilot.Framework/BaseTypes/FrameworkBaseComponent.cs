@@ -1,10 +1,10 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using IslamCopilot.Framework.Services;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
 using System.Runtime.CompilerServices;
-using IslamCopilot.Framework.Services;
 
-namespace IslamCopilot.Framework
+namespace IslamCopilot.Framework.BaseTypes
 {
     public class FrameworkBaseComponent : ComponentBase
     {

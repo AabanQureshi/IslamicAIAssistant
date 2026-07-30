@@ -1,0 +1,22 @@
+docs\07-Development\Testing Strategy.md
+docs\08-Data\Data Synchronization.md
+docs\08-Data\Database Design.md
+docs\08-Data\Embedding Strategy.md
+docs\08-Data\Entity Standards.md
+docs\08-Data\Metadata Standards.md
+docs\08-Data\PostgreSQL.md
+docs\08-Data\SQLite Offline.md
+docs\08-Data\Vector Storage.md
+docs\09-UX\Accessibility.md
+docs\09-UX\AI Chat UX.md
+docs\09-UX\Design System.md
+docs\09-UX\Mobile UX.md
+docs\09-UX\Navigation.md
+docs\09-UX\Theme System.md
+docs\09-UX\Web UX.md
+docs\10-AI\AI Decision Tree.md
+docs\10-AI\Citation Engine.md
+docs\10-AI\Context Compression.md
+docs\10-AI\Context Ranking.md
+docs\10-AI\Cost Optimization.md
+docs\10-AI\Credit Calculation.md

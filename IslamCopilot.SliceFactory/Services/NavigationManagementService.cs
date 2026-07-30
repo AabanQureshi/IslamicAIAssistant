@@ -1,5 +1,5 @@
-﻿using IslamCopilot.SliceFactory.Models;
-using IslamCopilot.SliceFactory.Components.Pages;
+﻿using IslamCopilot.SliceFactory.Components.Pages;
+using IslamCopilot.SliceFactory.Models;
 
 namespace IslamCopilot.SliceFactory.Services;
 
@@ -183,7 +183,7 @@ public class NavigationManagementService
 
                     // Build the replacement with proper indentation
                     var indentedNavigationItem = newNavigationItem.Replace("        ", indentation + "        ");
-                    var finalReplacement = indentedNavigationItem + Environment.NewLine + 
+                    var finalReplacement = indentedNavigationItem + Environment.NewLine +
                                          Environment.NewLine + indentation + NAVIGATION_PLACEHOLDER;
 
                     lines[i] = finalReplacement;

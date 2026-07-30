@@ -1,0 +1,56 @@
+@page "/subscription"
+@inject NavigationManager Navigation
+
+<div>
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <button class="btn btn-outline btn-sm" @onclick='() => NavTo("/")'>← Back</button>
+        <h1 style="font-size: 22px;">Subscription</h1>
+    </div>
+
+    <div class="grid-2 mb-4">
+        @* Free Plan *@
+        <div class="card text-center p-4">
+            <div style="font-size: 14px; font-weight: 600; color: var(--charcoal-mid); margin-bottom: 8px;">Free</div>
+            <div style="font-size: 36px; font-weight: 700; color: var(--indigo); margin-bottom: 16px;">$0</div>
+            <ul style="list-style: none; text-align: left; font-size: 13px; color: var(--charcoal-mid); line-height: 2; padding: 0;">
+                <li>✓ 10 daily chat queries</li>
+                <li>✓ Basic Quran reader</li>
+                <li>✓ Basic Hadith access</li>
+                <li>✗ Tafsir</li>
+                <li>✗ Offline mode</li>
+            </ul>
+            <button class="btn btn-outline" style="width: 100%; margin-top: 16px;">Current Plan</button>
+        </div>
+
+        @* Premium Plan *@
+        <div class="card text-center p-4" style="border: 2px solid var(--gold); position: relative;">
+            <div style="position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--grad-gold); color: var(--indigo); font-size: 11px; font-weight: 700; padding: 3px 16px; border-radius: 20px;">Premium</div>
+            <div style="font-size: 14px; font-weight: 600; color: var(--charcoal-mid); margin-bottom: 8px; margin-top: 8px;">Premium</div>
+            <div style="font-size: 36px; font-weight: 700; color: var(--gold); margin-bottom: 16px;">$9<span style="font-size: 14px; color: var(--charcoal-mid);">/month</span></div>
+            <ul style="list-style: none; text-align: left; font-size: 13px; color: var(--charcoal-mid); line-height: 2; padding: 0;">
+                <li>✓ Unlimited chat queries</li>
+                <li>✓ Full Quran with all tafsir</li>
+                <li>✓ Full Hadith collections</li>
+                <li>✓ Advanced semantic search</li>
+                <li>✓ Offline mode</li>
+            </ul>
+            <button class="btn btn-gold" style="width: 100%; margin-top: 16px;">Upgrade Now</button>
+        </div>
+    </div>
+
+    @* Usage *@
+    <h2>Usage This Month</h2>
+    <div class="card p-3">
+        <div class="d-flex justify-content-between mb-2" style="font-size: 13px; color: var(--charcoal-mid);">
+            <span>Chat Queries Used</span>
+            <span>128 / 300 (Free)</span>
+        </div>
+        <div style="height: 8px; background: var(--border); border-radius: 4px; overflow: hidden;">
+            <div style="height: 100%; width: 43%; background: var(--grad-accent); border-radius: 4px;"></div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private void NavTo(string path) => Navigation.NavigateTo(path);
+}

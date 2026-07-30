@@ -1,7 +1,7 @@
 ﻿using Android.App;
 using Android.Runtime;
 
-namespace IslamCopilot.HybridApp
+namespace IslamCopilot.HybridApp.Platforms.Android
 {
     [Application]
     public class MainApplication : MauiApplication

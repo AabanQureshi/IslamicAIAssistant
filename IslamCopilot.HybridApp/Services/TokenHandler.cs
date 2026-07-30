@@ -1,4 +1,4 @@
-﻿using IslamCopilot.Framework;
+﻿using IslamCopilot.Framework.Interfaces;
 
 namespace IslamCopilot.HybridApp.Services;
 

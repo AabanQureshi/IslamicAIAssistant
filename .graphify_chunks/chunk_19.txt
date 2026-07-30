@@ -1,0 +1,8 @@
+IslamCopilot.WebAPI\obj\Debug\net10.0\staticwebassets.removed.txt
+IslamCopilot.WebPortal\IslamCopilot.WebPortal\obj\Debug\net10.0\IslamCopilot.WebPortal.csproj.FileListAbsolute.txt
+IslamCopilot.WebPortal\IslamCopilot.WebPortal\obj\Debug\net10.0\staticwebassets.references.upToDateCheck.txt
+IslamCopilot.WebPortal\IslamCopilot.WebPortal\obj\Debug\net10.0\staticwebassets.removed.txt
+IslamCopilot.WebPortal\IslamCopilot.WebPortal\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
+IslamCopilot.WebPortal\IslamCopilot.WebPortal.Client\obj\Debug\net10.0\IslamCopilot.WebPortal.Client.csproj.FileListAbsolute.txt
+IslamCopilot.WebPortal\IslamCopilot.WebPortal.Client\obj\Debug\net10.0\staticwebassets.references.upToDateCheck.txt
+IslamCopilot.WebPortal\IslamCopilot.WebPortal.Client\obj\Debug\net10.0\staticwebassets.removed.txt

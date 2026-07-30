@@ -1,0 +1,310 @@
+{
+  "nodes": [
+    {
+      "id": "ai-context-rules",
+      "type": "concept",
+      "label": "Context Rules",
+      "description": "Only relevant context is supplied to models",
+      "file": "docs/05-AI/Context Rules.md",
+      "rationale": "Ensures LLM calls remain within token limits and focused on the query"
+    },
+    {
+      "id": "ai-definition-of-done",
+      "type": "concept",
+      "label": "Definition of Done",
+      "description": "Feature implemented, tested, documented and reviewed",
+      "file": "docs/05-AI/Definition of Done.md",
+      "rationale": "Quality gate ensuring completeness before a feature is considered shippable"
+    },
+    {
+      "id": "ai-development-workflow",
+      "type": "concept",
+      "label": "Development Workflow",
+      "description": "Plan → Implement → Test → Review → Document",
+      "file": "docs/05-AI/Development Workflow.md",
+      "rationale": "Standard sequence for delivering features predictably"
+    },
+    {
+      "id": "ai-model-selection",
+      "type": "concept",
+      "label": "Model Selection",
+      "description": "Cheap models for simple tasks. Premium models for reasoning",
+      "file": "docs/05-AI/Model Selection.md",
+      "rationale": "Cost optimisation — route trivial queries to low-cost models, reserve reasoning models for complex queries"
+    },
+    {
+      "id": "ai-prompt-engineering",
+      "type": "concept",
+      "label": "Prompt Engineering",
+      "description": "System prompts are versioned and deterministic",
+      "file": "docs/05-AI/Prompt Engineering.md",
+      "rationale": "Reproducible LLM behaviour via version-controlled system prompts"
+    },
+    {
+      "id": "ai-testing-rules",
+      "type": "concept",
+      "label": "Testing Rules",
+      "description": "Unit, integration and orchestration tests required",
+      "file": "docs/05-AI/Testing Rules.md",
+      "rationale": "Multi-layer test strategy covering isolated logic, component interaction, and end-to-end flows"
+    },
+    {
+      "id": "feature-achievements",
+      "type": "feature",
+      "label": "Achievements",
+      "description": "Gamified learning milestones and reading accomplishments",
+      "file": "docs/06-Features/Achievements.md",
+      "rationale": "Incentivises user engagement through milestone-based gamification"
+    },
+    {
+      "id": "feature-ai-search",
+      "type": "feature",
+      "label": "AI Search",
+      "description": "Planner determines retrieval strategy before search execution",
+      "file": "docs/06-Features/AI Search.md",
+      "rationale": "Decouples planning from execution so the retrieval path adapts to the query type"
+    },
+    {
+      "id": "feature-authentication",
+      "type": "feature",
+      "label": "Authentication",
+      "description": "Microsoft Identity, Email Verification, Optional Email 2FA, Password Reset, Session Management",
+      "file": "docs/06-Features/Authentication.md",
+      "rationale": "Standard identity stack for secure user authentication with MFA support"
+    },
+    {
+      "id": "feature-bookmarks",
+      "type": "feature",
+      "label": "Bookmarks",
+      "description": "Users can bookmark Quran, Hadith and AI conversations",
+      "file": "docs/06-Features/Bookmarks.md",
+      "rationale": "Persistent save points for quick re-access to content and conversations"
+    },
+    {
+      "id": "feature-chat",
+      "type": "feature",
+      "label": "Chat",
+      "description": "AI chat integrated throughout the application. Conversations maintain context within user credit limits",
+      "file": "docs/06-Features/Chat.md",
+      "rationale": "Core user interface for AI interactions gated by credit-based usage limits"
+    },
+    {
+      "id": "feature-collections",
+      "type": "feature",
+      "label": "Collections",
+      "description": "User-defined grouped bookmarks. Planned for V2",
+      "file": "docs/06-Features/Collections.md",
+      "rationale": "Enables organisational hierarchy above bookmarks; deferred to second release"
+    },
+    {
+      "id": "feature-favorites",
+      "type": "feature",
+      "label": "Favorites",
+      "description": "Separate from bookmarks for quick access",
+      "file": "docs/06-Features/Favorites.md",
+      "rationale": "Lightweight favourite toggle distinct from the richer bookmarks system"
+    },
+    {
+      "id": "feature-feedback",
+      "type": "feature",
+      "label": "Feedback",
+      "description": "Collect user feedback for AI responses and application quality",
+      "file": "docs/06-Features/Feedback.md",
+      "rationale": "Feedback loop to improve model outputs and overall product quality"
+    },
+    {
+      "id": "feature-hadith-reader",
+      "type": "feature",
+      "label": "Hadith Reader",
+      "description": "Browse Books, Chapters and Hadith with search and AI assistance",
+      "file": "docs/06-Features/Hadith Reader.md",
+      "rationale": "Structured browsing of Hadith corpora supplemented by AI search"
+    },
+    {
+      "id": "feature-notes",
+      "type": "feature",
+      "label": "Notes",
+      "description": "Personal annotations linked to Quran and Hadith. Planned for V2",
+      "file": "docs/06-Features/Notes.md",
+      "rationale": "Contextual note-taking anchored to specific verses or hadith; deferred"
+    },
+    {
+      "id": "feature-notifications",
+      "type": "feature",
+      "label": "Notifications",
+      "description": "Prayer-independent learning reminders, rewards and announcements",
+      "file": "docs/06-Features/Notifications.md",
+      "rationale": "Engagement prompts decoupled from prayer times to avoid notification fatigue"
+    },
+    {
+      "id": "feature-offline",
+      "type": "feature",
+      "label": "Offline",
+      "description": "Mobile uses SQLite. Web serves cached content when offline",
+      "file": "docs/06-Features/Offline.md",
+      "rationale": "Platform-appropriate offline strategy — local DB for mobile, HTTP cache for web"
+    },
+    {
+      "id": "feature-profile",
+      "type": "feature",
+      "label": "Profile",
+      "description": "Account, subscription, reading statistics and preferences",
+      "file": "docs/06-Features/Profile.md",
+      "rationale": "Central user hub for account management, billing, and personalisation"
+    },
+    {
+      "id": "feature-quran-reader",
+      "type": "feature",
+      "label": "Quran Reader",
+      "description": "Surahs, Ayahs, Translations, Transliterations, Tafsir, Continue Reading",
+      "file": "docs/06-Features/Quran Reader.md",
+      "rationale": "Core reading experience with multi-language and exegesis support plus resume capability"
+    },
+    {
+      "id": "feature-reading-progress",
+      "type": "feature",
+      "label": "Reading Progress",
+      "description": "Tracks last position, completed Surahs and streaks",
+      "file": "docs/06-Features/Reading Progress.md",
+      "rationale": "Progress persistence for Quran reading with streak-based engagement tracking"
+    },
+    {
+      "id": "feature-referral",
+      "type": "feature",
+      "label": "Referral",
+      "description": "Referral codes reward both inviter and invited user with bonus credits",
+      "file": "docs/06-Features/Referral.md",
+      "rationale": "Viral growth mechanic via dual-sided credit incentives"
+    }
+  ],
+  "edges": [
+    {
+      "source": "ai-model-selection",
+      "target": "ai-context-rules",
+      "label": "constrains"
+    },
+    {
+      "source": "ai-development-workflow",
+      "target": "ai-definition-of-done",
+      "label": "leads-to"
+    },
+    {
+      "source": "ai-prompt-engineering",
+      "target": "ai-context-rules",
+      "label": "depends-on"
+    },
+    {
+      "source": "ai-testing-rules",
+      "target": "ai-definition-of-done",
+      "label": "satisfies"
+    },
+    {
+      "source": "feature-ai-search",
+      "target": "ai-model-selection",
+      "label": "uses"
+    },
+    {
+      "source": "feature-chat",
+      "target": "ai-context-rules",
+      "label": "uses"
+    },
+    {
+      "source": "feature-chat",
+      "target": "ai-prompt-engineering",
+      "label": "uses"
+    },
+    {
+      "source": "feature-hadith-reader",
+      "target": "feature-ai-search",
+      "label": "integrates"
+    },
+    {
+      "source": "feature-quran-reader",
+      "target": "feature-reading-progress",
+      "label": "feeds"
+    },
+    {
+      "source": "feature-quran-reader",
+      "target": "feature-ai-search",
+      "label": "integrates"
+    },
+    {
+      "source": "feature-bookmarks",
+      "target": "feature-collections",
+      "label": "groups-into"
+    },
+    {
+      "source": "feature-notes",
+      "target": "feature-quran-reader",
+      "label": "anchors-to"
+    },
+    {
+      "source": "feature-notes",
+      "target": "feature-hadith-reader",
+      "label": "anchors-to"
+    },
+    {
+      "source": "feature-favorites",
+      "target": "feature-bookmarks",
+      "label": "separate-from"
+    },
+    {
+      "source": "feature-achievements",
+      "target": "feature-reading-progress",
+      "label": "rewards"
+    },
+    {
+      "source": "feature-referral",
+      "target": "feature-profile",
+      "label": "links-to"
+    },
+    {
+      "source": "feature-authentication",
+      "target": "feature-profile",
+      "label": "protects"
+    },
+    {
+      "source": "feature-notifications",
+      "target": "feature-achievements",
+      "label": "announces"
+    },
+    {
+      "source": "feature-feedback",
+      "target": "feature-chat",
+      "label": "improves"
+    },
+    {
+      "source": "feature-feedback",
+      "target": "ai-testing-rules",
+      "label": "informs"
+    }
+  ],
+  "metadata": {
+    "chunk": "03-of-08",
+    "files": [
+      "docs/05-AI/Context Rules.md",
+      "docs/05-AI/Definition of Done.md",
+      "docs/05-AI/Development Workflow.md",
+      "docs/05-AI/Model Selection.md",
+      "docs/05-AI/Prompt Engineering.md",
+      "docs/05-AI/Testing Rules.md",
+      "docs/06-Features/Achievements.md",
+      "docs/06-Features/AI Search.md",
+      "docs/06-Features/Authentication.md",
+      "docs/06-Features/Bookmarks.md",
+      "docs/06-Features/Chat.md",
+      "docs/06-Features/Collections.md",
+      "docs/06-Features/Favorites.md",
+      "docs/06-Features/Feedback.md",
+      "docs/06-Features/Hadith Reader.md",
+      "docs/06-Features/Notes.md",
+      "docs/06-Features/Notifications.md",
+      "docs/06-Features/Offline.md",
+      "docs/06-Features/Profile.md",
+      "docs/06-Features/Quran Reader.md",
+      "docs/06-Features/Reading Progress.md",
+      "docs/06-Features/Referral.md"
+    ],
+    "timestamp": "2026-07-30T00:00:00Z"
+  }
+}

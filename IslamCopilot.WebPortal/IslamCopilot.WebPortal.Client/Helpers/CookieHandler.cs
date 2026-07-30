@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Components.WebAssembly.Http;
 
-namespace IslamCopilot.WebPortal.Client;
+namespace IslamCopilot.WebPortal.Client.Helpers;
 
 public class CookieHandler : DelegatingHandler
 {

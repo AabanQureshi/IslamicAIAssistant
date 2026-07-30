@@ -1,5 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
-using IslamCopilot.Server.Data;
+﻿using IslamCopilot.Core.Models.Entities;
+using Microsoft.AspNetCore.Identity;
 
 namespace IslamCopilot.WebPortal.Components.Account
 {

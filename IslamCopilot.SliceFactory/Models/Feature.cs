@@ -1,6 +1,6 @@
-﻿using System.Text.Json.Serialization;
-using IslamCopilot.SliceFactory.Cli;
+﻿using IslamCopilot.SliceFactory.Cli;
 using IslamCopilot.SliceFactory.Components.Pages;
+using System.Text.Json.Serialization;
 
 namespace IslamCopilot.SliceFactory.Models;
 

@@ -1,0 +1,32 @@
+<div class="mobile-tabbar">
+    @foreach (var tab in Tabs)
+    {
+        <button class="tab-item @(ActiveIndex == tab.Index ? "active" : "")" @onclick="() => SelectTab(tab.Index)" aria-label="@tab.Label">
+            <svg viewBox="0 0 24 24">
+                <path d="@tab.SvgPath" />
+            </svg>
+            <span>@tab.Label</span>
+        </button>
+    }
+</div>
+
+@code {
+    [Parameter] public int ActiveIndex { get; set; }
+    [Parameter] public EventCallback<int> OnTabChanged { get; set; }
+
+    private async Task SelectTab(int index)
+    {
+        ActiveIndex = index;
+        await OnTabChanged.InvokeAsync(index);
+    }
+
+    private record TabItem(int Index, string Label, string SvgPath);
+
+    private List<TabItem> Tabs => [
+        new(0, "Home", "M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z M9 22V12h6v10"),
+        new(1, "Quran", "M4 19.5A2.5 2.5 0 016.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"),
+        new(2, "Hadith", "M12 2L2 7l10 5 10-5-10-5z M2 17l10 5 10-5 M2 12l10 5 10-5"),
+        new(3, "Chat", "M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"),
+        new(4, "More", "M12 12m-1 0a1 1 0 1 0 2 0 1 1 0 1 0-2 0 M19 12m-1 0a1 1 0 1 0 2 0 1 1 0 1 0-2 0 M5 12m-1 0a1 1 0 1 0 2 0 1 1 0 1 0-2 0"),
+    ];
+}

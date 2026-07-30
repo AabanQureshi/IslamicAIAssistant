@@ -1,0 +1,31 @@
+{
+  "chunk": 10,
+  "status": "no_files_found",
+  "message": "None of the specified files exist in the codebase. IslamCopilot.HybridApp/ViewModels/Controls/ directory does not exist.",
+  "files_requested": [
+    "IslamCopilot.HybridApp/ViewModels/Controls/ExamViewModel.cs",
+    "IslamCopilot.HybridApp/ViewModels/Controls/CertificateViewModel.cs",
+    "IslamCopilot.HybridApp/ViewModels/Controls/BadgeViewModel.cs",
+    "IslamCopilot.HybridApp/ViewModels/Controls/AchievementViewModel.cs",
+    "IslamCopilot.HybridApp/ViewModels/Controls/LeaderboardViewModel.cs",
+    "IslamCopilot.HybridApp/ViewModels/Controls/StatisticViewModel.cs",
+    "IslamCopilot.HybridApp/ViewModels/Controls/ReportViewModel.cs",
+    "IslamCopilot.HybridApp/ViewModels/Controls/AnalyticViewModel.cs",
+    "IslamCopilot.HybridApp/ViewModels/Controls/DashboardItemViewModel.cs",
+    "IslamCopilot.HybridApp/ViewModels/Controls/WidgetViewModel.cs",
+    "IslamCopilot.HybridApp/ViewModels/Controls/CardViewModel.cs",
+    "IslamCopilot.HybridApp/ViewModels/Controls/ListItemViewModel.cs",
+    "IslamCopilot.HybridApp/ViewModels/Controls/GridItemViewModel.cs",
+    "IslamCopilot.HybridApp/ViewModels/Controls/TileViewModel.cs",
+    "IslamCopilot.HybridApp/ViewModels/Controls/BannerViewModel.cs",
+    "IslamCopilot.HybridApp/ViewModels/Controls/AdViewModel.cs",
+    "IslamCopilot.HybridApp/ViewModels/Controls/PromotionViewModel.cs",
+    "IslamCopilot.HybridApp/ViewModels/Controls/CouponViewModel.cs",
+    "IslamCopilot.HybridApp/ViewModels/Controls/OfferViewModel.cs",
+    "IslamCopilot.HybridApp/ViewModels/Controls/DiscountViewModel.cs",
+    "IslamCopilot.HybridApp/ViewModels/Controls/TaxViewModel.cs"
+  ],
+  "entities": [],
+  "relationships": [],
+  "hyperedges": []
+}

@@ -1,0 +1,22 @@
+CLAUDE.md
+docs\00-Product\Design Principles.md
+docs\00-Product\Product Philosophy.md
+docs\00-Product\Product Requirements.md
+docs\00-Product\Product Vision.md
+docs\00-Product\Success Metrics.md
+docs\01-Roadmap\Ideas Parking Lot.md
+docs\01-Roadmap\Long-term Vision.md
+docs\01-Roadmap\MVP (Version 1).md
+docs\01-Roadmap\Version 2.md
+docs\01-Roadmap\Version 3.md
+docs\02-Architecture\AI Architecture.md
+docs\02-Architecture\AI Request Lifecycle.md
+docs\02-Architecture\Application Flow.md
+docs\02-Architecture\Architecture Decisions.md
+docs\02-Architecture\Data Flow.md
+docs\02-Architecture\Offline Architecture.md
+docs\02-Architecture\Project Architecture.md
+docs\02-Architecture\System Architecture.md
+docs\03-Domains\AI.md
+docs\03-Domains\Engagement.md
+docs\03-Domains\Identity.md

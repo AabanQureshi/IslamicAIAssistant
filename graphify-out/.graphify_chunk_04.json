@@ -1,0 +1,791 @@
+{
+  "entities": [
+    {
+      "name": "Rewards",
+      "type": "feature",
+      "description": "Rewards granted for milestones, campaigns and promotions"
+    },
+    {
+      "name": "Search",
+      "type": "feature",
+      "description": "Supports Reference, Metadata, Semantic and Hybrid search"
+    },
+    {
+      "name": "Settings",
+      "type": "feature",
+      "description": "Language, theme, AI preferences, notifications and privacy"
+    },
+    {
+      "name": "Subscription Management",
+      "type": "feature",
+      "description": "Manage plans, billing, usage and renewals"
+    },
+    {
+      "name": "Widgets",
+      "type": "feature",
+      "description": "Mobile home-screen widgets for verses, reminders and streaks"
+    },
+    {
+      "name": "RESTful",
+      "type": "api_standard",
+      "description": "RESTful API design"
+    },
+    {
+      "name": "Versioned",
+      "type": "api_standard",
+      "description": "Versioned API endpoints"
+    },
+    {
+      "name": "JSON",
+      "type": "api_standard",
+      "description": "JSON for request/response payloads"
+    },
+    {
+      "name": "Async endpoints",
+      "type": "api_standard",
+      "description": "Async endpoints for non-blocking operations"
+    },
+    {
+      "name": "Standard error responses",
+      "type": "api_standard",
+      "description": "Standard error response format"
+    },
+    {
+      "name": "Embedding generation",
+      "type": "background_job",
+      "description": "Background job for embedding generation"
+    },
+    {
+      "name": "Cache refresh",
+      "type": "background_job",
+      "description": "Background job for cache refresh"
+    },
+    {
+      "name": "Notifications",
+      "type": "background_job",
+      "description": "Background job for notifications"
+    },
+    {
+      "name": "Analytics",
+      "type": "background_job",
+      "description": "Background job for analytics"
+    },
+    {
+      "name": "Memory cache",
+      "type": "caching_strategy",
+      "description": "In-memory caching"
+    },
+    {
+      "name": "Distributed cache",
+      "type": "caching_strategy",
+      "description": "Distributed caching"
+    },
+    {
+      "name": "Offline cache",
+      "type": "caching_strategy",
+      "description": "Offline/local caching"
+    },
+    {
+      "name": "AI response cache",
+      "type": "caching_strategy",
+      "description": "AI response caching where safe"
+    },
+    {
+      "name": "CI/CD Pipeline",
+      "type": "pipeline",
+      "description": "Build, Test, Static Analysis, Package, Deploy"
+    },
+    {
+      "name": "Presentation",
+      "type": "architecture_layer",
+      "description": "Presentation layer in Clean Architecture"
+    },
+    {
+      "name": "Application",
+      "type": "architecture_layer",
+      "description": "Application layer in Clean Architecture"
+    },
+    {
+      "name": "Domain",
+      "type": "architecture_layer",
+      "description": "Domain layer in Clean Architecture"
+    },
+    {
+      "name": "Infrastructure",
+      "type": "architecture_layer",
+      "description": "Infrastructure layer in Clean Architecture"
+    },
+    {
+      "name": "Clean Architecture",
+      "type": "architecture_pattern",
+      "description": "Layered architecture with inward dependency direction"
+    },
+    {
+      "name": "Soft Deletes",
+      "type": "database_standard",
+      "description": "Soft delete pattern for data retention"
+    },
+    {
+      "name": "Audit Columns",
+      "type": "database_standard",
+      "description": "Audit columns for tracking changes"
+    },
+    {
+      "name": "UTC timestamps",
+      "type": "database_standard",
+      "description": "UTC timestamps throughout the database"
+    },
+    {
+      "name": "Migration-first",
+      "type": "database_standard",
+      "description": "Database changes via migrations"
+    },
+    {
+      "name": "Indexed foreign keys",
+      "type": "database_standard",
+      "description": "Foreign keys with indexes"
+    },
+    {
+      "name": "Constructor Injection",
+      "type": "di_pattern",
+      "description": "Constructor injection for dependencies"
+    },
+    {
+      "name": "Scoped Services",
+      "type": "di_pattern",
+      "description": "Scoped service lifetime"
+    },
+    {
+      "name": "Interface-first registrations",
+      "type": "di_pattern",
+      "description": "Interface-first DI registration"
+    },
+    {
+      "name": "Feature-based registration",
+      "type": "di_pattern",
+      "description": "Feature-based DI registration"
+    },
+    {
+      "name": "Development",
+      "type": "environment",
+      "description": "Development deployment environment"
+    },
+    {
+      "name": "Staging",
+      "type": "environment",
+      "description": "Staging deployment environment"
+    },
+    {
+      "name": "Production",
+      "type": "environment",
+      "description": "Production deployment environment"
+    },
+    {
+      "name": "Async queries",
+      "type": "ef_core_guideline",
+      "description": "Async queries in EF Core"
+    },
+    {
+      "name": "Projection over Include",
+      "type": "ef_core_guideline",
+      "description": "Use Select projections instead of Include"
+    },
+    {
+      "name": "No client-side evaluation",
+      "type": "ef_core_guideline",
+      "description": "Avoid client-side evaluation in EF Core"
+    },
+    {
+      "name": "Pagination required for collections",
+      "type": "ef_core_guideline",
+      "description": "Pagination on all collection queries"
+    },
+    {
+      "name": "Global exception middleware",
+      "type": "error_handling_pattern",
+      "description": "Global exception handling middleware"
+    },
+    {
+      "name": "Structured errors",
+      "type": "error_handling_pattern",
+      "description": "Structured error response format"
+    },
+    {
+      "name": "User-friendly messages",
+      "type": "error_handling_pattern",
+      "description": "User-friendly error messages"
+    },
+    {
+      "name": "Detailed logging",
+      "type": "error_handling_pattern",
+      "description": "Detailed error logging"
+    },
+    {
+      "name": "Structured logging",
+      "type": "logging_pattern",
+      "description": "Structured logging approach"
+    },
+    {
+      "name": "Correlation IDs",
+      "type": "logging_pattern",
+      "description": "Correlation IDs for request tracing"
+    },
+    {
+      "name": "AI pipeline tracing",
+      "type": "logging_pattern",
+      "description": "Tracing for AI pipeline calls"
+    },
+    {
+      "name": "Security events",
+      "type": "logging_pattern",
+      "description": "Security event logging"
+    },
+    {
+      "name": "API latency",
+      "type": "monitoring_metric",
+      "description": "Monitor API response latency"
+    },
+    {
+      "name": "AI latency",
+      "type": "monitoring_metric",
+      "description": "Monitor AI response latency"
+    },
+    {
+      "name": "Retrieval quality",
+      "type": "monitoring_metric",
+      "description": "Monitor retrieval quality"
+    },
+    {
+      "name": "Token usage",
+      "type": "monitoring_metric",
+      "description": "Monitor AI token usage"
+    },
+    {
+      "name": "Credit consumption",
+      "type": "monitoring_metric",
+      "description": "Monitor credit consumption"
+    },
+    {
+      "name": "Caching",
+      "type": "performance_optimization",
+      "description": "Caching for performance"
+    },
+    {
+      "name": "Async processing",
+      "type": "performance_optimization",
+      "description": "Async processing for performance"
+    },
+    {
+      "name": "Background jobs",
+      "type": "performance_optimization",
+      "description": "Background jobs for performance"
+    },
+    {
+      "name": "Query optimization",
+      "type": "performance_optimization",
+      "description": "Query optimization for performance"
+    },
+    {
+      "name": "Repository Pattern",
+      "type": "design_pattern",
+      "description": "Repositories abstract persistence; business logic never accesses DbContext directly"
+    },
+    {
+      "name": "HTTPS",
+      "type": "security_measure",
+      "description": "HTTPS enforcement"
+    },
+    {
+      "name": "JWT/Cookies",
+      "type": "security_measure",
+      "description": "JWT and cookie authentication"
+    },
+    {
+      "name": "CSRF protection",
+      "type": "security_measure",
+      "description": "CSRF protection"
+    },
+    {
+      "name": "Rate limiting",
+      "type": "security_measure",
+      "description": "Rate limiting"
+    },
+    {
+      "name": "Encryption at rest",
+      "type": "security_measure",
+      "description": "Encryption at rest"
+    },
+    {
+      "name": ".NET 9",
+      "type": "technology",
+      "description": ".NET 9 runtime"
+    },
+    {
+      "name": "ASP.NET Core",
+      "type": "technology",
+      "description": "ASP.NET Core framework"
+    },
+    {
+      "name": "EF Core",
+      "type": "technology",
+      "description": "Entity Framework Core ORM"
+    },
+    {
+      "name": "Blazor",
+      "type": "technology",
+      "description": "Blazor frontend framework"
+    },
+    {
+      "name": ".NET MAUI",
+      "type": "technology",
+      "description": ".NET MAUI for mobile"
+    },
+    {
+      "name": "PostgreSQL",
+      "type": "technology",
+      "description": "PostgreSQL database"
+    },
+    {
+      "name": "SQLite (Offline)",
+      "type": "technology",
+      "description": "SQLite for offline support"
+    },
+    {
+      "name": "Nvidia NIM",
+      "type": "technology",
+      "description": "Nvidia NIM for AI inference"
+    },
+    {
+      "name": "OpenAI-compatible providers",
+      "type": "technology",
+      "description": "OpenAI-compatible AI providers"
+    },
+    {
+      "name": "Docker",
+      "type": "technology",
+      "description": "Docker containerization"
+    },
+    {
+      "name": "GitHub Actions",
+      "type": "technology",
+      "description": "GitHub Actions CI/CD"
+    },
+    {
+      "name": "Unit Tests",
+      "type": "test_type",
+      "description": "Unit testing"
+    },
+    {
+      "name": "Integration Tests",
+      "type": "test_type",
+      "description": "Integration testing"
+    },
+    {
+      "name": "AI Pipeline Tests",
+      "type": "test_type",
+      "description": "AI pipeline testing"
+    },
+    {
+      "name": "End-to-end Tests",
+      "type": "test_type",
+      "description": "End-to-end testing"
+    }
+  ],
+  "relationships": [
+    {
+      "source": "Clean Architecture",
+      "target": "Presentation",
+      "type": "contains"
+    },
+    {
+      "source": "Clean Architecture",
+      "target": "Application",
+      "type": "contains"
+    },
+    {
+      "source": "Clean Architecture",
+      "target": "Domain",
+      "type": "contains"
+    },
+    {
+      "source": "Clean Architecture",
+      "target": "Infrastructure",
+      "type": "contains"
+    },
+    {
+      "source": "Application",
+      "target": "Domain",
+      "type": "depends_on"
+    },
+    {
+      "source": "Presentation",
+      "target": "Application",
+      "type": "depends_on"
+    },
+    {
+      "source": "Infrastructure",
+      "target": "Application",
+      "type": "depends_on"
+    },
+    {
+      "source": "Infrastructure",
+      "target": "Domain",
+      "type": "depends_on"
+    },
+    {
+      "source": "Repository Pattern",
+      "target": "Infrastructure",
+      "type": "part_of"
+    },
+    {
+      "source": "Repository Pattern",
+      "target": "Domain",
+      "type": "part_of"
+    },
+    {
+      "source": "API Standards",
+      "type": "documents",
+      "target": "RESTful"
+    },
+    {
+      "source": "API Standards",
+      "type": "documents",
+      "target": "Versioned"
+    },
+    {
+      "source": "API Standards",
+      "type": "documents",
+      "target": "JSON"
+    },
+    {
+      "source": "API Standards",
+      "type": "documents",
+      "target": "Async endpoints"
+    },
+    {
+      "source": "API Standards",
+      "type": "documents",
+      "target": "Standard error responses"
+    },
+    {
+      "source": "Background Jobs",
+      "type": "documents",
+      "target": "Embedding generation"
+    },
+    {
+      "source": "Background Jobs",
+      "type": "documents",
+      "target": "Cache refresh"
+    },
+    {
+      "source": "Background Jobs",
+      "type": "documents",
+      "target": "Notifications"
+    },
+    {
+      "source": "Background Jobs",
+      "type": "documents",
+      "target": "Analytics"
+    },
+    {
+      "source": "Performance",
+      "type": "documents",
+      "target": "Background jobs"
+    },
+    {
+      "source": "Performance",
+      "type": "documents",
+      "target": "Async processing"
+    },
+    {
+      "source": "Performance",
+      "type": "documents",
+      "target": "Caching"
+    },
+    {
+      "source": "Performance",
+      "type": "documents",
+      "target": "Query optimization"
+    },
+    {
+      "source": "Monitoring",
+      "type": "documents",
+      "target": "API latency"
+    },
+    {
+      "source": "Monitoring",
+      "type": "documents",
+      "target": "AI latency"
+    },
+    {
+      "source": "Monitoring",
+      "type": "documents",
+      "target": "Retrieval quality"
+    },
+    {
+      "source": "Monitoring",
+      "type": "documents",
+      "target": "Token usage"
+    },
+    {
+      "source": "Monitoring",
+      "type": "documents",
+      "target": "Credit consumption"
+    },
+    {
+      "source": "Technology Stack",
+      "type": "documents",
+      "target": ".NET 9"
+    },
+    {
+      "source": "Technology Stack",
+      "type": "documents",
+      "target": "ASP.NET Core"
+    },
+    {
+      "source": "Technology Stack",
+      "type": "documents",
+      "target": "EF Core"
+    },
+    {
+      "source": "Technology Stack",
+      "type": "documents",
+      "target": "Blazor"
+    },
+    {
+      "source": "Technology Stack",
+      "type": "documents",
+      "target": ".NET MAUI"
+    },
+    {
+      "source": "Technology Stack",
+      "type": "documents",
+      "target": "PostgreSQL"
+    },
+    {
+      "source": "Technology Stack",
+      "type": "documents",
+      "target": "SQLite (Offline)"
+    },
+    {
+      "source": "Technology Stack",
+      "type": "documents",
+      "target": "Nvidia NIM"
+    },
+    {
+      "source": "Technology Stack",
+      "type": "documents",
+      "target": "OpenAI-compatible providers"
+    },
+    {
+      "source": "Technology Stack",
+      "type": "documents",
+      "target": "Docker"
+    },
+    {
+      "source": "Technology Stack",
+      "type": "documents",
+      "target": "GitHub Actions"
+    },
+    {
+      "source": "CI/CD Pipeline",
+      "type": "uses",
+      "target": "GitHub Actions"
+    },
+    {
+      "source": "Testing Strategy",
+      "type": "documents",
+      "target": "Unit Tests"
+    },
+    {
+      "source": "Testing Strategy",
+      "type": "documents",
+      "target": "Integration Tests"
+    },
+    {
+      "source": "Testing Strategy",
+      "type": "documents",
+      "target": "AI Pipeline Tests"
+    },
+    {
+      "source": "Testing Strategy",
+      "type": "documents",
+      "target": "End-to-end Tests"
+    },
+    {
+      "source": "Security",
+      "type": "documents",
+      "target": "HTTPS"
+    },
+    {
+      "source": "Security",
+      "type": "documents",
+      "target": "JWT/Cookies"
+    },
+    {
+      "source": "Security",
+      "type": "documents",
+      "target": "CSRF protection"
+    },
+    {
+      "source": "Security",
+      "type": "documents",
+      "target": "Rate limiting"
+    },
+    {
+      "source": "Security",
+      "type": "documents",
+      "target": "Encryption at rest"
+    },
+    {
+      "source": "Logging",
+      "type": "documents",
+      "target": "Structured logging"
+    },
+    {
+      "source": "Logging",
+      "type": "documents",
+      "target": "Correlation IDs"
+    },
+    {
+      "source": "Logging",
+      "type": "documents",
+      "target": "AI pipeline tracing"
+    },
+    {
+      "source": "Logging",
+      "type": "documents",
+      "target": "Security events"
+    },
+    {
+      "source": "Error Handling",
+      "type": "documents",
+      "target": "Global exception middleware"
+    },
+    {
+      "source": "Error Handling",
+      "type": "documents",
+      "target": "Structured errors"
+    },
+    {
+      "source": "Error Handling",
+      "type": "documents",
+      "target": "User-friendly messages"
+    },
+    {
+      "source": "Error Handling",
+      "type": "documents",
+      "target": "Detailed logging"
+    },
+    {
+      "source": "EF Core Guidelines",
+      "type": "documents",
+      "target": "Async queries"
+    },
+    {
+      "source": "EF Core Guidelines",
+      "type": "documents",
+      "target": "Projection over Include"
+    },
+    {
+      "source": "EF Core Guidelines",
+      "type": "documents",
+      "target": "No client-side evaluation"
+    },
+    {
+      "source": "EF Core Guidelines",
+      "type": "documents",
+      "target": "Pagination required for collections"
+    },
+    {
+      "source": "Dependency Injection",
+      "type": "documents",
+      "target": "Constructor Injection"
+    },
+    {
+      "source": "Dependency Injection",
+      "type": "documents",
+      "target": "Scoped Services"
+    },
+    {
+      "source": "Dependency Injection",
+      "type": "documents",
+      "target": "Interface-first registrations"
+    },
+    {
+      "source": "Dependency Injection",
+      "type": "documents",
+      "target": "Feature-based registration"
+    },
+    {
+      "source": "Database Standards",
+      "type": "documents",
+      "target": "Soft Deletes"
+    },
+    {
+      "source": "Database Standards",
+      "type": "documents",
+      "target": "Audit Columns"
+    },
+    {
+      "source": "Database Standards",
+      "type": "documents",
+      "target": "UTC timestamps"
+    },
+    {
+      "source": "Database Standards",
+      "type": "documents",
+      "target": "Migration-first"
+    },
+    {
+      "source": "Database Standards",
+      "type": "documents",
+      "target": "Indexed foreign keys"
+    },
+    {
+      "source": "Caching",
+      "type": "documents",
+      "target": "Memory cache"
+    },
+    {
+      "source": "Caching",
+      "type": "documents",
+      "target": "Distributed cache"
+    },
+    {
+      "source": "Caching",
+      "type": "documents",
+      "target": "Offline cache"
+    },
+    {
+      "source": "Caching",
+      "type": "documents",
+      "target": "AI response cache"
+    },
+    {
+      "source": "Deployment",
+      "type": "documents",
+      "target": "Development"
+    },
+    {
+      "source": "Deployment",
+      "type": "documents",
+      "target": "Staging"
+    },
+    {
+      "source": "Deployment",
+      "type": "documents",
+      "target": "Production"
+    },
+    {
+      "source": "Widgets",
+      "type": "related_to",
+      "target": "Settings"
+    },
+    {
+      "source": "Subscription Management",
+      "type": "related_to",
+      "target": "Rewards"
+    }
+  ]
+}

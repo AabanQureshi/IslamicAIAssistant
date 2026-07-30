@@ -1,5 +1,5 @@
-﻿using IslamCopilot.SliceFactory.Models;
-using IslamCopilot.SliceFactory.Data;
+﻿using IslamCopilot.SliceFactory.Data;
+using IslamCopilot.SliceFactory.Models;
 
 namespace IslamCopilot.SliceFactory.Services;
 

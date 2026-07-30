@@ -1,0 +1,73 @@
+@page "/quran/{SurahNumber:int}"
+@inject NavigationManager Navigation
+@inject QuranService Quran
+
+<div class="screen active">
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <button class="btn btn-outline btn-sm" @onclick='() => NavTo("/quran")'>← Back</button>
+        <div>
+            <h1 style="font-size:22px;">@(Surah?.NameEnglish ?? "Loading...")</h1>
+            @if (Surah is not null)
+            {
+                <div style="font-family:var(--font-arabic);font-size:18px;color:var(--gold);">@Surah.NameArabic</div>
+                <small class="text-muted">@Surah.RevelationType · @(Surah.TotalAyahs?.ToString() ?? "?") ayahs</small>
+            }
+        </div>
+    </div>
+
+    @if (IsLoading)
+    {
+        <div class="skeleton-loader mb-2" style="height:80px;"></div>
+        <div class="skeleton-loader mb-2" style="height:80px;"></div>
+    }
+    else if (Surah is null)
+    {
+        <div class="card text-center py-5">
+            <div style="font-size:40px;margin-bottom:12px;">📖</div>
+            <h3>Surah not found</h3>
+            <button class="btn btn-primary mt-3" @onclick='() => NavTo("/quran")'>Back to Surahs</button>
+        </div>
+    }
+    else
+    {
+        @* AI Action *@
+        <div class="card mb-3 d-flex align-items-center gap-2" style="background:rgba(201,168,76,0.05);border-color:var(--gold);flex-direction:row;padding:12px 16px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+            <span class="flex-grow-1" style="font-size:13px;color:var(--charcoal-mid);">Ask AI about Surah @Surah.NameEnglish</span>
+            <button class="btn btn-gold btn-sm" @onclick='() => NavTo($"/chat?topic=surah:{SurahNumber}")'>Ask AI</button>
+        </div>
+
+        @* Ayahs *@
+        @if (Surah.Ayahs is not null)
+        {
+            @foreach (var ayah in Surah.Ayahs)
+            {
+                <div class="card mb-2" style="cursor:pointer;padding:12px 16px;" @onclick='() => NavTo($"/quran/{SurahNumber}/{ayah.Number}")'>
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge-teal">@Surah.NameEnglish @ayah.Number</span>
+                        @if (ayah.JuzNumber > 0) { <small class="text-muted">Juz @ayah.JuzNumber</small> }
+                    </div>
+                    @if (!string.IsNullOrEmpty(ayah.Arabic))
+                    {
+                        <p style="font-family:var(--font-arabic);font-size:1.4rem;text-align:right;direction:rtl;margin:0 0 8px;line-height:2;">@ayah.Arabic</p>
+                    }
+                    <p style="font-size:0.9rem;color:var(--charcoal-mid);margin:0;">@ayah.Translation</p>
+                </div>
+            }
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public int SurahNumber { get; set; }
+    private bool IsLoading = true;
+    private SurahDetailDto? Surah;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { Surah = await Quran.GetSurahAsync(SurahNumber); }
+        finally { IsLoading = false; }
+    }
+
+    private void NavTo(string path) => Navigation.NavigateTo(path);
+}

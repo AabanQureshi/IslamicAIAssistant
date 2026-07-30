@@ -1,0 +1,343 @@
+{
+  "meta": {
+    "chunk": 15,
+    "chunk_of": 20,
+    "source_pattern": "IslamCopilot.HybridApp/Models/Entities/{Bookmark,Favorite,History,Download,Subscription,Payment,Order,Transaction,Review,Rating,Comment,Post,Article,Lesson,Course,Quiz,Exam,Certificate,Badge,Achievement,Leaderboard}.cs",
+    "status": "not_found",
+    "message": "None of the 21 requested files exist on disk. The IslamCopilot.HybridApp project has no Models/Entities directory. Entity classes reside in IslamCopilot.Core/Models/Entities/ instead. These appear to be planned or yet-to-be-created entity types for a future HybridApp feature layer."
+  },
+  "nodes": [
+    {
+      "id": "ENTITY:Bookmark",
+      "type": "entity:planned",
+      "properties": {
+        "namespace": "IslamCopilot.HybridApp.Models.Entities",
+        "name": "Bookmark",
+        "description": "Planned entity — user bookmarks for content (Quran, Hadith, articles, lessons)",
+        "exists": false
+      }
+    },
+    {
+      "id": "ENTITY:Favorite",
+      "type": "entity:planned",
+      "properties": {
+        "namespace": "IslamCopilot.HybridApp.Models.Entities",
+        "name": "Favorite",
+        "description": "Planned entity — user favorites list",
+        "exists": false
+      }
+    },
+    {
+      "id": "ENTITY:History",
+      "type": "entity:planned",
+      "properties": {
+        "namespace": "IslamCopilot.HybridApp.Models.Entities",
+        "name": "History",
+        "description": "Planned entity — user browsing/viewing history",
+        "exists": false
+      }
+    },
+    {
+      "id": "ENTITY:Download",
+      "type": "entity:planned",
+      "properties": {
+        "namespace": "IslamCopilot.HybridApp.Models.Entities",
+        "name": "Download",
+        "description": "Planned entity — offline content downloads",
+        "exists": false
+      }
+    },
+    {
+      "id": "ENTITY:Subscription",
+      "type": "entity:planned",
+      "properties": {
+        "namespace": "IslamCopilot.HybridApp.Models.Entities",
+        "name": "Subscription",
+        "description": "Planned entity — user subscription plans",
+        "exists": false
+      }
+    },
+    {
+      "id": "ENTITY:Payment",
+      "type": "entity:planned",
+      "properties": {
+        "namespace": "IslamCopilot.HybridApp.Models.Entities",
+        "name": "Payment",
+        "description": "Planned entity — payment records",
+        "exists": false
+      }
+    },
+    {
+      "id": "ENTITY:Order",
+      "type": "entity:planned",
+      "properties": {
+        "namespace": "IslamCopilot.HybridApp.Models.Entities",
+        "name": "Order",
+        "description": "Planned entity — purchase orders",
+        "exists": false
+      }
+    },
+    {
+      "id": "ENTITY:Transaction",
+      "type": "entity:planned",
+      "properties": {
+        "namespace": "IslamCopilot.HybridApp.Models.Entities",
+        "name": "Transaction",
+        "description": "Planned entity — financial transactions",
+        "exists": false
+      }
+    },
+    {
+      "id": "ENTITY:Review",
+      "type": "entity:planned",
+      "properties": {
+        "namespace": "IslamCopilot.HybridApp.Models.Entities",
+        "name": "Review",
+        "description": "Planned entity — user reviews for content/courses",
+        "exists": false
+      }
+    },
+    {
+      "id": "ENTITY:Rating",
+      "type": "entity:planned",
+      "properties": {
+        "namespace": "IslamCopilot.HybridApp.Models.Entities",
+        "name": "Rating",
+        "description": "Planned entity — numeric ratings for content",
+        "exists": false
+      }
+    },
+    {
+      "id": "ENTITY:Comment",
+      "type": "entity:planned",
+      "properties": {
+        "namespace": "IslamCopilot.HybridApp.Models.Entities",
+        "name": "Comment",
+        "description": "Planned entity — user comments on posts/articles/lessons",
+        "exists": false
+      }
+    },
+    {
+      "id": "ENTITY:Post",
+      "type": "entity:planned",
+      "properties": {
+        "namespace": "IslamCopilot.HybridApp.Models.Entities",
+        "name": "Post",
+        "description": "Planned entity — forum/blog posts",
+        "exists": false
+      }
+    },
+    {
+      "id": "ENTITY:Article",
+      "type": "entity:planned",
+      "properties": {
+        "namespace": "IslamCopilot.HybridApp.Models.Entities",
+        "name": "Article",
+        "description": "Planned entity — educational articles",
+        "exists": false
+      }
+    },
+    {
+      "id": "ENTITY:Lesson",
+      "type": "entity:planned",
+      "properties": {
+        "namespace": "IslamCopilot.HybridApp.Models.Entities",
+        "name": "Lesson",
+        "description": "Planned entity — individual lessons within courses",
+        "exists": false
+      }
+    },
+    {
+      "id": "ENTITY:Course",
+      "type": "entity:planned",
+      "properties": {
+        "namespace": "IslamCopilot.HybridApp.Models.Entities",
+        "name": "Course",
+        "description": "Planned entity — structured courses containing lessons",
+        "exists": false
+      }
+    },
+    {
+      "id": "ENTITY:Quiz",
+      "type": "entity:planned",
+      "properties": {
+        "namespace": "IslamCopilot.HybridApp.Models.Entities",
+        "name": "Quiz",
+        "description": "Planned entity — quizzes within courses/lessons",
+        "exists": false
+      }
+    },
+    {
+      "id": "ENTITY:Exam",
+      "type": "entity:planned",
+      "properties": {
+        "namespace": "IslamCopilot.HybridApp.Models.Entities",
+        "name": "Exam",
+        "description": "Planned entity — final exams for courses",
+        "exists": false
+      }
+    },
+    {
+      "id": "ENTITY:Certificate",
+      "type": "entity:planned",
+      "properties": {
+        "namespace": "IslamCopilot.HybridApp.Models.Entities",
+        "name": "Certificate",
+        "description": "Planned entity — course completion certificates",
+        "exists": false
+      }
+    },
+    {
+      "id": "ENTITY:Badge",
+      "type": "entity:planned",
+      "properties": {
+        "namespace": "IslamCopilot.HybridApp.Models.Entities",
+        "name": "Badge",
+        "description": "Planned entity — achievement badges",
+        "exists": false
+      }
+    },
+    {
+      "id": "ENTITY:Achievement",
+      "type": "entity:planned",
+      "properties": {
+        "namespace": "IslamCopilot.HybridApp.Models.Entities",
+        "name": "Achievement",
+        "description": "Planned entity — user achievements/progress",
+        "exists": false
+      }
+    },
+    {
+      "id": "ENTITY:Leaderboard",
+      "type": "entity:planned",
+      "properties": {
+        "namespace": "IslamCopilot.HybridApp.Models.Entities",
+        "name": "Leaderboard",
+        "description": "Planned entity — gamification leaderboard rankings",
+        "exists": false
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "ENTITY:Bookmark",
+      "target": "ENTITY:ApplicationUser",
+      "relation": "belongs_to",
+      "properties": { "exists": false, "inferred": true }
+    },
+    {
+      "source": "ENTITY:Favorite",
+      "target": "ENTITY:ApplicationUser",
+      "relation": "belongs_to",
+      "properties": { "exists": false, "inferred": true }
+    },
+    {
+      "source": "ENTITY:History",
+      "target": "ENTITY:ApplicationUser",
+      "relation": "belongs_to",
+      "properties": { "exists": false, "inferred": true }
+    },
+    {
+      "source": "ENTITY:Download",
+      "target": "ENTITY:ApplicationUser",
+      "relation": "belongs_to",
+      "properties": { "exists": false, "inferred": true }
+    },
+    {
+      "source": "ENTITY:Subscription",
+      "target": "ENTITY:ApplicationUser",
+      "relation": "belongs_to",
+      "properties": { "exists": false, "inferred": true }
+    },
+    {
+      "source": "ENTITY:Subscription",
+      "target": "ENTITY:Payment",
+      "relation": "has_many",
+      "properties": { "exists": false, "inferred": true }
+    },
+    {
+      "source": "ENTITY:Order",
+      "target": "ENTITY:Payment",
+      "relation": "has_one",
+      "properties": { "exists": false, "inferred": true }
+    },
+    {
+      "source": "ENTITY:Payment",
+      "target": "ENTITY:Transaction",
+      "relation": "has_many",
+      "properties": { "exists": false, "inferred": true }
+    },
+    {
+      "source": "ENTITY:Comment",
+      "target": "ENTITY:Post",
+      "relation": "belongs_to",
+      "properties": { "exists": false, "inferred": true }
+    },
+    {
+      "source": "ENTITY:Comment",
+      "target": "ENTITY:ApplicationUser",
+      "relation": "belongs_to",
+      "properties": { "exists": false, "inferred": true }
+    },
+    {
+      "source": "ENTITY:Review",
+      "target": "ENTITY:Course",
+      "relation": "belongs_to",
+      "properties": { "exists": false, "inferred": true }
+    },
+    {
+      "source": "ENTITY:Review",
+      "target": "ENTITY:ApplicationUser",
+      "relation": "belongs_to",
+      "properties": { "exists": false, "inferred": true }
+    },
+    {
+      "source": "ENTITY:Rating",
+      "target": "ENTITY:Content",
+      "relation": "belongs_to",
+      "properties": { "exists": false, "inferred": true }
+    },
+    {
+      "source": "ENTITY:Course",
+      "target": "ENTITY:Lesson",
+      "relation": "has_many",
+      "properties": { "exists": false, "inferred": true }
+    },
+    {
+      "source": "ENTITY:Lesson",
+      "target": "ENTITY:Quiz",
+      "relation": "has_many",
+      "properties": { "exists": false, "inferred": true }
+    },
+    {
+      "source": "ENTITY:Course",
+      "target": "ENTITY:Exam",
+      "relation": "has_one",
+      "properties": { "exists": false, "inferred": true }
+    },
+    {
+      "source": "ENTITY:Exam",
+      "target": "ENTITY:Certificate",
+      "relation": "grants",
+      "properties": { "exists": false, "inferred": true }
+    },
+    {
+      "source": "ENTITY:Achievement",
+      "target": "ENTITY:Badge",
+      "relation": "awards",
+      "properties": { "exists": false, "inferred": true }
+    },
+    {
+      "source": "ENTITY:Leaderboard",
+      "target": "ENTITY:Achievement",
+      "relation": "tracks",
+      "properties": { "exists": false, "inferred": true }
+    },
+    {
+      "source": "ENTITY:Leaderboard",
+      "target": "ENTITY:ApplicationUser",
+      "relation": "ranks",
+      "properties": { "exists": false, "inferred": true }
+    }
+  ]
+}

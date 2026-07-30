@@ -1,0 +1,148 @@
+@page "/"
+@inject NavigationManager Navigation
+@inject LocalUserDataService UserData
+@inject PlatformDetector Detector
+
+@if (IsLoading)
+{
+    <div class="px-3 py-5">
+        <div class="skeleton-loader mb-3" style="height: 40px; width: 60%;"></div>
+        <div class="skeleton-loader mb-4" style="height: 16px; width: 40%;"></div>
+        <div class="grid-3 mb-4">
+            <div class="skeleton-loader" style="height: 100px;"></div>
+            <div class="skeleton-loader" style="height: 100px;"></div>
+            <div class="skeleton-loader" style="height: 100px;"></div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="screen active" style="animation: fadeUp 0.3s ease;">
+        @* Header row *@
+        <div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-3">
+            <div>
+                <h1>Assalamu Alaikum</h1>
+                <p class="section-sub">@DateTime.Now.ToString("dddd, MMMM d, yyyy")</p>
+            </div>
+            <PrayerTimeWidget />
+        </div>
+
+        @* Prayer times row (mobile style) *@
+        @if (Detector.Platform == AppPlatform.Mobile)
+        {
+            <div class="d-flex gap-2 mb-3 text-center small" style="color: var(--c2);">
+                <span><b>Fajr</b><br>5:12</span>
+                <span><b>Sunrise</b><br>6:45</span>
+                <span><b style="color: var(--t);">Dhuhr</b><br><span style="color: var(--t);">12:30</span></span>
+                <span><b>Asr</b><br>4:32</span>
+                <span><b>Maghrib</b><br>7:15</span>
+            </div>
+        }
+
+        @* Stats *@
+        <div class="grid-3 mb-4">
+            <div class="card text-center" style="border-top: 3px solid var(--gold);">
+                <div style="font-size: 28px; font-weight: 700; color: var(--indigo);">@Streak</div>
+                <div style="font-size: 12px; color: var(--charcoal-mid); margin-top: 4px;">🔥 Day Streak</div>
+            </div>
+            <div class="card text-center" style="border-top: 3px solid var(--teal);">
+                <div style="font-size: 28px; font-weight: 700; color: var(--indigo);">@BookmarkCount</div>
+                <div style="font-size: 12px; color: var(--charcoal-mid); margin-top: 4px;">📖 Bookmarks</div>
+            </div>
+            <div class="card text-center" style="border-top: 3px solid var(--indigo);">
+                <div style="font-size: 28px; font-weight: 700; color: var(--indigo);">@CompletedSurahs</div>
+                <div style="font-size: 12px; color: var(--charcoal-mid); margin-top: 4px;">✨ Surahs Completed</div>
+            </div>
+        </div>
+
+        @* Quick Access *@
+        <h2>Quick Access</h2>
+        <div class="grid-3 mb-4">
+            <div class="card" style="cursor: pointer;" @onclick='() => NavTo("quran")'>
+                <div class="mb-2" style="width:40px;height:40px;border-radius:10px;background:rgba(26,31,61,0.08);display:flex;align-items:center;justify-content:center;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A1F3D" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+                </div>
+                <div style="font-size:14px;font-weight:600;color:var(--indigo)">Quran Reader</div>
+                <div style="font-size:12px;color:var(--charcoal-mid);margin-top:4px">114 Surahs with tafsir</div>
+            </div>
+            <div class="card" style="cursor: pointer;" @onclick='() => NavTo("hadith")'>
+                <div class="mb-2" style="width:40px;height:40px;border-radius:10px;background:rgba(27,122,110,0.08);display:flex;align-items:center;justify-content:center;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1B7A6E" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                </div>
+                <div style="font-size:14px;font-weight:600;color:var(--indigo)">Hadith Library</div>
+                <div style="font-size:12px;color:var(--charcoal-mid);margin-top:4px">6 major collections</div>
+            </div>
+            <div class="card" style="cursor: pointer;" @onclick='() => NavTo("chat")'>
+                <div class="mb-2" style="width:40px;height:40px;border-radius:10px;background:rgba(201,168,76,0.08);display:flex;align-items:center;justify-content:center;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+                </div>
+                <div style="font-size:14px;font-weight:600;color:var(--indigo)">AI Chat</div>
+                <div style="font-size:12px;color:var(--charcoal-mid);margin-top:4px">Ask anything about Islam</div>
+            </div>
+        </div>
+
+        @* Continue Reading *@
+        @if (LastProgress is not null)
+        {
+            <h2>Continue Reading</h2>
+            <div class="card mb-3" style="border-left:4px solid var(--gold);">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3" style="padding:16px;">
+                    <div>
+                        <div style="font-size:12px;color:var(--charcoal-mid)">@LastProgress.SurahName</div>
+                        <div style="font-family:'Noto Naskh Arabic',serif;font-size:22px;color:var(--gold);margin:8px 0;direction:rtl">@LastProgress.ArabicPreview</div>
+                        <div style="font-size:13px;color:var(--charcoal-mid)">Ayah @LastProgress.LastAyah of @LastProgress.TotalAyahs</div>
+                    </div>
+                    <div style="min-width:200px;width:100%;">
+                        <div style="font-size:12px;color:var(--charcoal-mid);margin-bottom:6px">Progress @((int)((double)(LastProgress.LastAyah) / LastProgress.TotalAyahs * 100))%</div>
+                        <div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden">
+                            <div style="height:100%;width:@((int)((double)(LastProgress.LastAyah) / LastProgress.TotalAyahs * 100))%;background:var(--grad-accent);border-radius:3px"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-sm" @onclick='ContinueReading'>Continue →</button>
+                </div>
+            </div>
+        }
+
+        @* Mobile: Verse of the Day *@
+        @if (Detector.Platform == AppPlatform.Mobile)
+        {
+            <div class="cd mt-3" style="background:var(--gp);color:#fff;border:none;">
+                <div class="d-flex justify-content-between mb-1">
+                    <span style="font-size:10px;opacity:0.6">Verse of the Day</span>
+                    <span style="font-size:10px;opacity:0.5">55:13</span>
+                </div>
+                <div style="font-family:'Noto Naskh Arabic',serif;font-size:18px;text-align:center;color:var(--g);margin:8px 0;direction:rtl">فَبِأَيِّ آلَاءِ رَبِّكُمَا تُكَذِّبَانِ</div>
+                <div style="font-size:12px;text-align:center;opacity:0.8">"So which of the favors of your Lord would you deny?"</div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private bool IsLoading = true;
+    private int Streak;
+    private int BookmarkCount;
+    private int CompletedSurahs;
+    private ReadingProgress? LastProgress;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            Streak = await UserData.GetStreakAsync();
+            var bookmarks = await UserData.GetBookmarksAsync();
+            BookmarkCount = bookmarks.Count;
+            var progress = await UserData.GetAllProgressAsync();
+            LastProgress = progress.FirstOrDefault();
+            CompletedSurahs = progress.Count(p => p.LastAyah >= p.TotalAyahs);
+        }
+        finally { IsLoading = false; }
+    }
+
+    private void NavTo(string path) => Navigation.NavigateTo(path);
+    private void ContinueReading()
+    {
+        if (LastProgress is not null)
+            Navigation.NavigateTo($"/quran/{LastProgress.SurahNumber}");
+    }
+}

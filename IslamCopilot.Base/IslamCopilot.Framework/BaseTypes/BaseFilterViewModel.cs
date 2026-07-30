@@ -1,4 +1,4 @@
-﻿namespace IslamCopilot.Framework
+﻿namespace IslamCopilot.Framework.BaseTypes
 {
     public class BaseFilterViewModel : ObservableBase
     {

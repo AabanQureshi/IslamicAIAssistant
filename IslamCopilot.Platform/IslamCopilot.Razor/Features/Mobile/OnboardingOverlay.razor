@@ -1,0 +1,124 @@
+@if (Visible)
+{
+    <div class="ov show" style="display:flex;flex-direction:column;z-index:150;">
+        <div class="c" style="padding-top:60px;align-items:center;">
+
+            @switch (Step)
+            {
+                @case 1:
+                <div style="text-align:center;width:100%;max-width:320px;">
+                    <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--i);margin-bottom:4px">Choose Language</div>
+                    <p style="color:var(--c2);font-size:13px;margin-bottom:24px">Select languages</p>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                        @foreach (var lang in Languages)
+                        {
+                            <div class="cd" style="padding:12px;cursor:pointer;text-align:center;@(lang.Selected ? "border-color:var(--g);" : "")" @onclick='() => ToggleLang(lang.Code)'>
+                                <span style="font-size:28px">@lang.Flag</span>
+                                <div style="font-size:13px;font-weight:600;margin-top:4px">@lang.Name</div>
+                            </div>
+                        }
+                    </div>
+                    <button class="bt bt-p" style="width:100%;margin-top:24px;padding:16px;font-size:15px" @onclick='() => Step = 2'>Continue</button>
+                </div>
+                break;
+
+                @case 2:
+                <div style="text-align:center;width:100%;max-width:320px;">
+                    <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--i);margin-bottom:4px">Your Interests</div>
+                    <p style="color:var(--c2);font-size:13px;margin-bottom:24px">What do you want to explore?</p>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                        @foreach (var interest in Interests)
+                        {
+                            <div class="cd" style="padding:14px;cursor:pointer;text-align:center;@(interest.Selected ? "border-color:var(--g);" : "")" @onclick='() => interest.Selected = !interest.Selected'>
+                                <span style="font-size:28px">@interest.Icon</span>
+                                <div style="font-size:12px;font-weight:600;margin-top:4px">@interest.Name</div>
+                            </div>
+                        }
+                    </div>
+                    <button class="bt bt-p" style="width:100%;margin-top:24px;padding:16px;font-size:15px" @onclick='() => Step = 3'>Continue</button>
+                </div>
+                break;
+
+                @case 3:
+                <div style="text-align:center;width:100%;max-width:320px;">
+                    <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--i);margin-bottom:4px">Your Level</div>
+                    <p style="color:var(--c2);font-size:13px;margin-bottom:24px">Personalize your experience</p>
+                    <div style="display:flex;flex-direction:column;gap:10px;width:100%;">
+                        @for (int i = 0; i < Levels.Count; i++)
+                        {
+                            var lvl = Levels[i];
+                            <div class="cd" style="padding:14px;cursor:pointer;display:flex;align-items:center;gap:12px;@(SelectedLevel == i ? "border-color:var(--g);" : "")" @onclick='() => SelectedLevel = i'>
+                                <span style="font-size:28px">@lvl.Icon</span>
+                                <div style="text-align:left">
+                                    <div style="font-size:14px;font-weight:600">@lvl.Name</div>
+                                    <div style="font-size:11px;color:var(--c2)">@lvl.Desc</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <button class="bt bt-p" style="width:100%;margin-top:24px;padding:16px;font-size:15px" @onclick='() => Step = 4'>Continue</button>
+                </div>
+                break;
+
+                @case 4:
+                <div style="text-align:center;width:100%;max-width:320px;">
+                    <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--i);margin-bottom:4px">Notifications</div>
+                    <p style="color:var(--c2);font-size:13px;margin-bottom:24px;max-width:280px">Stay inspired with daily reminders</p>
+                    <div class="cd" style="background:var(--gp);color:#fff;border:none;text-align:center;padding:32px 20px;width:100%;">
+                        <div style="font-size:48px;margin-bottom:12px">🔔</div>
+                        <div style="font-size:15px;font-weight:600;margin-bottom:6px">Stay Connected</div>
+                        <div style="font-size:12px;opacity:0.7">Daily verses, streak reminders</div>
+                    </div>
+                    <button class="bt bt-p" style="width:100%;margin-top:20px;padding:16px;font-size:15px" @onclick='() => Step = 5'>Enable</button>
+                    <button class="bt bt-o" style="width:100%;margin-top:8px;padding:16px;font-size:15px" @onclick='() => Step = 5'>Skip</button>
+                </div>
+                break;
+
+                @case 5:
+                <div style="text-align:center;width:100%;max-width:320px;">
+                    <div style="width:64px;height:64px;border-radius:50%;background:rgba(45,138,110,0.1);display:flex;align-items:center;justify-content:center;margin-bottom:16px;font-size:32px;color:var(--ok)">&#10003;</div>
+                    <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--i);">You're All Set!</div>
+                    <p style="color:var(--c2);font-size:13px;margin:6px 0 24px">Your personalized journey awaits.</p>
+                    <button class="bt bt-p" style="width:100%;padding:16px;font-size:15px" @onclick='Complete'>Begin Your Journey →</button>
+                </div>
+                break;
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool Visible { get; set; }
+    [Parameter] public EventCallback OnComplete { get; set; }
+
+    private int Step { get; set; } = 1;
+    private int SelectedLevel { get; set; }
+    private async Task Complete() => await OnComplete.InvokeAsync();
+
+    private List<LanguageItem> Languages => [
+        new("en", "🇬🇧", "English", true), new("ar", "🇸🇦", "العربية", false),
+        new("ur", "🇵🇰", "اردو", false), new("tr", "🇹🇷", "Türkçe", false),
+        new("ms", "🇲🇾", "Melayu", false), new("fr", "🇫🇷", "Français", false)
+    ];
+
+    private List<InterestItem> Interests => [
+        new("📖", "Quran", true), new("📜", "Hadith", false),
+        new("💬", "AI Q&A", false), new("🔔", "Reminders", false),
+        new("🌙", "History", false), new("📝", "Arabic", false)
+    ];
+
+    private List<LevelItem> Levels => [
+        new("🌱", "Beginner", "New to Islamic studies"),
+        new("📖", "Intermediate", "Some knowledge"),
+        new("🌟", "Advanced", "Strong foundation")
+    ];
+
+    private void ToggleLang(string code)
+    {
+        foreach (var l in Languages) l.Selected = l.Code == code;
+    }
+
+    private record LanguageItem(string Code, string Flag, string Name, bool Selected) { public bool Selected { get; set; } = Selected; }
+    private record InterestItem(string Icon, string Name, bool Selected) { public bool Selected { get; set; } = Selected; }
+    private record LevelItem(string Icon, string Name, string Desc);
+}

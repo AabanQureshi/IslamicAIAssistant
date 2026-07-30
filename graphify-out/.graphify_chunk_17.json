@@ -1,0 +1,30 @@
+{
+  "chunk": 17,
+  "files": [
+    "IslamCopilot.HybridApp/Models/Entities/Balance.cs",
+    "IslamCopilot.HybridApp/Models/Entities/Currency.cs",
+    "IslamCopilot.HybridApp/Models/Entities/ExchangeRate.cs",
+    "IslamCopilot.HybridApp/Models/Entities/Stock.cs",
+    "IslamCopilot.HybridApp/Models/Entities/Inventory.cs",
+    "IslamCopilot.HybridApp/Models/Entities/Product.cs",
+    "IslamCopilot.HybridApp/Models/Entities/Category.cs",
+    "IslamCopilot.HybridApp/Models/Entities/Brand.cs",
+    "IslamCopilot.HybridApp/Models/Entities/Supplier.cs",
+    "IslamCopilot.HybridApp/Models/Entities/Vendor.cs",
+    "IslamCopilot.HybridApp/Models/Entities/Store.cs",
+    "IslamCopilot.HybridApp/Models/Entities/Warehouse.cs",
+    "IslamCopilot.HybridApp/Models/Entities/Department.cs",
+    "IslamCopilot.HybridApp/Models/Entities/Team.cs",
+    "IslamCopilot.HybridApp/Models/Entities/Project.cs",
+    "IslamCopilot.HybridApp/Models/Entities/Task.cs",
+    "IslamCopilot.HybridApp/Models/Entities/Milestone.cs",
+    "IslamCopilot.HybridApp/Models/Entities/Goal.cs",
+    "IslamCopilot.HybridApp/Models/Entities/Objective.cs",
+    "IslamCopilot.HybridApp/Models/Entities/Strategy.cs",
+    "IslamCopilot.HybridApp/Models/Entities/Roadmap.cs"
+  ],
+  "status": "not_found",
+  "note": "The directory IslamCopilot.HybridApp/Models/Entities/ does not exist in the project. The only Entities directory exists at IslamCopilot.Core/Models/Entities/. These files are expected but have not been created yet.",
+  "entities": [],
+  "relationships": []
+}

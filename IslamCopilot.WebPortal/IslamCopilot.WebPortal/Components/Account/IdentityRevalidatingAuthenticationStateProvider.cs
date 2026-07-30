@@ -1,8 +1,8 @@
-﻿using Microsoft.AspNetCore.Components.Authorization;
+﻿using IslamCopilot.Core.Models.Entities;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Components.Server;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
-using IslamCopilot.Server.Data;
 using System.Security.Claims;
 
 namespace IslamCopilot.WebPortal.Components.Account

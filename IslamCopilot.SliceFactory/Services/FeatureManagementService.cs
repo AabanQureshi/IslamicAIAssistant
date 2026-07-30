@@ -1,8 +1,7 @@
 ﻿using IslamCopilot.SliceFactory.Cli;
+using IslamCopilot.SliceFactory.Components.Pages;
 using IslamCopilot.SliceFactory.Data;
 using IslamCopilot.SliceFactory.Models;
-using IslamCopilot.SliceFactory.Components.Pages;
-using System.Text.Json;
 
 namespace IslamCopilot.SliceFactory.Services;
 
@@ -86,18 +85,18 @@ public class FeatureManagementService
 
         var feature = new Feature
         {
-            Listing          = listing,
-            Form             = form,
-            Action           = action,
-            SelectList       = selectList,
-            ModuleNamespace  = moduleNamespace,
+            Listing = listing,
+            Form = form,
+            Action = action,
+            SelectList = selectList,
+            ModuleNamespace = moduleNamespace,
             ProjectNamespace = projectNamespace,
-            PrimaryKeyType   = primaryKeyType,
-            BasePath         = basePath,
-            DirectoryName    = directoryName,
-            UIFramework      = uiFramework,
+            PrimaryKeyType = primaryKeyType,
+            BasePath = basePath,
+            DirectoryName = directoryName,
+            UIFramework = uiFramework,
             ProfileConfiguration = profileConfiguration,
-            CreatedAt        = DateTime.UtcNow
+            CreatedAt = DateTime.UtcNow
         };
 
         _store.Features.Add(feature);
@@ -121,9 +120,9 @@ public class FeatureManagementService
         var feature = _store.Features.FirstOrDefault(f => f.Id == featureId);
         if (feature == null) return null;
 
-        feature.Listing   = listing;
-        feature.Form      = form;
-        feature.Action    = action;
+        feature.Listing = listing;
+        feature.Form = form;
+        feature.Action = action;
         feature.SelectList = selectList;
         feature.ProfileConfiguration = profileConfiguration;
         feature.UpdatedAt = DateTime.UtcNow;
@@ -200,13 +199,17 @@ public class FeatureManagementService
                     var fp = Path.Combine(slicePath, f.Key);
                     previews.Add(new FeatureFilePreview
                     {
-                        ProjectType = templateDir, SliceType = sliceType,
-                        FileName = f.Key, FilePath = fp,
+                        ProjectType = templateDir,
+                        SliceType = sliceType,
+                        FileName = f.Key,
+                        FilePath = fp,
                         DirectoryPath = Path.GetDirectoryName(fp) ?? "",
-                        ProjectRootPath = projectRootPath, ProjectNamespace = projectNs,
+                        ProjectRootPath = projectRootPath,
+                        ProjectNamespace = projectNs,
                         ModuleNamespace = moduleNamespace,
                         ComponentPrefix = p["ComponentPrefix"].ToString() ?? "",
-                        IsNew = true, Content = f.Value
+                        IsNew = true,
+                        Content = f.Value
                     });
                 }
             }
@@ -317,11 +320,11 @@ public class FeatureManagementService
 
             feature.Projects.Add(new FeatureProject
             {
-                FeatureId     = feature.Id,
-                ProjectType   = project.ProjectType,
-                ProjectPath   = Path.GetRelativePath(feature.BasePath, baseFeaturePath),
+                FeatureId = feature.Id,
+                ProjectType = project.ProjectType,
+                ProjectPath = Path.GetRelativePath(feature.BasePath, baseFeaturePath),
                 ProjectNamespace = project.NameSpace ?? "",
-                CreatedAt     = DateTime.UtcNow
+                CreatedAt = DateTime.UtcNow
             });
 
             if (feature.Listing is { } listing)

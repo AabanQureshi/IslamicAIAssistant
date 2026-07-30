@@ -1,17 +1,13 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 
-namespace IslamCopilot.ClientShared.Extensions
+namespace IslamCopilot.Client.Shared.Extensions
 {
     public static class FeaturesRegistrationExt
     {
         public static void AddClientSideFeatureServices(this IServiceCollection services)
         {
-            // Products
-            services.AddScoped<ServiceContracts.Features.Products.IProductListingDataService, Features.Products.ProductListingClientDataService>();
-            services.AddScoped<ServiceContracts.Features.Products.IProductFormDataService, Features.Products.ProductFormClientDataService>();
-
+            // Islamic Chat services will be registered here
             //##ClientDataService##
-
         }
     }
 }

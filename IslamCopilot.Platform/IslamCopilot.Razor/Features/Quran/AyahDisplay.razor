@@ -1,0 +1,68 @@
+<div class="ayah-card card border-0 shadow-sm mb-3 @(Highlighted ? "highlighted" : "")">
+    <div class="card-body p-3">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="badge-teal">
+                @SurahName @AyahNumber
+            </span>
+            @if (ShowMetadata)
+            {
+                <div class="d-flex gap-2 small text-muted">
+                    @if (JuzNumber > 0)
+                    {
+                        <span title="Juz">Juz @JuzNumber</span>
+                    }
+                    @if (HizbQuarter > 0)
+                    {
+                        <span title="Hizb">¼ @HizbQuarter</span>
+                    }
+                    @if (RukuNumber > 0)
+                    {
+                        <span title="Ruku">R @RukuNumber</span>
+                    }
+                </div>
+            }
+        </div>
+
+        @if (!string.IsNullOrEmpty(Arabic))
+        {
+            <p class="arabic-text text-end mb-2" dir="rtl" lang="ar">@Arabic</p>
+        }
+
+        @if (ShowTranslation && !string.IsNullOrEmpty(Translation))
+        {
+            <p class="translation-text mb-0 text-secondary">@Translation</p>
+        }
+    </div>
+</div>
+
+<style>
+    .ayah-card {
+        border-radius: 0.75rem !important;
+        transition: background-color 0.15s ease;
+    }
+    .ayah-card.highlighted {
+        border-left: 4px solid #198754 !important;
+    }
+    .arabic-text {
+        font-size: 1.5rem;
+        line-height: 2;
+        font-family: 'Traditional Arabic', 'Scheherazade New', serif;
+    }
+    .translation-text {
+        font-size: 0.95rem;
+        line-height: 1.6;
+    }
+</style>
+
+@code {
+    [Parameter] public string? SurahName { get; set; }
+    [Parameter] public int AyahNumber { get; set; }
+    [Parameter] public string? Arabic { get; set; }
+    [Parameter] public string? Translation { get; set; }
+    [Parameter] public bool ShowTranslation { get; set; } = true;
+    [Parameter] public bool ShowMetadata { get; set; } = true;
+    [Parameter] public bool Highlighted { get; set; }
+    [Parameter] public int JuzNumber { get; set; }
+    [Parameter] public int HizbQuarter { get; set; }
+    [Parameter] public int RukuNumber { get; set; }
+}

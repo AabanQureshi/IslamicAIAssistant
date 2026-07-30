@@ -1,0 +1,16 @@
+<div class="d-flex justify-content-between align-items-center px-3 py-3 rounded-3 text-white" style="background: var(--grad-accent);">
+    <div>
+        <div style="font-size: 11px; opacity: 0.7;">Next Prayer</div>
+        <div class="fw-bold" style="font-size: 18px;">@NextPrayerName</div>
+    </div>
+    <div class="text-end">
+        <div class="fw-bold" style="font-size: 22px;">@NextPrayerTime</div>
+        <div style="font-size: 11px; opacity: 0.7;">@TimeRemaining</div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string NextPrayerName { get; set; } = "Asr";
+    [Parameter] public string NextPrayerTime { get; set; } = "4:32 PM";
+    [Parameter] public string TimeRemaining { get; set; } = "in 2h 15m";
+}

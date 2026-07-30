@@ -1,13 +1,13 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using IslamCopilot.Framework.Interfaces;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Microsoft.AspNetCore.Http;
-using Microsoft.JSInterop;
 using Newtonsoft.Json;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace IslamCopilot.Framework;
+namespace IslamCopilot.Framework.BaseTypes;
 
 public abstract class FormBase<TFormViewModel, TFormBusinessObject, TKey, TService> : FrameworkBaseComponent, INotifyPropertyChanged
       where TFormBusinessObject : class, new()
@@ -79,9 +79,9 @@ public abstract class FormBase<TFormViewModel, TFormBusinessObject, TKey, TServi
 
                     if (SelectedItem == null)
                         throw new InvalidDataException("Selected Item is null after cloning SelectedItem");
-                } 
+                }
             }
-            await OnSelectedItemInitialized(scope); 
+            await OnSelectedItemInitialized(scope);
 
         }
         catch (UnauthorizedAccessException)

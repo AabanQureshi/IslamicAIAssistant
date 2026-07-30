@@ -1,9 +1,9 @@
-﻿<Router AppAssembly="typeof(Program).Assembly" AdditionalAssemblies="@([typeof(IslamCopilot.Razor._Imports).Assembly])">
+<Router AppAssembly="typeof(Program).Assembly" AdditionalAssemblies="@([typeof(IslamCopilot.Razor._Imports).Assembly])">
     <Found Context="routeData">
-        <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
+        <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(IslamCopilot.Razor.Layout.AdaptiveLayout)">
             <NotAuthorized>
                 <RedirectToLogin />
             </NotAuthorized>
-        </AuthorizeRouteView> 
+        </AuthorizeRouteView>
     </Found>
 </Router>

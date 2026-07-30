@@ -1,0 +1,49 @@
+@page "/settings"
+@inject NavigationManager Navigation
+@inject LocalUserDataService UserData
+
+<div class="screen active">
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <button class="btn btn-outline btn-sm" @onclick='() => NavTo("/")'>← Back</button>
+        <h1 style="font-size:22px;">Settings</h1>
+    </div>
+    @if (IsLoading) { <div class="skeleton-loader" style="height:200px;"></div> }
+    else
+    {
+        <div class="card mb-2 d-flex justify-content-between align-items-center" style="padding:14px 16px;">
+            <div><div style="font-weight:600;">Language</div><div style="font-size:12px;color:var(--charcoal-mid);">English, Arabic</div></div>
+            <span style="color:var(--charcoal-light);">›</span>
+        </div>
+        <div class="card mb-2 d-flex justify-content-between align-items-center" style="padding:14px 16px;">
+            <div><div style="font-weight:600;">Theme</div><div style="font-size:12px;color:var(--charcoal-mid);">@Settings.Theme</div></div>
+            <button class="tgl @(Settings.Theme == "dark" ? "on" : "")" @onclick='ToggleTheme'></button>
+        </div>
+        <div class="card mb-2 d-flex justify-content-between align-items-center" style="padding:14px 16px;">
+            <div><div style="font-weight:600;">AI Tafsir</div><div style="font-size:12px;color:var(--charcoal-mid);">@Settings.TafsirPreference</div></div>
+            <span style="color:var(--charcoal-light);">›</span>
+        </div>
+        <div class="card mb-2 d-flex justify-content-between align-items-center" style="padding:14px 16px;">
+            <div><div style="font-weight:600;">Notifications</div><div style="font-size:12px;color:var(--charcoal-mid);">On</div></div>
+            <button class="tgl @(Settings.NotificationsEnabled ? "on" : "")" @onclick='ToggleNotifications'></button>
+        </div>
+        <div class="card mb-2 d-flex justify-content-between align-items-center" style="padding:14px 16px;">
+            <div><div style="font-weight:600;">Privacy</div><div style="font-size:12px;color:var(--charcoal-mid);">Data management</div></div>
+            <span style="color:var(--charcoal-light);">›</span>
+        </div>
+        <div class="card text-center p-3 mt-4"><small class="text-muted">IslamCopilot v1.0.0</small></div>
+    }
+</div>
+
+@code {
+    private bool IsLoading = true;
+    private AppSettings Settings = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Settings = await UserData.GetSettingsAsync(); IsLoading = false;
+    }
+
+    private async Task ToggleTheme() { Settings.Theme = Settings.Theme == "dark" ? "light" : "dark"; await UserData.SaveSettingsAsync(Settings); }
+    private async Task ToggleNotifications() { Settings.NotificationsEnabled = !Settings.NotificationsEnabled; await UserData.SaveSettingsAsync(Settings); }
+    private void NavTo(string path) => Navigation.NavigateTo(path);
+}

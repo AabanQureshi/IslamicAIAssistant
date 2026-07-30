@@ -1,0 +1,100 @@
+@inherits LayoutComponentBase
+@inject NavigationManager Navigation
+@inject PlatformDetector Detector
+
+@if (ShowSplash)
+{
+    <div class="ov show" id="splash" @onclick='DismissSplash' style="background:var(--gh);z-index:300;display:flex;flex-direction:column;">
+        <div class="c" style="justify-content:center;text-align:center;">
+            <svg width="80" height="80" viewBox="0 0 80 80" style="margin:0 auto 20px;display:block" class="star-s">
+                <polygon points="40,5 47,25 40,30 33,25" fill="rgba(255,255,255,0.3)"/>
+                <polygon points="40,5 47,25 75,40 47,55 40,75 33,55 5,40 33,25" fill="rgba(255,255,255,0.5)"/>
+                <polygon points="40,18 45,33 68,40 45,47 40,62 35,47 12,40 35,33" fill="var(--g)"/>
+                <circle cx="40" cy="40" r="5" fill="none" stroke="#fff" stroke-width="1.5"/>
+                <circle cx="40" cy="40" r="2" fill="#fff"/>
+            </svg>
+            <div style="font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:#fff">IslamCopilot</div>
+            <div style="font-size:13px;color:rgba(255,255,255,0.6);margin-top:6px">Tap anywhere to continue</div>
+            <div class="ls spin" style="margin-top:30px"></div>
+        </div>
+    </div>
+}
+
+@if (ShowAuth)
+{
+    <AuthOverlay Visible="true" OnComplete="() => { ShowAuth = false; ShowOnboarding = true; StateHasChanged(); }" />
+}
+
+@if (ShowOnboarding)
+{
+    <OnboardingOverlay Visible="true" OnComplete="() => { ShowOnboarding = false; StateHasChanged(); }" />
+}
+
+<div class="mobile-container" style="display:flex;flex-direction:column;height:100%;width:100%;position:relative;">
+    <div style="flex:1;overflow-y:auto;padding:8px 16px 98px;">
+        @if (Navigation.Uri.Contains("/more", StringComparison.OrdinalIgnoreCase))
+        {
+            <MorePage />
+        }
+        else
+        {
+            @ChildContent
+        }
+    </div>
+    <MobileTabBar ActiveIndex="@ActiveTab" OnTabChanged="HandleTabChanged" />
+</div>
+
+@code {
+    [Parameter]
+    public RenderFragment ChildContent { get; set; } = default!;
+
+    private bool ShowSplash = true;
+    private bool ShowAuth;
+    private bool ShowOnboarding;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Task.Delay(3000);
+        if (ShowSplash)
+        {
+            ShowSplash = false;
+            ShowAuth = true;
+        }
+    }
+
+    private void DismissSplash()
+    {
+        ShowSplash = false;
+        ShowAuth = true;
+    }
+
+    private int ActiveTab => GetTabForRoute(Navigation.Uri);
+
+    private void HandleTabChanged(int index)
+    {
+        var route = index switch
+        {
+            0 => "/",
+            1 => "/quran",
+            2 => "/hadith",
+            3 => "/chat",
+            4 => "/more",
+            _ => "/"
+        };
+        Navigation.NavigateTo(route);
+    }
+
+    private static int GetTabForRoute(string uri)
+    {
+        try
+        {
+            var path = new Uri(uri).AbsolutePath.TrimStart('/').ToLowerInvariant();
+            if (path.StartsWith("quran")) return 1;
+            if (path.StartsWith("hadith")) return 2;
+            if (path.StartsWith("chat")) return 3;
+            if (path.StartsWith("more")) return 4;
+        }
+        catch { }
+        return 0;
+    }
+}

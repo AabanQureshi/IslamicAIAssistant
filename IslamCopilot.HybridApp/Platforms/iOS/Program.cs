@@ -1,7 +1,6 @@
-﻿using ObjCRuntime;
-using UIKit;
+﻿using UIKit;
 
-namespace IslamCopilot.HybridApp
+namespace IslamCopilot.HybridApp.Platforms.iOS
 {
     public class Program
     {

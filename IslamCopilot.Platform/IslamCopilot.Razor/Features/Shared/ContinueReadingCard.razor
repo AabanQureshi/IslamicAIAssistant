@@ -1,0 +1,24 @@
+<div class="card mb-3" style="border-left: 4px solid var(--gold, #C9A84C);">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3" style="padding: 16px;">
+        <div>
+            <div style="font-size: 12px; color: var(--charcoal-mid);">@Subtitle</div>
+            <div style="font-family: var(--font-arabic, 'Noto Naskh Arabic'), serif; font-size: 22px; color: var(--gold); margin: 8px 0; direction: rtl;">@ArabicPreview</div>
+            <div style="font-size: 13px; color: var(--charcoal-mid);">@ProgressLabel</div>
+        </div>
+        <div style="min-width: 200px; width: 100%;">
+            <div style="font-size: 12px; color: var(--charcoal-mid); margin-bottom: 6px;">Progress @ProgressPercent%</div>
+            <div style="height: 6px; background: var(--border); border-radius: 3px; overflow: hidden;">
+                <div style="height: 100%; width: @(ProgressPercent)%; background: var(--grad-accent); border-radius: 3px; transition: width 0.3s ease;"></div>
+            </div>
+        </div>
+        <button class="btn btn-primary btn-sm" @onclick="OnContinue">Continue →</button>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Subtitle { get; set; } = "";
+    [Parameter] public string ArabicPreview { get; set; } = "";
+    [Parameter] public string ProgressLabel { get; set; } = "";
+    [Parameter] public int ProgressPercent { get; set; }
+    [Parameter] public EventCallback OnContinue { get; set; }
+}
