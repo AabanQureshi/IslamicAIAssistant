@@ -95,10 +95,6 @@ public class IngestionService
                     Text = a.Translations
                         .Where(t => t.Language == language)
                         .Select(t => t.Text)
-                        .FirstOrDefault() ?? string.Empty,
-                    Tafsir = a.Tafsirs
-                        .Where(t => t.Language == language)
-                        .Select(t => t.Text)
                         .FirstOrDefault() ?? string.Empty
                 })
                 .AsNoTracking()
@@ -127,19 +123,7 @@ public class IngestionService
                     continue;
                 }
 
-                var content = $"""
-                                Quran
-                                
-                                Surah: {ayah.SurahName}
-                                Chapter: {ayah.SurahNumber}
-                                Verse: {ayah.AyahNumber}
-                                
-                                Translation:
-                                {ayah.Text}
-                                
-                                Tafsir:
-                                {ayah.Tafsir}
-                                """;
+                var content = $"Surah {ayah.SurahName} ({ayah.SurahNumber}), verse {ayah.AyahNumber}. {ayah.Text}";
                 total += await EmbedAndBatchAsync(content, sourceType, ayah.Id, batch, cancellationToken)
                     .ConfigureAwait(false);
             }

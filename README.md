@@ -1,1 +1,0 @@
-# Smart Islamic Chat Bot
