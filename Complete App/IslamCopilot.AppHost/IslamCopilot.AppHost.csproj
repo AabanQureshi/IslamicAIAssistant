@@ -1,0 +1,18 @@
+﻿<Project Sdk="Aspire.AppHost.Sdk/13.0.0">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>93ea347e-4e53-40a4-bcd9-c0ae7d6d673c</UserSecretsId>
+  </PropertyGroup>
+
+
+
+  <ItemGroup>
+    <ProjectReference Include="..\IslamCopilot.WebAPI\IslamCopilot.WebAPI.csproj" />
+    <ProjectReference Include="..\IslamCopilot.WebPortal\IslamCopilot.WebPortal\IslamCopilot.WebPortal.csproj" />
+  </ItemGroup>
+
+</Project>
