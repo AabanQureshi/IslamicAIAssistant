@@ -13,6 +13,7 @@ using Npgsql;
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 var config = new ConfigurationBuilder()
             .AddJsonFile("appsettings.json")
+            .AddEnvironmentVariables() // NvidiaAI__ApiKey supplies the key at runtime
             .Build();
 var localAiConfig = config
                     .GetSection("NvidiaAI")
