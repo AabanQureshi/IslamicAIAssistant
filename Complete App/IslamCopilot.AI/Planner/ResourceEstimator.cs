@@ -34,11 +34,13 @@ public sealed class ResourceEstimator
 
             QueryOperation.SearchQuran => await EstimateSemanticAsync(
                 ctx.Query.Retrieval.ElaboratedQuery,
+                null,
                 EmbeddingSourceType.Ayah,
                 ctx.CancellationToken),
 
             QueryOperation.SearchHadith => await EstimateSemanticAsync(
                 ctx.Query.Retrieval.ElaboratedQuery,
+                await ResolveBookAsync(ctx, EmbeddingSourceType.Hadith, ctx.CancellationToken),
                 EmbeddingSourceType.Hadith,
                 ctx.CancellationToken),
 
@@ -98,13 +100,32 @@ public sealed class ResourceEstimator
         };
     }
 
+    /// <summary>
+    /// Resolves the book scope for a hadith search: the QUE-extracted Book entity if present,
+    /// otherwise a deterministic detection from the raw query. Keeps the estimate and the
+    /// execute phases using the same scope.
+    /// </summary>
+    private async Task<string?> ResolveBookAsync(PipelineContext ctx, EmbeddingSourceType sourceType, CancellationToken ct)
+    {
+        if (sourceType != EmbeddingSourceType.Hadith)
+            return null;
+
+        var book = ctx.Query.Entities.Book;
+        if (string.IsNullOrWhiteSpace(book))
+            book = await _repository.DetectBookNameAsync(ctx.Query.Retrieval.OriginalQuery, ct);
+
+        return book;
+    }
+
     private async Task<ResourceEstimate> EstimateSemanticAsync(
         string elaboratedQuery,
+        string? bookFilter,
         EmbeddingSourceType sourceType,
         CancellationToken ct)
     {
-        int count = await _retrievalService.CountWithinThresholdAsync(
-            elaboratedQuery, sourceType, ct);
+        int count = string.IsNullOrWhiteSpace(bookFilter)
+            ? await _retrievalService.CountWithinThresholdAsync(elaboratedQuery, sourceType, ct)
+            : await _retrievalService.CountWithinThresholdAsync(elaboratedQuery, bookFilter, sourceType, ct);
 
         return new ResourceEstimate
         {

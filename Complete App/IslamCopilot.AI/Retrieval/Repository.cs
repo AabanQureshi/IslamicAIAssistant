@@ -355,6 +355,41 @@ public class Repository : IRepository
     }
     #endregion
 
+    #region BOOK DETECTION
+    public async Task<string?> DetectBookNameAsync(string query, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+            return null;
+
+        await using var db = await _factory.CreateDbContextAsync(cancellationToken);
+
+        var queryLower = query.ToLowerInvariant();
+
+        var books = await db.Hadithbooks
+            .Select(b => new { b.Bookname, b.Slug })
+            .AsNoTracking()
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        foreach (var book in books)
+        {
+            if (string.IsNullOrWhiteSpace(book.Bookname) || string.IsNullOrWhiteSpace(book.Slug))
+                continue;
+
+            // Match on a normalized form of the book name (e.g. "Sahih Muslim",
+            // "Sahih al-Bukhari") and its slug (e.g. "sahih-muslim", "bukhari").
+            if (queryLower.Contains(book.Bookname.ToLowerInvariant()) ||
+                queryLower.Contains(book.Slug.Replace("-", " ").ToLowerInvariant()) ||
+                queryLower.Contains(book.Slug.ToLowerInvariant()))
+            {
+                return book.Bookname;
+            }
+        }
+
+        return null;
+    }
+    #endregion
+
     #region GET ALIASES
     public async Task<string> GetAliasesAsync(long id, EmbeddingSourceType sourceType, CancellationToken cancellationToken = default)
     {

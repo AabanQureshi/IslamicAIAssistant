@@ -50,15 +50,23 @@ public class RetrievalService : IRetrievalService
     {
         var queryVector = await _embeddingGenerator.EmbedQueryAsync(query, cancellationToken)
             .ConfigureAwait(false);
-        return await SemanticSearchCoreAsync(sourceType, queryVector, maxResults, cancellationToken).ConfigureAwait(false);
+        return await SemanticSearchCoreAsync(sourceType, queryVector, null, maxResults, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<List<EmbeddingRetrievalContent>> SemanticSearchAsync(
         string query, EmbeddingSourceType sourceType, float[] queryVector, int maxResults = 0, CancellationToken cancellationToken = default)
-        => await SemanticSearchCoreAsync(sourceType, queryVector, maxResults, cancellationToken).ConfigureAwait(false);
+        => await SemanticSearchCoreAsync(sourceType, queryVector, null, maxResults, cancellationToken).ConfigureAwait(false);
+
+    public async Task<List<EmbeddingRetrievalContent>> SemanticSearchAsync(
+        string query, string bookFilter, EmbeddingSourceType sourceType, int maxResults = 0, CancellationToken cancellationToken = default)
+    {
+        var queryVector = await _embeddingGenerator.EmbedQueryAsync(query, cancellationToken)
+            .ConfigureAwait(false);
+        return await SemanticSearchCoreAsync(sourceType, queryVector, bookFilter, maxResults, cancellationToken).ConfigureAwait(false);
+    }
 
     private async Task<List<EmbeddingRetrievalContent>> SemanticSearchCoreAsync(
-        EmbeddingSourceType sourceType, float[] queryVector, int maxResults, CancellationToken cancellationToken)
+        EmbeddingSourceType sourceType, float[] queryVector, string? bookFilter, int maxResults, CancellationToken cancellationToken)
     {
         await using var db = await _factory.CreateDbContextAsync(cancellationToken);
 
@@ -76,6 +84,15 @@ public class RetrievalService : IRetrievalService
                 x.Content,
                 Distance = x.Vector.CosineDistance(vector)
             });
+
+        // Book scoping: only consider embeddings whose source hadith belongs to the named
+        // book (e.g. "Sahih Muslim"). Translated by EF Core as an EXISTS subquery, so it
+        // stays server-side — we never pull the whole book's ids into memory.
+        if (!string.IsNullOrWhiteSpace(bookFilter) && sourceType == EmbeddingSourceType.Hadith)
+        {
+            queryable = queryable
+                .Where(x => db.Hadiths.Any(h => h.Id == x.SourceId && h.Book.Bookname == bookFilter));
+        }
 
         // Bound the candidate set (default 100) so an unbounded maxResults never
         // materializes the whole table.
@@ -100,23 +117,37 @@ public class RetrievalService : IRetrievalService
     {
         var queryVector = await _embeddingGenerator.EmbedQueryAsync(query, cancellationToken)
             .ConfigureAwait(false);
-        return await CountWithinThresholdCoreAsync(sourceType, queryVector, cancellationToken).ConfigureAwait(false);
+        return await CountWithinThresholdCoreAsync(sourceType, queryVector, null, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<int> CountWithinThresholdAsync(string query, EmbeddingSourceType sourceType, float[] queryVector, CancellationToken cancellationToken = default)
-        => await CountWithinThresholdCoreAsync(sourceType, queryVector, cancellationToken).ConfigureAwait(false);
+        => await CountWithinThresholdCoreAsync(sourceType, queryVector, null, cancellationToken).ConfigureAwait(false);
 
-    private async Task<int> CountWithinThresholdCoreAsync(EmbeddingSourceType sourceType, float[] queryVector, CancellationToken cancellationToken)
+    public async Task<int> CountWithinThresholdAsync(string query, string bookFilter, EmbeddingSourceType sourceType, CancellationToken cancellationToken = default)
+    {
+        var queryVector = await _embeddingGenerator.EmbedQueryAsync(query, cancellationToken)
+            .ConfigureAwait(false);
+        return await CountWithinThresholdCoreAsync(sourceType, queryVector, bookFilter, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<int> CountWithinThresholdCoreAsync(EmbeddingSourceType sourceType, float[] queryVector, string? bookFilter, CancellationToken cancellationToken)
     {
         await using var db = await _factory.CreateDbContextAsync(cancellationToken);
 
         var vector = new Vector(queryVector);
 
-        return await db.Embeddings
+        var queryable = db.Embeddings
             .Where(x =>
                 x.Sourcetype == sourceType.ToString() &&
-                x.Vector.CosineDistance(vector) <= _threshold)
-            .CountAsync(cancellationToken)
+                x.Vector.CosineDistance(vector) <= _threshold);
+
+        if (!string.IsNullOrWhiteSpace(bookFilter) && sourceType == EmbeddingSourceType.Hadith)
+        {
+            queryable = queryable
+                .Where(x => db.Hadiths.Any(h => h.Id == x.Sourceid && h.Book.Bookname == bookFilter));
+        }
+
+        return await queryable.CountAsync(cancellationToken)
             .ConfigureAwait(false);
     }
 }

@@ -194,17 +194,33 @@ public sealed class Planner : IPlanner
             case QueryOperation.SearchQuran:
                 {
                     var content = await SemanticSearchAsync(
-                        retrieval.ElaboratedQuery, language,
-                        EmbeddingSourceType.Ayah, ct)
+                            retrieval.ElaboratedQuery, null, language,
+                            EmbeddingSourceType.Ayah, ct)
                         .ConfigureAwait(false);
                     return CreateResult(content);
                 }
 
             case QueryOperation.SearchHadith:
                 {
+                    // A query naming a book (e.g. "Roza ke bare mein hadith, sahih muslim sa")
+                    // must be scoped to that book — otherwise the book name becomes vector noise
+                    // and the whole corpus matches, forcing the aggregate-only Structured strategy.
+                    string? originalBook = entities.Book;
+                    await ResolveAliasesAsync(entities, ct).ConfigureAwait(false);
+
+                    // Alias resolution may return null when the QUE already gave the canonical
+                    // book name — never drop a scope we already had. If we still have nothing,
+                    // fall back to deterministic book-name detection from the raw query so the
+                    // scope works even when the LLM understanding step misses the book slot.
+                    string? book = entities.Book;
+                    if (string.IsNullOrWhiteSpace(book))
+                        book = originalBook;
+                    if (string.IsNullOrWhiteSpace(book))
+                        book = await _repository.DetectBookNameAsync(retrieval.OriginalQuery, ct).ConfigureAwait(false);
+
                     var content = await SemanticSearchAsync(
-                        retrieval.ElaboratedQuery, language,
-                        EmbeddingSourceType.Hadith, ct)
+                            retrieval.ElaboratedQuery, book, language,
+                            EmbeddingSourceType.Hadith, ct)
                         .ConfigureAwait(false);
                     return CreateResult(content);
                 }
@@ -321,14 +337,20 @@ public sealed class Planner : IPlanner
 
     private async Task<IEnumerable<IKnowledgeContent>> SemanticSearchAsync(
         string elaboratedQuery,
+        string? bookFilter,
         QueryLanguage language,
         EmbeddingSourceType sourceType,
         CancellationToken cancellationToken)
     {
-        var results = await _retrievalService
-            .SemanticSearchAsync(elaboratedQuery, sourceType,
-                cancellationToken: cancellationToken)
-            .ConfigureAwait(false);
+        var results = string.IsNullOrWhiteSpace(bookFilter)
+            ? await _retrievalService
+                .SemanticSearchAsync(elaboratedQuery, sourceType,
+                    cancellationToken: cancellationToken)
+                .ConfigureAwait(false)
+            : await _retrievalService
+                .SemanticSearchAsync(elaboratedQuery, bookFilter, sourceType,
+                    cancellationToken: cancellationToken)
+                .ConfigureAwait(false);
 
         // No candidates at all — return nothing immediately so the no-match guard refuses
         // rather than assembling an empty context and letting the AI guess. (Previously an
