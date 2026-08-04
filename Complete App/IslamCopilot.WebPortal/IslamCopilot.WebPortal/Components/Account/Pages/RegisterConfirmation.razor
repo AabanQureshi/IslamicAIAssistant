@@ -1,0 +1,46 @@
+@page "/Account/RegisterConfirmation"
+@attribute [ExcludeFromInteractiveRouting]
+
+@using Microsoft.AspNetCore.Identity
+@using IslamCopilot.Server.Data
+
+@inject UserManager<ApplicationUser> UserManager
+@inject ILogger<RegisterConfirmation> Logger
+
+<PageTitle>Register confirmation</PageTitle>
+
+<h1>Register confirmation</h1>
+
+@if (isRegistered)
+{
+    <p style="margin-top:25px;">
+        Please check your email to confirm your account. If you did not receive the email,
+        <a href="Account/ResendEmailConfirmation">resend the confirmation email</a>.
+    </p>
+}
+else
+{
+    <p style="margin-top:25px;">
+        This application does not currently have a real email sender registered. Please check your email account to
+        confirm your email address. If you did not receive the email, <a href="Account/ResendEmailConfirmation">resend a confirmation email</a>.
+    </p>
+}
+
+@code {
+    private bool isRegistered;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private string? Email { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Email is not null)
+        {
+            var user = await UserManager.FindByEmailAsync(Email);
+            isRegistered = user is not null && !await UserManager.IsEmailConfirmedAsync(user);
+        }
+    }
+}

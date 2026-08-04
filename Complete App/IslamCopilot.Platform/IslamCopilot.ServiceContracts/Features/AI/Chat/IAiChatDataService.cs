@@ -10,4 +10,13 @@ public interface IAiChatDataService
         AiChatRequest request,
         string userId,
         CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Loads the persisted message thread for a session (newest-last), so the UI can
+    /// restore the conversation when a user returns to the chat page.
+    /// </summary>
+    Task<IReadOnlyList<AiChatMessageModel>> GetSessionMessagesAsync(
+        string sessionId,
+        string userId,
+        CancellationToken cancellationToken);
 }

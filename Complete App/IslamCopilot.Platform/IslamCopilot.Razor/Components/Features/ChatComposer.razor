@@ -4,7 +4,6 @@
               placeholder="@Placeholder"
               rows="1"
               @onkeydown="HandleKey"
-              @onkeydown:preventDefault="true"
               disabled="@Disabled"></textarea>
     <button class="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-gradient-to-br from-teal to-teal-light text-white hover:shadow-glow transition-all disabled:opacity-50"
             @onclick="Send" disabled="@(Disabled || string.IsNullOrWhiteSpace(Text))" aria-label="Send message">
@@ -29,13 +28,11 @@
 
     private async Task HandleKey(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
     {
-        // Default Enter behavior is prevented; Shift+Enter inserts a newline.
-        if (e.Key == "Enter")
+        // Send on a plain Enter. Shift+Enter and Tab keep default browser behaviour,
+        // so keyboard focus is never trapped and multi-line input still works.
+        if (e.Key == "Enter" && !e.ShiftKey)
         {
-            if (e.ShiftKey)
-                Text += "\n";
-            else
-                await Send();
+            await Send();
         }
     }
 }

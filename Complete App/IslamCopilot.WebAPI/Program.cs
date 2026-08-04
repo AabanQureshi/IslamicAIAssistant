@@ -29,16 +29,20 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(redis);
 builder.Services.AddStackExchangeRedisCache(o => o.Configuration = redisConnection);
 
 // ── CORS: config-driven allowlist ──
+// The "client-origins" policy is ALWAYS registered so app.UseCors("client-origins")
+// below never 500s. When no origins are configured, fall back to the local portal
+// origin so the app boots and serves Blazor/MAUI clients even before the allowlist
+// is set (release should pin this to the real portal origin).
 builder.Services.AddCors(options =>
 {
-    var origins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
-    if (origins.Length > 0)
-    {
-        options.AddPolicy("client-origins", policy => policy
-            .WithOrigins(origins)
-            .AllowAnyHeader()
-            .AllowAnyMethod());
-    }
+    var configured = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+    var origins = configured.Length > 0
+        ? configured
+        : ["http://localhost:5000", "https://localhost:5001", "http://localhost:5116"];
+    options.AddPolicy("client-origins", policy => policy
+        .WithOrigins(origins)
+        .AllowAnyHeader()
+        .AllowAnyMethod());
 });
 
 // ── Response compression for text/json/SSE ──
