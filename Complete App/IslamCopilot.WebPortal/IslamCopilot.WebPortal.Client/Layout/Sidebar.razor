@@ -1,0 +1,77 @@
+<aside class="fixed top-0 left-0 bottom-0 w-[260px] bg-indigo text-white flex flex-col z-30 transition-transform @(Open ? "translate-x-0" : "-translate-x-full") lg:translate-x-0">
+    <div class="px-5 py-6 border-b border-white/10">
+        <NavLink href="/app" class="flex items-center gap-2.5 font-display text-xl font-bold text-white">
+            <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+                <polygon points="14,2 17,11 14,14 11,11" fill="#C9A84C" opacity="0.4"/>
+                <polygon points="14,2 17,11 26,14 17,17 14,26 11,17 2,14 11,11" fill="#C9A84C"/>
+            </svg>
+            IslamCopilot
+        </NavLink>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto py-3" aria-label="Primary">
+        <div class="px-5 pt-4 pb-1.5 text-[10px] uppercase tracking-[1.2px] font-semibold text-sidebar-label">Main</div>
+        <SidebarLink Href="/app" Icon="home" Label="Dashboard" Match="NavLinkMatch.All" />
+        <SidebarLink Href="/app/quran" Icon="book" Label="Quran" />
+        <SidebarLink Href="/app/hadith" Icon="layers" Label="Hadith" />
+        <SidebarLink Href="/app/chat" Icon="chat" Label="AI Chat" />
+
+        <div class="h-px bg-white/10 mx-5 my-2"></div>
+        <div class="px-5 pt-4 pb-1.5 text-[10px] uppercase tracking-[1.2px] font-semibold text-sidebar-label">Library</div>
+        <SidebarLink Href="/app/library/bookmarks" Icon="bookmark" Label="Bookmarks" />
+        <SidebarLink Href="/app/library/favorites" Icon="star" Label="Favorites" />
+        <SidebarLink Href="/app/library/progress" Icon="trending-up" Label="Progress" />
+
+        <div class="h-px bg-white/10 mx-5 my-2"></div>
+        <div class="px-5 pt-4 pb-1.5 text-[10px] uppercase tracking-[1.2px] font-semibold text-sidebar-label">Account</div>
+        <SidebarLink Href="/app/account" Icon="user" Label="Profile" />
+        <SidebarLink Href="/app/account/settings" Icon="settings" Label="Settings" />
+        <SidebarLink Href="/app/account/subscription" Icon="clock" Label="Subscription" />
+        <SidebarLink Href="/app/account/referral" Icon="users" Label="Referral" />
+        <SidebarLink Href="/app/feedback" Icon="message" Label="Feedback" />
+
+        @* ##MenuItem## *@
+    </nav>
+
+    <div class="p-5 border-t border-white/10">
+        <AuthorizeView>
+            <Authorized>
+                <div class="flex items-center gap-3">
+                    <Avatar Initials="AR" Size="Avatar.AvatarSize.Sm" />
+                    <div class="flex-1 min-w-0">
+                        <div class="text-sm font-semibold text-white truncate">@context.User.Identity?.Name</div>
+                        <NavLink href="/app/account" class="text-xs text-sidebar-text hover:text-white">Profile</NavLink>
+                    </div>
+                </div>
+                @* Logout: identity pages are static SSR, so post a real form to /Account/Logout
+                   (root path — not /app) with an anti-forgery token. *@
+                <form action="/Account/Logout" method="post" class="mt-3">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="ReturnUrl" value="/Account/Login" />
+                    <button type="submit"
+                            class="flex items-center gap-2 w-full text-sm text-sidebar-text hover:text-white transition-colors rounded-lg px-2 py-1.5 hover:bg-white/10">
+                        <AppIcon Name="logout" Size="16" />
+                        Logout
+                    </button>
+                </form>
+            </Authorized>
+            <NotAuthorized>
+                <div class="space-y-2">
+                    <div class="text-xs text-sidebar-label mb-2">Account</div>
+                    <a href="/Account/Login" class="flex items-center justify-center gap-2 w-full px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-semibold text-white transition-colors">
+                        Log in
+                    </a>
+                    <a href="/Account/Register" class="flex items-center justify-center gap-2 w-full px-3 py-2 rounded-lg text-sm font-medium text-sidebar-text hover:text-white transition-colors">
+                        Register
+                    </a>
+                </div>
+            </NotAuthorized>
+        </AuthorizeView>
+    </div>
+</aside>
+
+@code {
+    [Parameter] public bool Open { get; set; }
+
+    [Parameter] public EventCallback OnClose { get; set; }
+}

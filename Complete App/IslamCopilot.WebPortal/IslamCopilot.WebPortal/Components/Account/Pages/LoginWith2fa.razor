@@ -1,0 +1,90 @@
+@page "/Account/LoginWith2fa"
+@attribute [ExcludeFromInteractiveRouting]
+
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Identity
+@using IslamCopilot.Server.Data
+
+@inject SignInManager<ApplicationUser> SignInManager
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>Two-factor authentication</PageTitle>
+
+<h1>Two-factor authentication</h1>
+<hr />
+<p>Your login is protected with an authenticator app. Enter your authenticator code below.</p>
+<StatusMessage Message="@errorMessage" />
+<div class="col-md-4">
+    <EditForm Model="Input" method="post" OnValidSubmit="OnValidSubmitAsync" FormName="loginWith2fa">
+        <DataAnnotationsValidator />
+        <ValidationSummary class="text-danger" role="alert" />
+        <div class="form-floating mb-3">
+            <InputText @bind-Value="Input.TwoFactorCode" id="Input.TwoFactorCode" class="form-control" autocomplete="one-time-code" aria-required="true" placeholder="Code" />
+            <label for="Input.TwoFactorCode" class="form-label">Authenticator code</label>
+            <ValidationMessage For="() => Input.TwoFactorCode" class="text-danger" />
+        </div>
+        <div>
+            <div class="checkbox">
+                <label class="form-label">
+                    <InputCheckbox @bind-Value="Input.RememberTwoFactorClient" class="form-check-input" />
+                    Remember this machine
+                </label>
+            </div>
+        </div>
+        <div>
+            <button type="submit" class="w-100 btn btn-lg btn-primary">Log in</button>
+        </div>
+    </EditForm>
+</div>
+<p>
+    Don't have access to your authenticator? You can
+    <a href="Account/LoginWithRecoveryCode">log in with a recovery code</a>.
+</p>
+
+@code {
+    private string? errorMessage;
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    [SupplyParameterFromQuery]
+    private bool RememberMe { get; set; }
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = new();
+
+    public async Task OnValidSubmitAsync()
+    {
+        var user = await SignInManager.GetTwoFactorAuthenticationUserAsync();
+        if (user is null)
+        {
+            throw new InvalidOperationException("Unable to load two-factor authentication user.");
+        }
+
+        var authenticatorCode = Input.TwoFactorCode.Replace(" ", string.Empty).Replace("-", string.Empty);
+        var result = await SignInManager.TwoFactorAuthenticatorSignInAsync(authenticatorCode, RememberMe, Input.RememberTwoFactorClient);
+
+        if (result.Succeeded)
+        {
+            RedirectManager.RedirectTo(ReturnUrl);
+        }
+        else if (result.IsLockedOut)
+        {
+            RedirectManager.RedirectTo("Account/Lockout");
+        }
+        else
+        {
+            errorMessage = "Error: Invalid authenticator code.";
+        }
+    }
+
+    private sealed class InputModel
+    {
+        [Required]
+        [StringLength(7, MinimumLength = 6, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.")]
+        [DataType(DataType.Text)]
+        public string TwoFactorCode { get; set; } = "";
+
+        public bool RememberTwoFactorClient { get; set; }
+    }
+}

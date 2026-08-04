@@ -1,0 +1,7 @@
+<span class="arabic @(Gold ? "arabic-gold" : "") @(Big ? "text-2xl" : "text-lg")" lang="ar" dir="rtl">@Value</span>
+
+@code {
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public bool Gold { get; set; }
+    [Parameter] public bool Big { get; set; }
+}

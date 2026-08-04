@@ -1,0 +1,10 @@
+<button type="button"
+        class="px-3.5 py-1.5 bg-sand rounded-full text-xs text-charcoal-mid cursor-pointer hover:bg-teal hover:text-white transition-colors min-h-[32px]"
+        @onclick="OnClick">
+    @Text
+</button>
+
+@code {
+    [Parameter] public string Text { get; set; } = "";
+    [Parameter] public EventCallback OnClick { get; set; }
+}

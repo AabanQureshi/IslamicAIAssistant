@@ -1,0 +1,21 @@
+<div class="text-center py-12">
+    <div class="text-5xl mb-3 text-charcoal-light" aria-hidden="true">
+        @if (Icon is not null) { @Icon } else { <AppIcon Name="bookmark" Size="48" /> }
+    </div>
+    <div class="text-lg font-semibold text-indigo mb-1">@Title</div>
+    @if (!string.IsNullOrEmpty(Description))
+    {
+        <p class="text-sm text-charcoal-mid max-w-sm mx-auto mb-4">@Description</p>
+    }
+    @if (Action is not null)
+    {
+        <div>@Action</div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public RenderFragment? Icon { get; set; }
+    [Parameter] public RenderFragment? Action { get; set; }
+}

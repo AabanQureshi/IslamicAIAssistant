@@ -1,0 +1,17 @@
+@if (IconPaths.Paths.ContainsKey(Name))
+{
+    <svg width="@Size" height="@Size" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="@StrokeWidth" stroke-linecap="round" stroke-linejoin="round"
+         class="@Class" aria-hidden="true" @attributes="AdditionalAttributes">
+        @((MarkupString)IconPaths.Get(Name))
+    </svg>
+}
+
+@code {
+    /// <summary>Icon key from <see cref="IconPaths"/>.</summary>
+    [Parameter] public string Name { get; set; } = "book";
+    [Parameter] public int Size { get; set; } = 18;
+    [Parameter] public int StrokeWidth { get; set; } = 2;
+    [Parameter] public string? Class { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
+}

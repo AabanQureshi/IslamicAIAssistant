@@ -1,0 +1,117 @@
+using IslamCopilot.AI.ChatClients;
+using IslamCopilot.AI.Models.Enums;
+using IslamCopilot.AI.Planner;
+using IslamCopilot.ServiceContracts.Features.AI.Chat;
+using Microsoft.Extensions.Logging;
+using System.Text.Json;
+
+namespace IslamCopilot.Server.DataServices.Features.AI.Chat;
+
+/// <summary>
+/// Orchestrates one chat turn: session context → QUE → Planner → streamed generation
+/// → persist messages + context cache → debit credits → citations + validation.
+/// Yields SSE events to the controller.
+/// </summary>
+public class AiChatServerDataService : IAiChatDataService
+{
+    private readonly IQueryUnderstandingEngine _que;
+    private readonly IPlanner _planner;
+    private readonly IChatClient _chatClient;
+    private readonly ChatSessionService _sessions;
+    private readonly CreditCalculator _credits;
+    private readonly ILogger<AiChatServerDataService> _logger;
+
+    public AiChatServerDataService(
+        IQueryUnderstandingEngine que,
+        IPlanner planner,
+        IChatClient chatClient,
+        ChatSessionService sessions,
+        CreditCalculator credits,
+        ILogger<AiChatServerDataService> logger)
+    {
+        _que = que;
+        _planner = planner;
+        _chatClient = chatClient;
+        _sessions = sessions;
+        _credits = credits;
+        _logger = logger;
+    }
+
+    public async IAsyncEnumerable<AiChatEvent> StreamChatAsync(
+        AiChatRequest request,
+        string userId,
+        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        var sessionId = await _sessions.GetOrCreateSessionAsync(userId, request.SessionId, cancellationToken);
+        var priorContext = await _sessions.GetConversationContextAsync(sessionId, cancellationToken);
+
+        // ── QUE: understand the query ──
+        var understanding = await _que.UnderstandQueryAsync(request.Message, cancellationToken);
+
+        // ── Planner: estimate → strategy → retrieve → assemble ──
+        var plan = await _planner.ExecutePlanAsync(understanding, cancellationToken);
+
+        yield return new AiChatStatusEvent(sessionId, plan.StatusMessage, understanding.Operation.ToString());
+
+        // ── Route model tier (cheap vs premium) ──
+        var tier = ModelRouter.SelectTier(understanding.Operation);
+        _logger.LogInformation("Chat turn: operation={Operation} tier={Tier} strategy={Strategy}",
+            understanding.Operation, tier, plan.Telemetry.StrategyName);
+
+        // ── Stream generation ──
+        var assistantContent = new System.Text.StringBuilder();
+        await foreach (var delta in _chatClient.GenerateStreamingResponseAsync(
+            plan.Context, understanding.Operation, cancellationToken, plan.Retrieval.Contents.Any(), understanding.Language))
+        {
+            assistantContent.Append(delta);
+            yield return new AiChatTokenEvent(delta);
+        }
+
+        // ── Validation: evidence must back retrieval-backed answers. Compute the
+        //    unverified suffix BEFORE persisting so the stored assistant message and
+        //    the streamed text agree. ──
+        bool verified = ResponseValidator.IsVerified(understanding.Operation, plan.Retrieval.Contents.ToList());
+        string unverifiedSuffix = verified ? string.Empty : ResponseValidator.BuildUnverifiedSuffix();
+        assistantContent.Append(unverifiedSuffix);
+
+        // ── Persist the exchange ──
+        int userTokens = EstimateTokens(request.Message.Length + plan.Context.Length);
+        int outTokens = EstimateTokens(assistantContent.Length);
+
+        await _sessions.AppendMessageAsync(sessionId, "user", request.Message, userTokens, 0, null, userId, cancellationToken);
+
+        var citations = CitationEngine.Build(plan.Retrieval.Contents);
+        var citationsJson = JsonSerializer.Serialize(citations);
+        await _sessions.AppendMessageAsync(sessionId, "assistant", assistantContent.ToString(), userTokens, outTokens, citationsJson, userId, cancellationToken);
+
+        // Both turns appended in a single locked context-cache write.
+        await _sessions.AppendToContextCacheAsync(
+            sessionId,
+            [
+                new ChatSessionService.CachedTurn("user", request.Message),
+                new ChatSessionService.CachedTurn("assistant", assistantContent.ToString())
+            ],
+            cancellationToken);
+
+        if (!verified)
+            yield return new AiChatTokenEvent(unverifiedSuffix);
+
+        // ── Credits: context consumption, idempotent per turn (stable referenceId) ──
+        var referenceId = $"{userId}:{sessionId}:{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(request.Message)))}";
+        int credits = _credits.CalculateCredits(userTokens + outTokens);
+        await _credits.DebitAsync(userId, credits, userTokens + outTokens, referenceId, cancellationToken);
+
+        yield return new AiChatDoneEvent(credits, citations);
+    }
+
+    private static int EstimateTokens(int charCount) => charCount / 4;
+
+    public async Task<IReadOnlyList<AiChatMessageModel>> GetSessionMessagesAsync(
+        string sessionId,
+        string userId,
+        CancellationToken cancellationToken)
+    {
+        var rows = await _sessions.GetMessagesAsync(sessionId, cancellationToken);
+        return rows.Select(m => new AiChatMessageModel(m.Role, m.Content, m.CitationsJson)).ToList();
+    }
+}

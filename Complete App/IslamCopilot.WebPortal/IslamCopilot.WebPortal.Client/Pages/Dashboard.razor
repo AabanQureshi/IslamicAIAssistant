@@ -1,0 +1,125 @@
+@page "/app"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@rendermode InteractiveServer
+@using IslamCopilot.ServiceContracts.Features.Account
+@using IslamCopilot.ServiceContracts.Features.UserContent
+@using IslamCopilot.ServiceContracts.Features.Subscription
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+@inject AuthenticationStateProvider AuthState
+@inject IAccountDataService Account
+@inject IUserContentDataService UserContent
+@inject ISubscriptionDataService Subscription
+
+<div>
+    <div class="flex flex-wrap justify-between items-start gap-4 mb-8">
+        <div>
+            <h1 class="text-3xl font-display font-bold text-indigo mb-1">Assalamu Alaikum, @FirstName</h1>
+            <p class="text-sm text-charcoal-mid">@DateTime.Now.ToString("dddd, MMMM d, yyyy")</p>
+        </div>
+        <span class="inline-flex items-center gap-2 bg-teal text-white px-4 py-2 rounded-full text-xs font-semibold">
+            <AppIcon Name="clock" Size="14" /> Daily reminder
+        </span>
+    </div>
+
+    @if (loading)
+    {
+        <LoadingState Rows="4" />
+    }
+    else
+    {
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+            <StatCard Value="@StreakDays.ToString()" Label="Day Streak" Accent="gold" />
+            <StatCard Value="@BookmarkCount.ToString()" Label="Bookmarks" Accent="teal" />
+            <StatCard Value="@CompletedSurahs.ToString()" Label="Surahs Completed" Accent="indigo" />
+        </div>
+
+        <h2 class="text-2xl font-display font-semibold text-indigo mb-4">Quick Access</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+            <a href="/app/quran" class="bg-white rounded-xl border border-borderlight p-5 hover:shadow-card-hover transition-shadow">
+                <div class="w-10 h-10 rounded-lg bg-indigo/10 flex items-center justify-center mb-2.5 text-indigo"><AppIcon Name="book" Size="20" /></div>
+                <div class="text-sm font-semibold text-indigo">Quran Reader</div>
+                <div class="text-xs text-charcoal-mid">114 Surahs with tafsir</div>
+            </a>
+            <a href="/app/hadith" class="bg-white rounded-xl border border-borderlight p-5 hover:shadow-card-hover transition-shadow">
+                <div class="w-10 h-10 rounded-lg bg-teal/10 flex items-center justify-center mb-2.5 text-teal"><AppIcon Name="layers" Size="20" /></div>
+                <div class="text-sm font-semibold text-indigo">Hadith Library</div>
+                <div class="text-xs text-charcoal-mid">6 major collections</div>
+            </a>
+            <a href="/app/chat" class="bg-white rounded-xl border border-borderlight p-5 hover:shadow-card-hover transition-shadow">
+                <div class="w-10 h-10 rounded-lg bg-gold/15 flex items-center justify-center mb-2.5 text-gold"><AppIcon Name="chat" Size="20" /></div>
+                <div class="text-sm font-semibold text-indigo">AI Chat</div>
+                <div class="text-xs text-charcoal-mid">Ask anything about Islam</div>
+            </a>
+        </div>
+
+        @if (continueReading is not null)
+        {
+            <h2 class="text-2xl font-display font-semibold text-indigo mb-4">Continue Reading</h2>
+            <div class="bg-white rounded-xl border-l-4 border-l-gold p-5 mb-6 flex flex-wrap justify-between items-center gap-4">
+                <div>
+                    <div class="text-xs text-charcoal-mid">@continueReading.Value.SurahName (@continueReading.Value.SurahNumber)</div>
+                    <div class="arabic text-xl arabic-gold my-2" lang="ar" dir="rtl">@continueReading.Value.ArabicSnippet</div>
+                    <div class="text-sm text-charcoal-mid">@continueReading.Value.Position</div>
+                </div>
+                <div class="min-w-[200px]">
+                    <ProgressBar Percent="@continueReading.Value.Percent" Label="Progress" />
+                </div>
+                <AppButton Href="@($"/app/quran/{continueReading.Value.SurahNumber}")" Size="AppButton.ButtonSize.Sm">Continue</AppButton>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    private bool loading = true;
+    private int StreakDays;
+    private int BookmarkCount;
+    private int CompletedSurahs;
+    private string FirstName = "Learner";
+    private (string SurahName, int SurahNumber, string ArabicSnippet, string Position, double Percent)? continueReading;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            var userId = await GetUserIdAsync();
+            var profile = await Account.GetProfileAsync(userId, CancellationToken.None);
+            FirstName = profile.Email.Split('@')[0];
+            if (profile.Email.Contains('.')) FirstName = profile.Email.Split('@')[0].Replace(".", " ");
+
+            var bookmarks = await UserContent.GetBookmarksAsync(userId, CancellationToken.None);
+            BookmarkCount = bookmarks.Count;
+
+            var progress = await UserContent.GetReadingProgressAsync(userId, CancellationToken.None);
+            CompletedSurahs = progress.Count(p => p.IsCompleted);
+            var latest = progress.FirstOrDefault();
+            if (latest is not null && latest.SurahNumber.HasValue)
+            {
+                continueReading = (
+                    "Surah",
+                    latest.SurahNumber.Value,
+                    "اقرأ",
+                    $"Ayah {latest.AyahNumber ?? 1}",
+                    35
+                );
+            }
+        }
+        catch { /* non-critical */ }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    private async Task<string> GetUserIdAsync()
+    {
+        var state = await AuthState.GetAuthenticationStateAsync();
+        return state.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "anonymous";
+    }
+}

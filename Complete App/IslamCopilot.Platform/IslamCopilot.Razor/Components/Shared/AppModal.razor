@@ -1,0 +1,32 @@
+@if (Visible)
+{
+    <div class="fixed inset-0 z-40 bg-indigo/50 flex items-center justify-center p-4" @onclick="OnOverlayClick">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full max-h-[85vh] overflow-y-auto"
+             role="dialog" aria-modal="true" aria-label="@(Title ?? "Dialog")"
+             @onclick:stopPropagation="true" @onkeydown="HandleKey">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-borderlight">
+                <h3 class="text-lg font-semibold text-indigo">@Title</h3>
+                <button class="text-charcoal-light hover:text-charcoal-mid" @onclick="Close" aria-label="Close dialog">
+                    <AppIcon Name="x" Size="18" />
+                </button>
+            </div>
+            <div class="p-6">@ChildContent</div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool Visible { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private async Task Close() => await OnClose.InvokeAsync();
+
+    private async Task OnOverlayClick() => await Close();
+
+    private async Task HandleKey(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") await Close();
+    }
+}

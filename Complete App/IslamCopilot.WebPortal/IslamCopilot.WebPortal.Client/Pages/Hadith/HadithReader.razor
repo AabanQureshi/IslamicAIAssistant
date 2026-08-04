@@ -1,0 +1,51 @@
+@page "/app/hadith/{BookId:int}"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@rendermode InteractiveServer
+@using IslamCopilot.ServiceContracts.Features.Knowledge
+@inject IKnowledgeDataService Knowledge
+
+<div>
+    <div class="flex items-center gap-3 mb-5">
+        <button class="inline-flex items-center gap-2 text-sm text-charcoal-mid hover:text-teal" @onclick="GoBack">
+            <AppIcon Name="arrow-left" Size="16" /> Back
+        </button>
+    </div>
+
+    @if (loading)
+    {
+        <LoadingState Rows="5" />
+    }
+    else if (hadiths.Count == 0)
+    {
+        <EmptyState Title="No hadith found" />
+    }
+    else
+    {
+        <div class="space-y-4">
+            @foreach (var h in hadiths)
+            {
+                <HadithCard Book="@h.Book" HadithNumber="@h.HadithNumber" Narrator="@h.Narrator"
+                            TextArabic="@h.TextArabic" Translation="@h.Translation" Grade="@h.Grade" />
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public int BookId { get; set; }
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+
+    private readonly List<HadithModel> hadiths = [];
+    private bool loading = true;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        loading = true;
+        hadiths.Clear();
+        try { hadiths.AddRange(await Knowledge.GetHadithsAsync(BookId, null, "en", CancellationToken.None)); }
+        catch { }
+        finally { loading = false; }
+    }
+
+    private void GoBack() => Nav.NavigateTo("/app/hadith");
+}

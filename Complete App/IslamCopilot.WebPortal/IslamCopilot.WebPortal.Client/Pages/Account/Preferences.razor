@@ -1,0 +1,113 @@
+@page "/app/account/preferences"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@rendermode InteractiveServer
+@using IslamCopilot.Common.Enums
+@using IslamCopilot.ServiceContracts.Features.Account
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+@inject IAccountDataService Account
+@inject AuthenticationStateProvider AuthState
+@inject NavigationManager Nav
+
+<div class="max-w-lg">
+    <ScreenHeader Title="Your Preferences" Subtitle="Personalize your IslamCopilot experience" ShowBack="false" />
+
+    @if (saved)
+    {
+        <EmptyState Title="You're all set!" Description="Your preferences have been saved.">
+            <Action><AppButton OnClick="GoToDashboard">Go to Dashboard</AppButton></Action>
+        </EmptyState>
+    }
+    else
+    {
+        <div class="bg-white rounded-xl border border-borderlight p-6">
+            <div class="font-semibold text-indigo mb-2">Languages</div>
+            <div class="flex flex-wrap gap-2 mb-5">
+                @foreach (var lang in languages)
+                {
+                    <Pill Text="@lang.Label" Selected="@langSelected.Contains(lang.Code)" OnClick="@(() => ToggleLang(lang.Code))" />
+                }
+            </div>
+
+            <div class="font-semibold text-indigo mb-2">Interests</div>
+            <div class="flex flex-wrap gap-2 mb-5">
+                @foreach (var interest in interests)
+                {
+                    <Pill Text="@interest.Label" Selected="@interestSelected.Contains(interest.Code)" OnClick="@(() => ToggleInterest(interest.Code))" />
+                }
+            </div>
+
+            <div class="font-semibold text-indigo mb-2">Knowledge Level</div>
+            <div class="flex flex-col gap-2 mb-6">
+                @foreach (var level in levels)
+                {
+                    <button class="text-left px-4 py-3 rounded-lg border @(level == selectedLevel ? "border-gold bg-accent/10" : "border-borderlight") transition-colors"
+                            @onclick="@(() => selectedLevel = level)">
+                        <span class="font-medium text-indigo">@level</span>
+                    </button>
+                }
+            </div>
+
+            <AppButton Block="true" Disabled="@(langSelected.Count == 0 || interestSelected.Count < 2)" OnClick="Save">Save Preferences</AppButton>
+            @if (error.Length > 0)
+            {
+                <div class="mt-3 text-sm text-danger" role="alert">@error</div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private sealed record LangItem(string Code, string Label);
+    private sealed record InterestItem(string Code, string Label);
+
+    private static readonly LangItem[] languages =
+    [
+        new("en", "English"), new("ar", "Arabic"), new("ur", "Urdu"), new("tr", "Turkish"), new("ms", "Malay"), new("fr", "French")
+    ];
+    private static readonly InterestItem[] interests =
+    [
+        new("quran", "Quran Study"), new("hadith", "Hadith Learning"), new("ai", "AI Chat & Q&A"), new("reminders", "Daily Reminders"), new("arabic", "Arabic Language"), new("history", "Islamic History")
+    ];
+    private static readonly KnowledgeLevel[] levels = [KnowledgeLevel.Beginner, KnowledgeLevel.Intermediate, KnowledgeLevel.Advanced];
+
+    private readonly HashSet<string> langSelected = ["en"];
+    private readonly HashSet<string> interestSelected = [];
+    private KnowledgeLevel selectedLevel = KnowledgeLevel.Beginner;
+    private bool saved;
+    private string error = "";
+
+    private void GoToDashboard() => Nav.NavigateTo("/app");
+
+    private void ToggleLang(string code)
+    {
+        if (!langSelected.Add(code)) langSelected.Remove(code);
+    }
+
+    private void ToggleInterest(string code)
+    {
+        if (!interestSelected.Add(code)) interestSelected.Remove(code);
+    }
+
+    private async Task Save()
+    {
+        error = "";
+        try
+        {
+            var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+            var input = new UserPreferencesInput
+            {
+                Languages = langSelected.ToList(),
+                Interests = interestSelected.ToList(),
+                KnowledgeLevel = selectedLevel,
+                HasCompletedOnboarding = true
+            };
+            await Account.UpdatePreferencesAsync(userId, input, CancellationToken.None);
+            saved = true;
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+    }
+}

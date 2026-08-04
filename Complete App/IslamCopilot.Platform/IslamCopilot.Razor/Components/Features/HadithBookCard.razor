@@ -1,0 +1,19 @@
+<a href="@Href" class="block bg-white rounded-xl border border-borderlight p-4 cursor-pointer transition-shadow hover:shadow-card-hover">
+    <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-teal/[0.06] flex items-center justify-center text-sm font-bold text-teal tabular-nums">
+            @Number
+        </div>
+        <div class="flex-1">
+            <div class="font-semibold text-indigo">@Title</div>
+            <div class="text-xs text-charcoal-mid">@Meta</div>
+        </div>
+        <AppIcon Name="chevron" Size="16" Class="text-charcoal-light" />
+    </div>
+</a>
+
+@code {
+    [Parameter] public int Number { get; set; }
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string? Meta { get; set; }
+    [Parameter] public string? Href { get; set; }
+}

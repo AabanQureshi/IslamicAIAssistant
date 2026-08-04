@@ -1,0 +1,83 @@
+@page "/app/library/bookmarks"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@rendermode InteractiveServer
+@using IslamCopilot.ServiceContracts.Features.UserContent
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+@inject IUserContentDataService UserContent
+@inject AuthenticationStateProvider AuthState
+
+<div>
+    <ScreenHeader Title="Bookmarks" Subtitle="Saved verses, hadith, and chats" ShowBack="false" />
+
+    <div class="flex gap-2 mb-5">
+        @foreach (var t in tabs)
+        {
+            <Pill Text="@t.Label" Selected="@(t.Key == activeTab)" OnClick="@(() => SetTab(t.Key))" />
+        }
+    </div>
+
+    @if (loading)
+    {
+        <LoadingState Rows="3" />
+    }
+    else if (bookmarks.Count == 0)
+    {
+        <EmptyState Title="No bookmarks yet" Description="Save verses, hadith, and chats for quick access.">
+            <Action><AppButton Href="/app/quran" Size="AppButton.ButtonSize.Sm">Browse Quran</AppButton></Action>
+        </EmptyState>
+    }
+    else
+    {
+        <div class="space-y-3">
+            @foreach (var b in bookmarks)
+            {
+                <div class="bg-white rounded-xl border border-borderlight p-4 flex items-center justify-between gap-4">
+                    <div>
+                        <div class="text-sm font-semibold text-indigo">@b.Reference ?? @b.SourceId</div>
+                        <div class="text-xs text-charcoal-mid">@b.ContentType · @b.CreatedAt.ToString("MMM d, yyyy")</div>
+                    </div>
+                    <button class="text-charcoal-light hover:text-danger" @onclick="@(() => Delete(b.Id))" aria-label="Remove bookmark">
+                        <AppIcon Name="x" Size="16" />
+                    </button>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private sealed record Tab(string Key, string Label);
+    private static readonly Tab[] tabs = [new("Ayahs", "Ayahs"), new("Hadith", "Hadith"), new("Chats", "Chats")];
+
+    private string activeTab = "Ayahs";
+    private readonly List<BookmarkModel> bookmarks = [];
+    private bool loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        try
+        {
+            var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+            bookmarks.Clear();
+            bookmarks.AddRange(await UserContent.GetBookmarksAsync(userId, CancellationToken.None));
+        }
+        catch { }
+        finally { loading = false; }
+    }
+
+    private void SetTab(string key) { activeTab = key; _ = LoadAsync(); }
+
+    private async Task Delete(string id)
+    {
+        var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+        await UserContent.DeleteBookmarkAsync(userId, id, CancellationToken.None);
+        bookmarks.RemoveAll(b => b.Id == id);
+    }
+}

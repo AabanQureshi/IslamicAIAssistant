@@ -1,0 +1,28 @@
+@page "/app/account/settings"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@rendermode InteractiveServer
+
+<div>
+    <ScreenHeader Title="Settings" Subtitle="Language, theme, notifications, and more" ShowBack="false" />
+
+    <SettingRow Title="Language" Subtitle="English, Arabic" />
+    <SettingRow Title="Theme" Subtitle="Light" OnClick="ToggleTheme">
+        <Trailing><span class="text-xs text-charcoal-mid">@(themeDark ? "Dark" : "Light")</span></Trailing>
+    </SettingRow>
+    <SettingRow Title="AI Preferences" Subtitle="Model, tafsir preference" />
+    <SettingRow Title="Notifications" Subtitle="Learning reminders, rewards" />
+    <SettingRow Title="Privacy" Subtitle="Data management" />
+    <SettingRow Title="Onboarding" Subtitle="Language, interests, knowledge level" OnClick="@(() => Nav.NavigateTo("/app/account/preferences"))" />
+</div>
+
+@code {
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+    [Inject] private Microsoft.JSInterop.IJSRuntime JS { get; set; } = default!;
+    private bool themeDark;
+
+    private async Task ToggleTheme()
+    {
+        themeDark = !themeDark;
+        await JS.InvokeVoidAsync("eval", $"document.documentElement.classList.toggle('dark', {themeDark.ToString().ToLowerInvariant()})");
+    }
+}

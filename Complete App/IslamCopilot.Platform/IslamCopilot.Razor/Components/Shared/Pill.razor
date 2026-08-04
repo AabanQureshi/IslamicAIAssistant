@@ -1,0 +1,15 @@
+<button type="button"
+        class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors min-h-[32px]
+               @(Selected ? "bg-gradient-to-r from-teal to-teal-light text-white" : "bg-sand text-charcoal-mid hover:bg-borderlight")"
+        aria-pressed="@(Selected ? "true" : "false")"
+        @onclick="OnClick">
+    @Text
+    @if (Count.HasValue) { <span class="tabular-nums opacity-75">· @Count</span> }
+</button>
+
+@code {
+    [Parameter] public string Text { get; set; } = "";
+    [Parameter] public bool Selected { get; set; }
+    [Parameter] public int? Count { get; set; }
+    [Parameter] public EventCallback OnClick { get; set; }
+}

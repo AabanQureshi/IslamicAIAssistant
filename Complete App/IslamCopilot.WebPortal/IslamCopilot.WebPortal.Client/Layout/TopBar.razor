@@ -1,0 +1,21 @@
+<header class="sticky top-0 z-20 flex items-center justify-between gap-4 px-4 sm:px-8 py-4 bg-white border-b border-borderlight">
+    <div class="flex items-center gap-4 flex-1 min-w-0">
+        <button class="lg:hidden w-9 h-9 rounded-lg bg-sand flex items-center justify-center text-charcoal-mid"
+                @onclick="OnToggleMenu" aria-label="Toggle navigation">
+            <AppIcon Name="home" Size="18" />
+        </button>
+        <SearchInput Placeholder="Search Quran, Hadith, topics..." OnSearch="OnGlobalSearch" />
+    </div>
+    <div class="flex items-center gap-4">
+        <IconButton Label="Notifications" IconName="bell" HasBadge="true" />
+        <IconButton Label="Rewards" IconName="gift" />
+        <NavLink href="/app/account">
+            <Avatar Initials="AR" Size="Avatar.AvatarSize.Md" />
+        </NavLink>
+    </div>
+</header>
+
+@code {
+    [Parameter] public EventCallback OnToggleMenu { get; set; }
+    [Parameter] public EventCallback<string> OnGlobalSearch { get; set; }
+}

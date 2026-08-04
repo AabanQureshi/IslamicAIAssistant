@@ -1,0 +1,67 @@
+@if (!string.IsNullOrEmpty(Href))
+{
+    <a href="@Href" class="@CssClass" @attributes="AdditionalAttributes">
+        @if (Loading) { <span class="animate-spin inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full"></span> }
+        else { @Icon }
+        @ChildContent
+    </a>
+}
+else
+{
+    <button type="@Type" class="@CssClass" disabled="@(Disabled || Loading)" @onclick="OnClick"
+            aria-busy="@(Loading ? "true" : null)" @attributes="AdditionalAttributes">
+        @if (Loading) { <span class="animate-spin inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full"></span> }
+        else { @Icon }
+        @ChildContent
+    </button>
+}
+
+@code {
+    public enum ButtonVariant { Primary, Gold, Outline, Danger, Ghost }
+    public enum ButtonSize { Sm, Md, Lg }
+
+    [Parameter] public ButtonVariant Variant { get; set; } = ButtonVariant.Primary;
+    [Parameter] public ButtonSize Size { get; set; } = ButtonSize.Md;
+    [Parameter] public bool Block { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public string? Href { get; set; }
+    [Parameter] public string Type { get; set; } = "button";
+    [Parameter] public EventCallback OnClick { get; set; }
+    [Parameter] public RenderFragment? Icon { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string CssClass
+    {
+        get
+        {
+            var list = new List<string>
+            {
+                "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-all duration-200",
+                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-light"
+            };
+
+            list.Add(Size switch
+            {
+                ButtonSize.Sm => "px-3 py-1.5 text-xs",
+                ButtonSize.Lg => "px-8 py-3.5 text-base",
+                _ => "px-5 py-2.5 text-sm"
+            });
+
+            list.Add(Variant switch
+            {
+                ButtonVariant.Gold => "bg-gradient-to-br from-gold to-gold-light text-indigo hover:-translate-y-px hover:shadow-glow",
+                ButtonVariant.Outline => "border border-borderlight text-charcoal-mid hover:border-teal hover:text-teal",
+                ButtonVariant.Danger => "border border-danger text-danger hover:bg-danger hover:text-white",
+                ButtonVariant.Ghost => "text-charcoal-mid hover:bg-sand",
+                _ => "bg-gradient-to-br from-teal to-teal-light text-white hover:-translate-y-px hover:shadow-glow"
+            });
+
+            if (Block) list.Add("w-full");
+            if (Disabled || Loading) list.Add("opacity-50 cursor-not-allowed pointer-events-none");
+
+            return string.Join(' ', list);
+        }
+    }
+}

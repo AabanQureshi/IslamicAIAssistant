@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>IslamCopilot — Application</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;color:#1A1A2E;background:#F5F0E8;min-height:100vh;display:flex}
+:root{
+  --indigo:#1A1F3D;--teal:#1B7A6E;--gold:#C9A84C;--sand:#F5F0E8;--white:#FFFFFF;
+  --charcoal:#1A1A2E;--charcoal-mid:#4A4A5A;--charcoal-light:#8A8A9A;
+  --teal-light:#2AA88A;--gold-light:#E8D08A;--border:#E8E4DE;
+  --grad-accent:linear-gradient(135deg,#1B7A6E,#2AA88A);
+  --grad-gold:linear-gradient(135deg,#C9A84C,#E8D08A);
+}
+.app-layout{display:flex;width:100%;min-height:100vh}
+/* Sidebar */
+.sidebar{width:260px;background:var(--indigo);color:#fff;display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:transform 300ms}
+.sidebar-header{padding:24px 20px 16px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.sidebar-logo{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
+.sidebar-logo svg{width:28px;height:28px}
+.sidebar-nav{flex:1;overflow-y:auto;padding:12px 0}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 20px;color:rgba(255,255,255,0.55);font-size:14px;font-weight:500;cursor:pointer;transition:all 200ms;text-decoration:none;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{color:rgba(255,255,255,0.85);background:rgba(255,255,255,0.04)}
+.nav-item.active{color:#C9A84C;background:rgba(201,168,76,0.08);border-right:3px solid #C9A84C}
+.nav-item svg{width:18px;height:18px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2}
+.nav-divider{height:1px;background:rgba(255,255,255,0.06);margin:8px 20px}
+.nav-section-label{padding:16px 20px 6px;font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,0.25);font-weight:600}
+/* Main */
+.main{flex:1;margin-left:260px;display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;background:var(--white);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+.topbar-left{display:flex;align-items:center;gap:16px}
+.topbar-right{display:flex;align-items:center;gap:16px}
+.topbar-search{display:flex;align-items:center;gap:8px;background:#F5F0E8;border-radius:8px;padding:8px 14px;width:280px}
+.topbar-search input{background:none;border:none;font-size:13px;color:var(--charcoal);width:100%;outline:none}
+.topbar-search input::placeholder{color:var(--charcoal-light)}
+.topbar-icon{width:36px;height:36px;border-radius:50%;background:#F5F0E8;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;border:none}
+.topbar-icon .badge{position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:#B44A4A}
+.topbar-avatar{width:36px;height:36px;border-radius:50%;background:var(--grad-accent);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.content{padding:24px 32px;flex:1}
+.screen{display:none}.screen.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
+h1{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:var(--indigo);margin-bottom:4px}
+h2{font-family:'Playfair Display',serif;font-size:22px;font-weight:600;color:var(--indigo);margin-bottom:16px}
+.section-sub{font-size:13px;color:var(--charcoal-mid);margin-bottom:24px}
+.card{background:var(--white);border-radius:12px;border:1px solid var(--border);padding:20px;transition:all 200px}
+.card:hover{box-shadow:0 4px 12px rgba(26,31,61,0.06)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all 200ms;text-decoration:none}
+.btn-primary{background:var(--grad-accent);color:#fff}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(27,122,110,0.3)}
+.btn-gold{background:var(--grad-gold);color:var(--indigo)}
+.btn-gold:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(201,168,76,0.3)}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--charcoal-mid)}
+.btn-outline:hover{border-color:var(--teal);color:var(--teal)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+</style>
+</head>
+<body>
+<div class="app-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header"><a href="#" class="sidebar-logo" onclick="switchScreen('dashboard')"><svg viewBox="0 0 28 28"><polygon points="14,2 17,11 14,14 11,11" fill="#C9A84C" opacity="0.4"/><polygon points="14,2 17,11 26,14 17,17 14,26 11,17 2,14 11,11" fill="#C9A84C"/></svg>IslamCopilot</a></div>
+    <nav class="sidebar-nav" id="sidebarNav">
+      <div class="nav-section-label">Main</div>
+      <button class="nav-item active" data-screen="dashboard" onclick="switchScreen('dashboard')"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> Dashboard</button>
+      <button class="nav-item" data-screen="quran" onclick="switchScreen('quran')"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg> Quran</button>
+      <button class="nav-item" data-screen="hadith" onclick="switchScreen('hadith')"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg> Hadith</button>
+      <button class="nav-item" data-screen="chat" onclick="switchScreen('chat')"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg> AI Chat</button>
+      <div class="nav-divider"></div>
+      <div class="nav-section-label">Library</div>
+      <button class="nav-item" data-screen="bookmarks" onclick="switchScreen('bookmarks')"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg> Bookmarks</button>
+      <button class="nav-item" data-screen="favorites" onclick="switchScreen('favorites')"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Favorites</button>
+      <button class="nav-item" data-screen="progress" onclick="switchScreen('progress')"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Progress</button>
+      <div class="nav-divider"></div>
+      <div class="nav-section-label">Account</div>
+      <button class="nav-item" data-screen="achievements" onclick="switchScreen('achievements')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg> Achievements</button>
+      <button class="nav-item" data-screen="profile" onclick="switchScreen('profile')"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Profile</button>
+      <button class="nav-item" data-screen="settings" onclick="switchScreen('settings')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg> Settings</button>
+      <div class="nav-divider"></div>
+      <div class="nav-section-label">More</div>
+      <button class="nav-item" data-screen="subscription" onclick="switchScreen('subscription')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Subscription</button>
+      <button class="nav-item" data-screen="referral" onclick="switchScreen('referral')"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg> Referral</button>
+      <button class="nav-item" data-screen="feedback" onclick="switchScreen('feedback')"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg> Feedback</button>
+      <button class="nav-item" data-screen="notifications" onclick="switchScreen('notifications')"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg> Notifications</button>
+      <button class="nav-item" data-screen="rewards" onclick="switchScreen('rewards')"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Rewards</button>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A8A9A" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search Quran, Hadith, topics..."></div>
+      </div>
+      <div class="topbar-right">
+        <button class="topbar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4A4A5A" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg><span class="badge"></span></button>
+        <button class="topbar-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4A4A5A" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+        <div class="topbar-avatar">AR</div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- DASHBOARD -->
+      <div class="screen active" id="screen-dashboard">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px">
+          <div><h1>Assalamu Alaikum, Aaban</h1><p class="section-sub">Wednesday, July 29, 2026</p></div>
+          <div style="display:flex;gap:8px;align-items:center;background:var(--teal);color:#fff;padding:8px 16px;border-radius:20px;font-size:12px;font-weight:600"><span>Asr</span><span>|</span><span>4:32 PM</span></div>
+        </div>
+        <div class="grid-3" style="margin-bottom:24px">
+          <div class="card" style="text-align:center;border-top:3px solid #C9A84C"><div style="font-size:28px;font-weight:700;color:var(--indigo)">7</div><div style="font-size:12px;color:var(--charcoal-mid);margin-top:4px">🔥 Day Streak</div></div>
+          <div class="card" style="text-align:center;border-top:3px solid #1B7A6E"><div style="font-size:28px;font-weight:700;color:var(--indigo)">24</div><div style="font-size:12px;color:var(--charcoal-mid);margin-top:4px">📖 Bookmarks</div></div>
+          <div class="card" style="text-align:center;border-top:3px solid #1A1F3D"><div style="font-size:28px;font-weight:700;color:var(--indigo)">12</div><div style="font-size:12px;color:var(--charcoal-mid);margin-top:4px">✨ Surahs Completed</div></div>
+        </div>
+        <h2>Quick Access</h2>
+        <div class="grid-3" style="margin-bottom:24px">
+          <div class="card" style="cursor:pointer" onclick="switchScreen('quran')"><div style="width:40px;height:40px;border-radius:10px;background:rgba(26,31,61,0.08);display:flex;align-items:center;justify-content:center;margin-bottom:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A1F3D" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></div><div style="font-size:14px;font-weight:600;color:var(--indigo)">Quran Reader</div><div style="font-size:12px;color:var(--charcoal-mid);margin-top:4px">114 Surahs with tafsir</div></div>
+          <div class="card" style="cursor:pointer" onclick="switchScreen('hadith')"><div style="width:40px;height:40px;border-radius:10px;background:rgba(27,122,110,0.08);display:flex;align-items:center;justify-content:center;margin-bottom:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1B7A6E" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div><div style="font-size:14px;font-weight:600;color:var(--indigo)">Hadith Library</div><div style="font-size:12px;color:var(--charcoal-mid);margin-top:4px">6 major collections</div></div>
+          <div class="card" style="cursor:pointer" onclick="switchScreen('chat')"><div style="width:40px;height:40px;border-radius:10px;background:rgba(201,168,76,0.08);display:flex;align-items:center;justify-content:center;margin-bottom:10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div><div style="font-size:14px;font-weight:600;color:var(--indigo)">AI Chat</div><div style="font-size:12px;color:var(--charcoal-mid);margin-top:4px">Ask anything about Islam</div></div>
+        </div>
+        <h2>Continue Reading</h2>
+        <div class="card" style="border-left:4px solid var(--gold);margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
+          <div><div style="font-size:12px;color:var(--charcoal-mid)">Surah Al-Kahf (18)</div><div style="font-family:'Noto Naskh Arabic',serif;font-size:22px;color:#C9A84C;margin:8px 0;direction:rtl">وَإِذَا رَأَيْتَ... </div><div style="font-size:13px;color:var(--charcoal-mid)">Ayah 45 of 110</div></div>
+          <div style="min-width:200px"><div style="font-size:12px;color:var(--charcoal-mid);margin-bottom:6px">Progress 35%</div><div style="height:6px;background:var(--border);border-radius:3px;overflow:hidden"><div style="height:100%;width:35%;background:var(--grad-accent);border-radius:3px"></div></div></div>
+          <button class="btn btn-primary btn-sm" onclick="switchScreen('quran')">Continue →</button>
+        </div>
+      </div>
+
+      <!-- QURAN -->
+      <div class="screen" id="screen-quran">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px"><button class="btn btn-outline btn-sm" onclick="switchScreen('dashboard')">← Back</button><h1>Quran</h1></div>
+        <p class="section-sub">Browse 114 Surahs with translations, tafsir, and more</p>
+        <input type="text" placeholder="Search Surahs..." style="width:100%;max-width:400px;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;margin-bottom:16px">
+        <div class="grid-2" id="surahList">
+        </div>
+      </div>
+
+      <!-- HADITH -->
+      <div class="screen" id="screen-hadith">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px"><button class="btn btn-outline btn-sm" onclick="switchScreen('dashboard')">← Back</button><h1>Hadith Library</h1></div>
+        <p class="section-sub">Browse 6 major collections with authentic graded narrations</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px" id="collectionPills">
+          <button class="btn btn-primary btn-sm">Bukhari</button>
+          <button class="btn btn-outline btn-sm">Muslim</button>
+          <button class="btn btn-outline btn-sm">Tirmidhi</button>
+          <button class="btn btn-outline btn-sm">Abu Dawud</button>
+          <button class="btn btn-outline btn-sm">Nasai</button>
+          <button class="btn btn-outline btn-sm">Ibn Majah</button>
+        </div>
+        <div id="hadithList" class="grid-2"></div>
+      </div>
+
+      <!-- CHAT -->
+      <div class="screen" id="screen-chat">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px"><button class="btn btn-outline btn-sm" onclick="switchScreen('dashboard')">← Back</button><h1>AI Chat</h1></div>
+        <p class="section-sub">Ask any Islamic question and get scholarly answers with citations</p>
+        <div class="card" style="margin-bottom:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+          <div style="flex:1;display:flex;gap:8px;flex-wrap:wrap">
+            <span style="padding:6px 14px;background:#F5F0E8;border-radius:20px;font-size:12px;cursor:pointer">What does Islam say about patience?</span>
+            <span style="padding:6px 14px;background:#F5F0E8;border-radius:20px;font-size:12px;cursor:pointer">Explain Surah Al-Fatiha</span>
+            <span style="padding:6px 14px;background:#F5F0E8;border-radius:20px;font-size:12px;cursor:pointer">Who was Prophet Muhammad?</span>
+          </div>
+        </div>
+        <div id="chatMessages" style="margin-bottom:16px;max-height:400px;overflow-y:auto"></div>
+        <div style="display:flex;gap:8px"><input type="text" id="chatInput" placeholder="Ask about Islam..." style="flex:1;padding:12px 16px;border:1.5px solid var(--border);border-radius:8px;font-size:14px"><button class="btn btn-primary" onclick="sendChat()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button></div>
+      </div>
+
+      <!-- BOOKMARKS -->
+      <div class="screen" id="screen-bookmarks">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px"><button class="btn btn-outline btn-sm" onclick="switchScreen('dashboard')">← Back</button><h1>Bookmarks</h1></div>
+        <div style="display:flex;gap:8px;margin-bottom:20px"><button class="btn btn-primary btn-sm">Ayahs</button><button class="btn btn-outline btn-sm">Hadith</button><button class="btn btn-outline btn-sm">Chats</button></div>
+        <div class="card" style="text-align:center;padding:40px"><div style="font-size:40px;margin-bottom:12px">📖</div><div style="font-size:16px;font-weight:600;color:var(--indigo);margin-bottom:4px">No bookmarks yet</div><div style="font-size:13px;color:var(--charcoal-mid)">Save verses, hadith, and chats for quick access</div></div>
+      </div>
+
+      <!-- FAVORITES -->
+      <div class="screen" id="screen-favorites">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px"><button class="btn btn-outline btn-sm" onclick="switchScreen('dashboard')">← Back</button><h1>Favorites</h1></div>
+        <div class="card" style="text-align:center;padding:40px"><div style="font-size:40px;margin-bottom:12px">⭐</div><div style="font-size:16px;font-weight:600;color:var(--indigo);margin-bottom:4px">No favorites yet</div><div style="font-size:13px;color:var(--charcoal-mid)">Mark your favorite Surahs and collections</div></div>
+      </div>
+
+      <!-- PROGRESS -->
+      <div class="screen" id="screen-progress">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px"><button class="btn btn-outline btn-sm" onclick="switchScreen('dashboard')">← Back</button><h1>Reading Progress</h1></div>
+        <div class="grid-3" style="margin-bottom:24px">
+          <div class="card" style="text-align:center"><div style="font-size:32px;font-weight:700;color:var(--teal)">12</div><div style="font-size:12px;color:var(--charcoal-mid)">Surahs Completed</div></div>
+          <div class="card" style="text-align:center"><div style="font-size:32px;font-weight:700;color:var(--gold)">248</div><div style="font-size:12px;color:var(--charcoal-mid)">Ayahs Read</div></div>
+          <div class="card" style="text-align:center"><div style="font-size:32px;font-weight:700;color:var(--indigo)">7</div><div style="font-size:12px;color:var(--charcoal-mid)">Day Streak 🔥</div></div>
+        </div>
+      </div>
+
+      <!-- ACHIEVEMENTS -->
+      <div class="screen" id="screen-achievements">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px"><button class="btn btn-outline btn-sm" onclick="switchScreen('dashboard')">← Back</button><h1>Achievements</h1></div>
+        <div class="grid-3" id="achievementGrid"></div>
+      </div>
+
+      <!-- PROFILE -->
+      <div class="screen" id="screen-profile">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px"><button class="btn btn-outline btn-sm" onclick="switchScreen('dashboard')">← Back</button><h1>Profile</h1></div>
+        <div class="card" style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-bottom:24px">
+          <div style="width:80px;height:80px;border-radius:50%;background:var(--grad-accent);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;color:#fff">AR</div>
+          <div><div style="font-size:20px;font-weight:600;color:var(--indigo)">Aaban Rehman</div><div style="font-size:13px;color:var(--charcoal-mid)">aaban@example.com</div><div style="font-size:12px;color:var(--charcoal-light);margin-top:4px">Member since January 2026</div></div>
+        </div>
+        <div class="grid-3" style="margin-bottom:24px">
+          <div class="card" style="text-align:center"><div style="font-size:24px;font-weight:700;color:var(--teal)">248</div><div style="font-size:11px;color:var(--charcoal-mid)">Ayahs Read</div></div>
+          <div class="card" style="text-align:center"><div style="font-size:24px;font-weight:700;color:var(--gold)">45</div><div style="font-size:11px;color:var(--charcoal-mid)">Hadith Studied</div></div>
+          <div class="card" style="text-align:center"><div style="font-size:24px;font-weight:700;color:var(--indigo)">128</div><div style="font-size:11px;color:var(--charcoal-mid)">Chat Queries</div></div>
+        </div>
+        <button class="btn btn-outline" style="color:#B44A4A;border-color:#B44A4A">Sign Out</button>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="screen" id="screen-settings">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px"><button class="btn btn-outline btn-sm" onclick="switchScreen('dashboard')">← Back</button><h1>Settings</h1></div>
+        <div class="card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;padding:16px 20px"><div><div style="font-weight:600;color:var(--indigo)">Language</div><div style="font-size:12px;color:var(--charcoal-mid)">English, Arabic</div></div><span style="color:var(--charcoal-light)">›</span></div>
+        <div class="card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;padding:16px 20px"><div><div style="font-weight:600;color:var(--indigo)">Theme</div><div style="font-size:12px;color:var(--charcoal-mid)">Light</div></div><span style="color:var(--charcoal-light)">›</span></div>
+        <div class="card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;padding:16px 20px"><div><div style="font-weight:600;color:var(--indigo)">AI Preferences</div><div style="font-size:12px;color:var(--charcoal-mid)">Model, tafsir preference</div></div><span style="color:var(--charcoal-light)">›</span></div>
+        <div class="card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;padding:16px 20px"><div><div style="font-weight:600;color:var(--indigo)">Notifications</div><div style="font-size:12px;color:var(--charcoal-mid)">Learning reminders, rewards</div></div><span style="color:var(--charcoal-light)">›</span></div>
+        <div class="card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;padding:16px 20px"><div><div style="font-weight:600;color:var(--indigo)">Privacy</div><div style="font-size:12px;color:var(--charcoal-mid)">Data management</div></div><span style="color:var(--charcoal-light)">›</span></div>
+      </div>
+
+      <!-- SUBSCRIPTION -->
+      <div class="screen" id="screen-subscription">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px"><button class="btn btn-outline btn-sm" onclick="switchScreen('dashboard')">← Back</button><h1>Subscription</h1></div>
+        <div class="grid-2" style="margin-bottom:24px">
+          <div class="card" style="text-align:center;padding:32px"><div style="font-size:14px;font-weight:600;color:var(--charcoal-mid);margin-bottom:8px">Free</div><div style="font-size:36px;font-weight:700;color:var(--indigo);margin-bottom:16px">$0</div><ul style="list-style:none;text-align:left;font-size:13px;color:var(--charcoal-mid);line-height:2"><li>✓ 10 daily chat queries</li><li>✓ Basic Quran reader</li><li>✓ Basic Hadith access</li><li>✗ Tafsir</li><li>✗ Offline mode</li></ul><button class="btn btn-outline" style="width:100%;margin-top:16px">Current Plan</button></div>
+          <div class="card" style="text-align:center;padding:32px;border:2px solid var(--gold);position:relative"><div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--grad-gold);color:var(--indigo);font-size:11px;font-weight:700;padding:3px 16px;border-radius:20px">Premium</div><div style="font-size:14px;font-weight:600;color:var(--charcoal-mid);margin-bottom:8px;margin-top:8px">Premium</div><div style="font-size:36px;font-weight:700;color:var(--gold);margin-bottom:16px">$9<span style="font-size:14px;color:var(--charcoal-mid)">/month</span></div><ul style="list-style:none;text-align:left;font-size:13px;color:var(--charcoal-mid);line-height:2"><li>✓ Unlimited chat queries</li><li>✓ Full Quran with all tafsir</li><li>✓ Full Hadith collections</li><li>✓ Advanced semantic search</li><li>✓ Offline mode</li></ul><button class="btn btn-gold" style="width:100%;margin-top:16px">Upgrade Now</button></div>
+        </div>
+        <h2>Usage This Month</h2><div class="card"><div style="display:flex;justify-content:space-between;font-size:13px;color:var(--charcoal-mid);margin-bottom:8px"><span>Chat Queries Used</span><span>128 / 300 (Free)</span></div><div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden"><div style="height:100%;width:43%;background:var(--grad-accent);border-radius:4px"></div></div></div>
+      </div>
+
+      <!-- REFERRAL -->
+      <div class="screen" id="screen-referral">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px"><button class="btn btn-outline btn-sm" onclick="switchScreen('dashboard')">← Back</button><h1>Refer & Earn</h1></div>
+        <div class="card" style="text-align:center;padding:32px;margin-bottom:24px"><div style="font-size:14px;font-weight:600;color:var(--indigo);margin-bottom:4px">Your Referral Code</div><div style="font-size:36px;font-weight:700;color:var(--gold);letter-spacing:4px;margin:12px 0;font-family:'JetBrains Mono',monospace">ISLM24</div><button class="btn btn-gold">Share Code</button></div>
+        <div class="card" style="margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;padding:16px 20px"><div><div style="font-weight:600;color:var(--indigo)">Total Referrals</div><div style="font-size:12px;color:var(--charcoal-mid)">3 friends joined</div></div><div style="font-size:20px;font-weight:700;color:var(--teal)">+150</div></div>
+      </div>
+
+      <!-- FEEDBACK -->
+      <div class="screen" id="screen-feedback">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px"><button class="btn btn-outline btn-sm" onclick="switchScreen('dashboard')">← Back</button><h1>Feedback</h1></div>
+        <div class="card" style="margin-bottom:16px"><div style="font-weight:600;color:var(--indigo);margin-bottom:8px">Rate Your AI Responses</div><div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn btn-outline btn-sm">😊</button><button class="btn btn-outline btn-sm">😐</button><button class="btn btn-outline btn-sm">🙁</button></div><textarea placeholder="Tell us about your experience..." style="width:100%;padding:12px;border:1.5px solid var(--border);border-radius:8px;min-height:100px;font-size:14px;font-family:'Inter',sans-serif"></textarea><button class="btn btn-primary btn-sm" style="margin-top:12px">Submit</button></div>
+      </div>
+
+      <!-- NOTIFICATIONS -->
+      <div class="screen" id="screen-notifications">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px"><button class="btn btn-outline btn-sm" onclick="switchScreen('dashboard')">← Back</button><h1>Notifications</h1></div>
+        <div class="card" style="padding:16px;border-left:3px solid var(--teal);margin-bottom:8px"><div style="font-size:13px;font-weight:600;color:var(--indigo)">📚 Daily Learning Reminder</div><div style="font-size:12px;color:var(--charcoal-mid)">Continue your reading from Surah Al-Kahf</div><div style="font-size:11px;color:var(--charcoal-light);margin-top:4px">2 hours ago</div></div>
+        <div class="card" style="padding:16px;border-left:3px solid var(--gold);margin-bottom:8px"><div style="font-size:13px;font-weight:600;color:var(--indigo)">⭐ Achievement Unlocked</div><div style="font-size:12px;color:var(--charcoal-mid)">First Surah Completed — Al-Fatiha</div><div style="font-size:11px;color:var(--charcoal-light);margin-top:4px">Yesterday</div></div>
+      </div>
+
+      <!-- REWARDS -->
+      <div class="screen" id="screen-rewards">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px"><button class="btn btn-outline btn-sm" onclick="switchScreen('dashboard')">← Back</button><h1>Rewards</h1></div>
+        <div class="grid-2" id="rewardsGrid">
+          <div class="card" style="text-align:center;border-top:3px solid var(--gold)"><div style="font-size:32px;margin:8px 0">🏆</div><div style="font-size:14px;font-weight:600;color:var(--indigo)">Welcome Bonus</div><div style="font-size:12px;color:var(--charcoal-mid);margin:4px 0">+50 credits</div><button class="btn btn-gold btn-sm">Claim</button></div>
+          <div class="card" style="text-align:center;border-top:3px solid var(--teal)"><div style="font-size:32px;margin:8px 0">📆</div><div style="font-size:14px;font-weight:600;color:var(--indigo)">7-Day Streak</div><div style="font-size:12px;color:var(--charcoal-mid);margin:4px 0">+100 credits</div><button class="btn btn-primary btn-sm">Claim</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const SURAHS = ['Al-Fatiha','Al-Baqarah','Aal-E-Imran','An-Nisa','Al-Maidah','Al-Anam','Al-Araf','Al-Anfal','At-Tawbah','Yunus','Hud','Yusuf','Ar-Rad','Ibrahim','Al-Hijr','An-Nahl','Al-Isra','Al-Kahf','Maryam','Ta-Ha','Al-Anbiya','Al-Hajj','Al-Muminun','An-Nur','Al-Furqan','Ash-Shuara','An-Naml','Al-Qasas','Al-Ankabut','Ar-Rum','Luqman','As-Sajdah','Al-Ahzab','Saba','Fatir','Ya-Sin','As-Saffat','Sad','Az-Zumar','Ghafir','Fussilat','Ash-Shura','Az-Zukhruf','Ad-Dukhan','Al-Jathiyah','Al-Ahqaf','Muhammad','Al-Fath','Al-Hujurat','Qaf','Adh-Dhariyat','At-Tur','An-Najm','Al-Qamar','Ar-Rahman','Al-Waqiah','Al-Hadid','Al-Mujadilah','Al-Hashr','Al-Mumtahanah','As-Saff','Al-Jumuh','Al-Munafiqun','At-Taghabun','At-Talaq','At-Tahrim','Al-Mulk','Al-Qalam','Al-Haqqah','Al-Maarij','Nuh','Al-Jinn','Al-Muzzammil','Al-Muddaththir','Al-Qiyamah','Al-Insan','Al-Mursalat','An-Naba','An-Naziat','Abasa','At-Takwir','Al-Infitar','Al-Mutaffifin','Al-Inshiqaq','Al-Buruj','At-Tariq','Al-Ala','Al-Ghashiyah','Al-Fajr','Al-Balad','Ash-Shams','Al-Lail','Ad-Duhaa','Ash-Sharh','At-Tin','Al-Alaq','Al-Qadr','Al-Bayyinah','Az-Zalzalah','Al-Adiyat','Al-Qariah','At-Takathur','Al-Asr','Al-Humazah','Al-Fil','Quraish','Al-Maun','Al-Kawthar','Al-Kafirun','An-Nasr','Al-Masad','Al-Ikhlas','Al-Falaq','An-Nas'];
+const ARABIC_NAMES = ['الفاتحة','البقرة','آل عمران','النساء','المائدة','الأنعام','الأعراف','الأنفال','التوبة','يونس','هود','يوسف','الرعد','إبراهيم','الحجر','النحل','الإسراء','الكهف','مريم','طه','الأنبياء','الحج','المؤمنون','النور','الفرقان','الشعراء','النمل','القصص','العنكبوت','الروم','لقمان','السجدة','الأحزاب','سبأ','فاطر','يس','الصافات','ص','الزمر','غافر','فصلت','الشورى','الزخرف','الدخان','الجاثية','الأحقاف','محمد','الفتح','الحجرات','ق','الذاريات','الطور','النجم','القمر','الرحمن','الواقعة','الحديد','المجادلة','الحشر','الممتحنة','الصف','الجمعة','المنافقون','التغابن','الطلاق','التحريم','الملك','القلم','الحاقة','المعارج','نوح','الجن','المزمل','المدثر','القيامة','الإنسان','المرسلات','النبأ','النازعات','عبس','التكوير','الإنفطار','المطففين','الإنشقاق','البروج','الطارق','الأعلى','الغاشية','الفجر','البلد','الشمس','الليل','الضحى','الشرح','التين','العلق','القدر','البينة','الزلزلة','العاديات','القارعة','التكاثر','العصر','الهمزة','الفيل','قريش','الماعون','الكوثر','الكافرون','النصر','المسد','الإخلاص','الفلق','الناس'];
+
+const achievements = [
+  {name:'First Surah',icon:'📖',desc:'Complete your first Surah'},{name:'10 Ayahs',icon:'📝',desc:'Read 10 ayahs'},{name:'Knowledge Seeker',icon:'📚',desc:'Complete 5 Surahs'},{name:'Scholar',icon:'🎓',desc:'Complete 10 Surahs'},
+  {name:'Streak 3',icon:'🔥',desc:'3-day reading streak'},{name:'Streak 7',icon:'🔥',desc:'7-day reading streak'},{name:'Chatter',icon:'💬',desc:'10 chat queries'},{name:'Researcher',icon:'🔍',desc:'50 chat queries'},
+  {name:'Collector',icon:'⭐',desc:'5 bookmarks'},{name:'Hadith Student',icon:'📜',desc:'Read 10 hadith'},{name:'Referrer',icon:'👥',desc:'Refer a friend'},{name:'Dedicated',icon:'💪',desc:'30-day streak'}
+];
+let unlockedAch = [0,3,6,9];
+
+function switchScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelector(`.nav-item[data-screen="${id}"]`)?.classList.add('active');
+  if(window.loadSurahs && id==='quran')window.loadSurahs();
+  if(window.loadAchievements && id==='achievements')window.loadAchievements();
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  window.loadSurahs = function(){
+    const list = document.getElementById('surahList');
+    if(list.children.length) return;
+    SURAHS.forEach((s,i)=>{
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.cursor = 'pointer';
+      card.innerHTML = `<div style="display:flex;align-items:center;gap:14px"><div style="width:36px;height:36px;border-radius:8px;background:rgba(26,31,61,0.06);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--indigo)">${i+1}</div><div><div style="font-family:'Noto Naskh Arabic',serif;font-size:18px;color:#C9A84C">${ARABIC_NAMES[i]}</div><div style="font-size:13px;font-weight:600;color:var(--indigo)">${s}</div><div style="font-size:11px;color:var(--charcoal-mid)">${i<4||i===9?'Meccan':'Medinan'} · 7 ayahs</div></div></div>`;
+      list.appendChild(card);
+    });
+  };
+
+  window.loadAchievements = function(){
+    const grid = document.getElementById('achievementGrid');
+    if(grid.children.length) return;
+    achievements.forEach((a,i)=>{
+      const unlocked = unlockedAch.includes(i);
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.textAlign = 'center';
+      card.style.opacity = unlocked ? '1' : '0.5';
+      card.innerHTML = `<div style="font-size:36px;margin-bottom:8px">${unlocked?a.icon:'🔒'}</div><div style="font-size:13px;font-weight:600;color:var(--indigo)">${a.name}</div><div style="font-size:11px;color:var(--charcoal-mid);margin-top:4px">${a.desc}</div>${unlocked?'<div style="font-size:10px;color:var(--teal);margin-top:6px">✓ Unlocked</div>':''}`;
+      grid.appendChild(card);
+    });
+  };
+
+  // Load hadith
+  const hadiths = ['Sahih Bukhari','Sahih Muslim','Jami At-Tirmidhi','Sunan Abu Dawud','Sunan An-Nasai','Sunan Ibn Majah'];
+  const list = document.getElementById('hadithList');
+  hadiths.forEach((h,i)=>{
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.cursor = 'pointer';
+    card.innerHTML = `<div style="display:flex;align-items:center;gap:12px"><div style="width:36px;height:36px;border-radius:8px;background:rgba(27,122,110,0.06);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--teal)">${i+1}</div><div><div style="font-weight:600;color:var(--indigo)">${h}</div><div style="font-size:12px;color:var(--charcoal-mid)">${7-i} books · ${(i+1)*1000+500} hadith</div></div></div>`;
+    list.appendChild(card);
+  });
+
+  window.sendChat = function(){
+    const input = document.getElementById('chatInput');
+    if(!input.value.trim()) return;
+    const container = document.getElementById('chatMessages');
+    const userMsg = document.createElement('div');
+    userMsg.style.cssText = 'background:linear-gradient(135deg,#1B7A6E,#2AA88A);color:#fff;padding:12px 16px;border-radius:14px 14px 4px 14px;margin:0 0 8px auto;max-width:80%;font-size:14px';
+    userMsg.textContent = input.value;
+    container.appendChild(userMsg);
+    input.value = '';
+    setTimeout(()=>{
+      const aiMsg = document.createElement('div');
+      aiMsg.style.cssText = 'background:var(--white);border:1px solid var(--border);padding:12px 16px;border-radius:14px 14px 14px 4px;margin:0 auto 8px 0;max-width:88%;font-size:14px;border-left:3px solid var(--gold)';
+      aiMsg.innerHTML = '<span style="font-weight:600;color:var(--indigo)">IslamCopilot</span><br>Thank you for your question. Based on the Quran and authentic hadith... <span style="display:inline-block;background:rgba(201,168,76,0.1);padding:2px 8px;border-radius:4px;font-size:11px;margin-top:4px;font-family:JetBrains Mono,monospace;color:#C9A84C">Surah 2:255</span>';
+      container.appendChild(aiMsg);
+      container.scrollTop = container.scrollHeight;
+    },800);
+  };
+});
+</script>
+</body>
+</html>

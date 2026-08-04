@@ -1,0 +1,6 @@
+[     169ms] [ERROR] Failed to load resource: net::ERR_FAILED @ https://localhost:7064/_framework/blazor.web.js:0
+[     169ms] [ERROR] Failed to load resource: net::ERR_FAILED @ https://localhost:7064/_framework/aspnetcore-browser-refresh.js:0
+[   59483ms] [INFO] [2026-08-01T04:32:40.597Z] Information: Normalizing '_blazor' to 'https://localhost:7064/_blazor'. @ https://localhost:7064/_framework/blazor.web.js:0
+[   59661ms] [INFO] [2026-08-01T04:32:40.776Z] Information: WebSocket connected to wss://localhost:7064/_blazor?id=JnKViorXFgFQdSZXt9xvXA. @ https://localhost:7064/_framework/blazor.web.js:0
+[   66447ms] [ERROR] Failed to load resource: the server responded with a status of 500 () @ https://localhost:7064/app/chat:0
+[   66503ms] [ERROR] Failed to load resource: the server responded with a status of 404 () @ https://localhost:7064/favicon.ico:0

@@ -4,7 +4,6 @@ using IslamCopilot.ClientShared.Extensions;
 using IslamCopilot.Framework;
 using IslamCopilot.NativeMauiApp.Services;
 using IslamCopilot.MauiNativeApp.Views;
-using IslamCopilot.MauiNativeApp.Features.Products;
 using IslamCopilot.MauiNativeApp.ViewModels;
 using CommunityToolkit.Maui;
 
@@ -26,13 +25,9 @@ public static class MauiProgram
 
         // Register ViewModels
         builder.Services.AddTransient<MainViewModel>();
-        builder.Services.AddTransient<ProductListPageViewModel>();
-        builder.Services.AddTransient<ProductFormPageViewModel>();
 
         // Register Views
         builder.Services.AddTransient<MainPage>();
-        builder.Services.AddTransient<Views.Products.ProductListPage>();
-        builder.Services.AddTransient<Views.Products.ProductFormPage>();
 
         // Add Client Services
         builder.Services.AddClientSideFeatureServices();

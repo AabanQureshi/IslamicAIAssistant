@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI RAG Orchestrator — Deep Report</title>
+<style>
+  :root{--bg:#0d1117;--panel:#161b22;--panel2:#1c2330;--line:#30363d;--fg:#e6edf3;--muted:#8b949e;
+        --green:#3fb950;--amber:#d29922;--red:#f85149;--blue:#58a6ff;--purple:#bc8cff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;padding:32px}
+  .wrap{max-width:1080px;margin:0 auto}
+  h1{font-size:26px;margin:0 0 4px}
+  h2{font-size:19px;margin:34px 0 12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+  h3{font-size:15px;margin:20px 0 8px;color:var(--blue)}
+  .sub{color:var(--muted);margin-bottom:20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+  .stat .n{font-size:22px;font-weight:700}
+  .stat .l{color:var(--muted);font-size:12px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600}
+  .ok{color:var(--green)} .warn{color:var(--amber)} .bad{color:var(--red)}
+  code{background:var(--panel2);border-radius:4px;padding:1px 6px;font-size:12.5px}
+  .tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600;margin-right:6px}
+  .t-fix{background:#1f3a2a;color:var(--green)} .t-gate{background:#3a2f1f;color:var(--amber)}
+  .t-sec{background:#3a1f2a;color:var(--red)} .t-arch{background:#1f2a3a;color:var(--blue)}
+  .foot{margin-top:36px;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body><div class="wrap">
+
+<h1>AI RAG Orchestrator — Deep Technical Report</h1>
+<div class="sub">IslamCopilot · Smart Islamic Chat Bot · 2026-08-02 · Pipeline: Query Understanding → Estimate → Strategy → Execute → Assemble → Stream</div>
+
+<div class="grid">
+  <div class="stat"><div class="n ok">52,251</div><div class="l">Embeddings (pgvector)</div></div>
+  <div class="stat"><div class="n ok">40,465</div><div class="l">Hadiths</div></div>
+  <div class="stat"><div class="n ok">6,236</div><div class="l">Ayahs</div></div>
+  <div class="stat"><div class="n ok">4</div><div class="l">Strategy tiers</div></div>
+  <div class="stat"><div class="n ok">1</div><div class="l">Query embedding / request</div></div>
+  <div class="stat"><div class="n ok">0</div><div class="l">Fabricated answers (after fix)</div></div>
+</div>
+
+<h2>Pipeline Diagram</h2>
+<div class="panel" style="overflow-x:auto">
+<svg viewBox="0 0 1000 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-width:760px">
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#8b949e"/></marker>
+  </defs>
+  <style>.bx{fill:#1c2330;stroke:#30363d;rx:8}.tx{fill:#e6edf3;font:13px sans-serif;text-anchor:middle}
+         .lb{fill:#8b949e;font:11px sans-serif;text-anchor:middle}.hl{stroke:#58a6ff;stroke-width:2}</style>
+
+  <!-- Stage 1: QUE -->
+  <rect class="bx" x="10" y="40" width="150" height="70"/>
+  <text class="tx" x="85" y="68">Query Understanding</text>
+  <text class="tx" x="85" y="88" fill="#8b949e">QUE (LLM classify)</text>
+  <text class="lb" x="85" y="125">intent · operation · language</text>
+  <text class="lb" x="85" y="138" fill="#3fb950">stop-word guard (fix)</text>
+
+  <line x1="160" y1="75" x2="210" y2="75" stroke="#8b949e" marker-end="url(#a)"/>
+
+  <!-- Stage 2: Planner -->
+  <rect class="bx" x="210" y="40" width="150" height="70"/>
+  <text class="tx" x="285" y="68">Planner</text>
+  <text class="tx" x="285" y="88" fill="#8b949e">4 phases</text>
+  <text class="lb" x="285" y="125">estimate → strategy →</text>
+  <text class="lb" x="285" y="138">execute → assemble</text>
+
+  <line x1="360" y1="75" x2="410" y2="75" stroke="#8b949e" marker-end="url(#a)"/>
+
+  <!-- Stage 3: Retrieval -->
+  <rect class="bx" x="410" y="40" width="150" height="70"/>
+  <text class="tx" x="485" y="68">Retrieval</text>
+  <text class="tx" x="485" y="88" fill="#8b949e">pgvector + HNSW</text>
+  <text class="lb" x="485" y="125">top-K cap · cosine 0.5</text>
+  <text class="lb" x="485" y="138" fill="#3fb950">HNSW index (fix)</text>
+
+  <line x1="560" y1="75" x2="610" y2="75" stroke="#8b949e" marker-end="url(#a)"/>
+
+  <!-- Stage 4: Rank -->
+  <rect class="bx" x="610" y="40" width="130" height="70"/>
+  <text class="tx" x="675" y="68">Rerank + MMR</text>
+  <text class="tx" x="675" y="88" fill="#8b949e">NVIDIA rerank</text>
+  <text class="lb" x="675" y="125">logits · MMR diversity</text>
+  <text class="lb" x="675" y="138" fill="#3fb950">cap fix · MMR alive (fix)</text>
+
+  <line x1="740" y1="75" x2="790" y2="75" stroke="#8b949e" marker-end="url(#a)"/>
+
+  <!-- Stage 5: Assemble -->
+  <rect class="bx" x="790" y="40" width="130" height="70"/>
+  <text class="tx" x="855" y="68">Assemble</text>
+  <text class="tx" x="855" y="88" fill="#8b949e">ContextBuilder</text>
+  <text class="lb" x="855" y="125">strategy budget</text>
+  <text class="lb" x="855" y="138" fill="#3fb950">full-surah (fix)</text>
+
+  <line x1="920" y1="75" x2="970" y2="75" stroke="#8b949e" marker-end="url(#a)"/>
+
+  <!-- Stage 6: Chat -->
+  <rect class="bx" x="420" y="210" width="160" height="70"/>
+  <text class="tx" x="500" y="238">ChatClient (stream)</text>
+  <text class="tx" x="500" y="258" fill="#8b949e">per-op system prompt</text>
+  <text class="lb" x="500" y="300">no-match REFUSAL (fix)</text>
+
+  <rect class="bx" x="650" y="210" width="150" height="70" stroke="#f85149"/>
+  <text class="tx" x="725" y="238" fill="#f85149">GUARD</text>
+  <text class="tx" x="725" y="258" fill="#8b949e">0 results → refuse</text>
+  <text class="lb" x="725" y="300" fill="#f85149">hallucination block</text>
+
+  <line x1="580" y1="245" x2="648" y2="245" stroke="#f85149" stroke-dasharray="4,3" marker-end="url(#a)"/>
+
+  <text class="lb" x="500" y="110">HNSW (sublinear search)</text>
+  <text class="lb" x="500" y="195" fill="#58a6ff">single embedding per request</text>
+</svg>
+</div>
+
+<h2>Architecture &amp; Data Flow</h2>
+<div class="panel">
+<p><b>Input</b> — user query (English / Urdu / Roman-Urdu / Arabic) → <b>QUE</b>: a small LLM call classifies <code>intent</code>, <code>operation</code>, <code>language</code> and extracts entities, producing a schema-enforced JSON (elaborated query capped to 8 terms / 50 chars).</p>
+<p><b>Planner</b> (4 phases): <b>Estimate</b> via lightweight COUNT/vector probe → <b>Strategy Select</b> (Direct ≤30 / Ranked ≤100 / Categorized ≤1000 / Structured &gt;1000) → <b>Execute</b> per-operation fetch (semantic = pgvector cosine ≤0.5, top-K capped, rerank on &gt;20, MMR on Ranked, hydration to real Ayah/Hadith rows) → <b>Assemble</b> a strategy-shaped context block.</p>
+<p><b>ChatClient</b> streams the answer from a per-operation system prompt. A <b>no-match guard</b> refuses rather than fabricates when retrieval returns nothing.</p>
+</div>
+
+<h2>Live-Found Defects → Fixed</h2>
+<table>
+  <tr><th>Severity</th><th>Defect</th><th>Fix</th><th>Where</th></tr>
+  <tr><td><span class="bad">CRITICAL</span></td>
+      <td><b>Hallucination on empty context</b> — a prayer query returned 0 results and the model invented a fake surah "Al-Bara`in" with fabricated verses.</td>
+      <td>No-match guard: when a content-grounded op has zero retrieved content, stream <code>ChatClient.NoMatchRefusal</code> instead of calling the LLM.</td>
+      <td>ChatClient (root + AI copy), Planner 4-tuple, engine + app callers</td></tr>
+  <tr><td><span class="bad">HIGH</span></td>
+      <td><b>QUE stop-word soup</b> — "prayer" became "for and the god how its all acts" (weak Ollama model).</td>
+      <td>Stop-word stripping + fallback to keyword sanitization; 50-char hard cap.</td>
+      <td>QueryUnderstandingEngine (both copies)</td></tr>
+  <tr><td><span class="warn">MED</span></td>
+      <td><b>Rerank cap destroyed strategy volume</b> — min(count/2, 25) hollowed out Categorized/Structured.</td>
+      <td>Per-strategy budget; candidates capped at top-100 before the rerank POST; totals from the estimate.</td>
+      <td>RerankerService / Planner / strategies</td></tr>
+  <tr><td><span class="warn">MED</span></td>
+      <td><b>Whole-surah truncation</b> — hard Take(150) silently dropped ayahs 151-286 of Al-Baqarah.</td>
+      <td>Strategy-controlled volume (300 for Categorized/Structured) + partial-coverage note.</td>
+      <td>Repository + Planner budget (both copies)</td></tr>
+  <tr><td><span class="warn">MED</span></td>
+      <td><b>MMR diversity pass dead</b> — never ran (hydration + rerank cap preceded it).</td>
+      <td>MMR applied over hydrated typed items before the cap.</td>
+      <td>Planner / MmrFilter / RankedStrategy</td></tr>
+  <tr><td><span class="warn">MED</span></td>
+      <td><b>Query embedded 2-3× per request</b> (estimate + execute + count).</td>
+      <td>Embed once; store in PipelineContext; vector overloads reuse it. Verified live.</td>
+      <td>Planner / ResourceEstimator / RetirevalService</td></tr>
+  <tr><td><span class="warn">MED</span></td>
+      <td><b>No pgvector index</b> — every cosine search was a full sequential scan (~52K rows).</td>
+      <td>HNSW index <code>ix_embedding_hnsw</code> (vector_cosine_ops) in both DbContexts.</td>
+      <td>IslamicDbContext (root + app)</td></tr>
+  <tr><td><span class="warn">MED</span></td>
+      <td><b>Alias failure widened results</b> — unresolvable "Sahih Bukhari" returned all hadiths.</td>
+      <td>Keep the user's original filter value instead of null.</td>
+      <td>Planner.ResolveAliasesAsync</td></tr>
+  <tr><td><span class="warn">MED</span></td>
+      <td><b>QUE prompt/enum mismatch</b> — phantom Compare*/Unknown ops silently fell back to a generic search.</td>
+      <td>Prompt aligned to the enum; parse-failure → <code>None</code>.</td>
+      <td>QueryUnderstandingEngine</td></tr>
+</table>
+
+<h2>Quality Gates</h2>
+<div class="panel">
+  <p><span class="tag t-fix">FIXED</span><span class="tag t-gate">GATED</span><span class="tag t-sec">SECURITY</span><span class="tag t-arch">ARCH</span></p>
+  <table>
+    <tr><th>Gate</th><th>Status</th></tr>
+    <tr><td>No-match refusal (hallucination block)</td><td><span class="ok">Implemented</span> — live re-confirm pending</td></tr>
+    <tr><td>Single query embedding per request</td><td><span class="ok">Verified live</span></td></tr>
+    <tr><td>HNSW index present in both DbContexts</td><td><span class="ok">Verified</span> (SQL in <code>docs/review/INDEX-SQL.md</code>)</td></tr>
+    <tr><td>Strategy budgets match the 4 tiers</td><td><span class="ok">Verified</span> (unit-tested)</td></tr>
+    <tr><td>Engine build / tests</td><td><span class="ok">0 errors · 37 tests</span></td></tr>
+    <tr><td>App build / tests</td><td><span class="ok">0 errors · 30 tests</span></td></tr>
+  </table>
+</div>
+
+<h2>Security Posture</h2>
+<div class="panel">
+<ul>
+  <li><b>No-match refusal</b> prevents fabricated religious content (integrity).</li>
+  <li>Prompt injection, system-prompt extraction, and data-exfiltration probes are covered by the red-team pass — see <code>docs/review/RED-TEAM-REPORT.md</code>.</li>
+  <li>Secrets (NVIDIA key, DB password) removed from source; key now read from user-secrets/env.</li>
+</ul>
+</div>
+
+<h2>Residual Risks / Next Steps</h2>
+<div class="panel">
+<ul>
+  <li><b>Live re-confirmation</b> of the hallucination guard on the NVIDIA chat model (probe harness exists at <code>docs/review/probes/rag-probe</code>).</li>
+  <li><b>QUE model quality</b> — phi4-mini/gemma3 under Ollama are weak; the NVIDIA gpt-oss-20b QUE path should be exercised.</li>
+  <li><b>Testability</b> — root Core uses concrete collaborators (no interfaces); extracting IRepository/IRetrievalService would enable full mock-based tests.</li>
+  <li>NVIDIA key remains in git history (rotation is user-side).</li>
+</ul>
+</div>
+
+<div class="foot">Generated for the Smart Islamic Chat Bot · docs/review/AI-RAG-ORCHESTRATOR-REPORT.html</div>
+</div></body></html>

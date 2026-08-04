@@ -1,0 +1,28 @@
+@if (!string.IsNullOrEmpty(ImageUrl))
+{
+    <img src="@ImageUrl" alt="@(string.IsNullOrEmpty(Alt) ? "User avatar" : Alt)"
+         class="rounded-full object-cover @SizeClass" />
+}
+else
+{
+    <div class="rounded-full bg-gradient-to-br from-teal to-teal-light text-white flex items-center justify-center font-bold @SizeClass"
+         aria-label="User avatar initials">
+        @Initials
+    </div>
+}
+
+@code {
+    public enum AvatarSize { Sm, Md, Xl }
+
+    [Parameter] public string? Initials { get; set; }
+    [Parameter] public string? ImageUrl { get; set; }
+    [Parameter] public string? Alt { get; set; }
+    [Parameter] public AvatarSize Size { get; set; } = AvatarSize.Md;
+
+    private string SizeClass => Size switch
+    {
+        AvatarSize.Sm => "w-8 h-8 text-xs",
+        AvatarSize.Xl => "w-20 h-20 text-3xl",
+        _ => "w-9 h-9 text-sm"
+    };
+}

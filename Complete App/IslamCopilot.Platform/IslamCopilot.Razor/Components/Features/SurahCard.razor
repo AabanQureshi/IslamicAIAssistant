@@ -1,0 +1,22 @@
+<a href="@Href" class="block bg-white rounded-xl border border-borderlight p-4 cursor-pointer transition-shadow hover:shadow-card-hover">
+    <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-indigo/[0.06] flex items-center justify-center text-xs font-bold text-indigo tabular-nums">
+            @Number
+        </div>
+        <div class="flex-1 min-w-0">
+            <div class="arabic text-lg arabic-gold" lang="ar" dir="rtl">@NameArabic</div>
+            <div class="text-sm font-semibold text-indigo truncate">@NameEnglish</div>
+            <div class="text-xs text-charcoal-mid">@RevelationType · @TotalAyahs ayahs</div>
+        </div>
+        <AppIcon Name="chevron" Size="16" Class="text-charcoal-light" />
+    </div>
+</a>
+
+@code {
+    [Parameter] public int Number { get; set; }
+    [Parameter] public string NameArabic { get; set; } = "";
+    [Parameter] public string NameEnglish { get; set; } = "";
+    [Parameter] public string? RevelationType { get; set; }
+    [Parameter] public int TotalAyahs { get; set; }
+    [Parameter] public string? Href { get; set; }
+}

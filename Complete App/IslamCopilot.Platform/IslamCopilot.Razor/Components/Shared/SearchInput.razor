@@ -1,0 +1,44 @@
+<div class="flex items-center gap-2 bg-sand rounded-lg px-3 py-2 focus-within:ring-2 focus-within:ring-teal-light transition-shadow">
+    <AppIcon Name="search" Size="16" Class="text-charcoal-light flex-shrink-0" />
+    <input class="bg-transparent border-none outline-none w-full text-sm placeholder-charcoal-light"
+           type="search" placeholder="@Placeholder" value="@Text"
+           @oninput="OnInput" aria-label="@Placeholder" />
+    @if (!string.IsNullOrEmpty(Text))
+    {
+        <button class="text-charcoal-light hover:text-charcoal-mid flex-shrink-0" @onclick="Clear" aria-label="Clear search">
+            <AppIcon Name="x" Size="14" />
+        </button>
+    }
+</div>
+
+@code {
+    [Parameter] public string Placeholder { get; set; } = "Search...";
+    [Parameter] public EventCallback<string> OnSearch { get; set; }
+
+    private string Text { get; set; } = "";
+    private CancellationTokenSource? _cts;
+
+    private void OnInput(Microsoft.AspNetCore.Components.ChangeEventArgs e)
+    {
+        Text = e.Value?.ToString() ?? "";
+        _ = DebouncedSearch();
+    }
+
+    private async Task DebouncedSearch()
+    {
+        _cts?.Cancel();
+        var cts = _cts = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(300, cts.Token);
+            await OnSearch.InvokeAsync(Text);
+        }
+        catch (TaskCanceledException) { }
+    }
+
+    private async Task Clear()
+    {
+        Text = "";
+        await OnSearch.InvokeAsync("");
+    }
+}

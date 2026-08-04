@@ -1,0 +1,19 @@
+<button type="button"
+        class="w-full flex items-center justify-between px-5 py-4 bg-white border border-borderlight rounded-xl mb-3 text-left hover:bg-sand transition-colors"
+        @onclick="OnClick">
+    <div>
+        <div class="font-semibold text-indigo">@Title</div>
+        @if (!string.IsNullOrEmpty(Subtitle)) { <div class="text-xs text-charcoal-mid">@Subtitle</div> }
+    </div>
+    <div class="flex items-center gap-2 text-charcoal-light">
+        @Trailing
+        <AppIcon Name="chevron" Size="16" />
+    </div>
+</button>
+
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public RenderFragment? Trailing { get; set; }
+    [Parameter] public EventCallback OnClick { get; set; }
+}

@@ -1,0 +1,19 @@
+<div>
+    @if (!string.IsNullOrEmpty(Label))
+    {
+        <div class="flex justify-between text-xs text-charcoal-mid mb-1">
+            <span>@Label</span><span class="tabular-nums">@Percent.ToString("0")%</span>
+        </div>
+    }
+    <div class="h-@Height bg-borderlight rounded-full overflow-hidden" role="progressbar"
+         aria-valuenow="@((int)Percent)" aria-valuemin="0" aria-valuemax="100" aria-label="@Label">
+        <div class="h-full bg-gradient-to-r from-teal to-teal-light rounded-full transition-all duration-500"
+             style="width: @(Math.Clamp(Percent, 0, 100).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture))%"></div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public double Percent { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public int Height { get; set; } = 2; // 1 (6px) or 2 (8px)
+}

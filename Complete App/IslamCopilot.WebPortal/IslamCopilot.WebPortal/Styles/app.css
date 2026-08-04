@@ -1,81 +1,72 @@
-﻿@tailwind base;
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Custom component styles */
+/* ===== Base ===== */
+@layer base {
+  html { scroll-behavior: smooth; }
+  body {
+    @apply bg-sand text-charcoal antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid #2AA88A;
+    outline-offset: 2px;
+  }
+  h1, h2, h3 {
+    @apply font-display text-indigo;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ===== Arabic / RTL ===== */
+@layer utilities {
+  .arabic {
+    @apply font-arabic;
+    direction: rtl;
+    unicode-bidi: isolate;
+    letter-spacing: 0;
+    line-height: 1.9;
+  }
+  .arabic-gold { color: #C9A84C; }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+}
+
+/* ===== Component layer (small helpers not worth a component) ===== */
+@layer components {
+  .skip-link {
+    @apply sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[1000] focus:bg-white focus:px-4 focus:py-2 focus:rounded-md focus:shadow-lg focus:text-charcoal;
+  }
+  .card {
+    @apply bg-white rounded-xl border border-borderlight p-5;
+  }
+  .card-hover {
+    @apply transition-shadow duration-200 hover:shadow-card-hover;
+  }
+}
+
+/* Tailwind component classes from the previous scaffold (kept for Identity pages) */
 @layer components {
   .btn {
     @apply inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-md border transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2;
   }
-
   .btn-primary {
-    @apply bg-blue-600 text-white border-blue-600 hover:bg-blue-700 focus:ring-blue-500;
+    @apply bg-primary text-white border-primary hover:bg-primary-dark focus:ring-primary;
   }
-
   .btn-secondary {
     @apply bg-gray-600 text-white border-gray-600 hover:bg-gray-700 focus:ring-gray-500;
   }
-
   .form-control {
-    @apply block w-full px-3 py-2 text-sm text-gray-900 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500;
+    @apply block w-full px-3 py-2 text-sm text-gray-900 border border-gray-300 rounded-md placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary;
   }
-
   .form-label {
     @apply block text-sm font-medium text-gray-700 mb-1;
   }
-
-  .card {
-    @apply bg-white rounded-lg shadow border border-gray-200;
-  }
-
-  .card-header {
-    @apply px-6 py-4 border-b border-gray-200 bg-gray-50 rounded-t-lg;
-  }
-
-  .card-body {
-    @apply p-6;
-  }
-
   .navbar {
     @apply bg-white shadow-sm border-b border-gray-200;
-  }
-
-  .nav-link {
-    @apply text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium transition-colors;
-  }
-
-  .nav-link.active {
-    @apply text-blue-600 bg-blue-50;
-  }
-
-  .alert {
-    @apply p-4 rounded-md border;
-  }
-
-  .alert-success {
-    @apply bg-green-50 text-green-800 border-green-200;
-  }
-
-  .alert-danger {
-    @apply bg-red-50 text-red-800 border-red-200;
-  }
-
-  .table {
-    @apply w-full divide-y divide-gray-200;
-  }
-
-  .table th {
-    @apply px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider bg-gray-50;
-  }
-
-  .table td {
-    @apply px-6 py-4 whitespace-nowrap text-sm text-gray-900;
-  }
-}
-
-/* Custom utility classes */
-@layer utilities {
-  .text-truncate {
-    @apply truncate;
   }
 }

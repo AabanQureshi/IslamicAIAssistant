@@ -1,0 +1,10 @@
+# Local dev infrastructure for IslamCopilot backend.
+# Usage: docker compose -f docker-compose.dev.yml up -d
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: islamcopilot-redis
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    restart: unless-stopped

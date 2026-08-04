@@ -4,7 +4,6 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:local="clr-namespace:IslamCopilot.MauiNativeApp.Views"
-    xmlns:products="clr-namespace:IslamCopilot.MauiNativeApp.Views.Products"
     Title="IslamCopilot"
     Shell.FlyoutBehavior="Flyout">
 
@@ -53,13 +52,6 @@
         <ShellContent
             Route="MainPage"
             ContentTemplate="{DataTemplate local:MainPage}" />
-    </FlyoutItem>
-
-    <!-- Products -->
-    <FlyoutItem Title="Products" Icon="list.png">
-        <ShellContent
-            Route="ProductListPage"
-            ContentTemplate="{DataTemplate products:ProductListPage}" />
     </FlyoutItem>
 
     <!-- About -->

@@ -1,0 +1,7 @@
+[    1469ms] [INFO] Debugging hotkey: Shift+Alt+D (when application has focus) @ https://localhost:57729/_framework/blazor.web.js:0
+[    2918ms] [INFO] info: Microsoft.AspNetCore.Authorization.DefaultAuthorizationService[2]
+      Authorization failed. These requirements were not met:
+      DenyAnonymousAuthorizationRequirement: Requires an authenticated user. @ https://localhost:57729/_framework/dotnet.runtime.r2kbxkuujc.js:2
+[    2931ms] [INFO] info: Microsoft.AspNetCore.Authorization.DefaultAuthorizationService[2]
+      Authorization failed. These requirements were not met:
+      DenyAnonymousAuthorizationRequirement: Requires an authenticated user. @ https://localhost:57729/_framework/dotnet.runtime.r2kbxkuujc.js:2

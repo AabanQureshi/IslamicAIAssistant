@@ -1,0 +1,53 @@
+@page "/app/account/subscription"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@rendermode InteractiveServer
+@using IslamCopilot.ServiceContracts.Features.Subscription
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+@inject ISubscriptionDataService SubSvc
+@inject AuthenticationStateProvider AuthState
+
+<div>
+    <ScreenHeader Title="Subscription" Subtitle="Choose your plan" ShowBack="false" />
+
+    @if (loading)
+    {
+        <LoadingState Rows="3" />
+    }
+    else
+    {
+        <div class="grid md:grid-cols-2 gap-8 mb-8">
+            <PlanCard Name="Free" Price="$0" Period="/mo"
+                      Features='@(new[] { new PlanCard.FeatureItem("10 daily chat queries", true), new PlanCard.FeatureItem("Basic Quran reader", true), new PlanCard.FeatureItem("Basic Hadith access", true), new PlanCard.FeatureItem("Tafsir", false), new PlanCard.FeatureItem("Offline mode", false) })'
+                      IsCurrent="@(current?.PlanId == "free")" ActionLabel="Current Plan" />
+            <PlanCard Name="Premium" Price="$9" Period="/mo" IsHighlighted="true" ActionLabel="Upgrade"
+                      Features='@(new[] { new PlanCard.FeatureItem("Unlimited chat queries", true), new PlanCard.FeatureItem("Full Quran with all tafsir", true), new PlanCard.FeatureItem("Full Hadith collections", true), new PlanCard.FeatureItem("Advanced semantic search", true), new PlanCard.FeatureItem("Offline mode", true) })'
+                      IsCurrent="@(current?.PlanId == "premium")" />
+        </div>
+
+        @if (current is not null && current.CreditsRemaining > 0)
+        {
+            <h2 class="text-xl font-display font-semibold text-indigo mb-3">Usage This Month</h2>
+            <ProgressBar Percent="@usagePercent" Label="Credits remaining" />
+        }
+    }
+</div>
+
+@code {
+    private SubscriptionModel? current;
+    private bool loading = true;
+    private double usagePercent;
+
+    protected override async Task OnInitializedAsync()
+    {
+        loading = true;
+        try
+        {
+            var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+            current = await SubSvc.GetSubscriptionAsync(userId, CancellationToken.None);
+            usagePercent = Math.Min(100, 100 - current.CreditsRemaining); // rough usage estimate
+        }
+        catch { }
+        finally { loading = false; }
+    }
+}
