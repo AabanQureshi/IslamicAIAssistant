@@ -1,0 +1,285 @@
+@page "/"
+@layout IslamCopilot.WebPortal.Client.Layout.LandingLayout
+@rendermode InteractiveServer
+@using IslamCopilot.ServiceContracts.Features.PublicStats
+@inject IPublicStatsService Stats
+@inject NavigationManager Nav
+
+<div class="min-h-screen bg-sand text-charcoal">
+    <!-- NAV -->
+    <nav class="fixed top-0 left-0 right-0 h-[72px] z-30 bg-indigo/95 backdrop-blur-md border-b border-white/10">
+        <div class="max-w-[1200px] mx-auto px-6 h-full flex items-center justify-between">
+            <a href="/" class="flex items-center gap-2.5 font-display text-xl font-bold text-white">
+                <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+                    <polygon points="14,2 17,11 14,14 11,11" fill="#C9A84C" opacity="0.4"/>
+                    <polygon points="14,2 17,11 26,14 17,17 14,26 11,17 2,14 11,11" fill="#C9A84C"/>
+                </svg>
+                <span class="bg-gradient-to-r from-gold to-gold-light bg-clip-text text-transparent">IslamCopilot</span>
+            </a>
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#quran" class="text-sm text-white/75 hover:text-white transition-colors">Quran</a>
+                <a href="#features" class="text-sm text-white/75 hover:text-white transition-colors">Hadith</a>
+                <a href="#chat" class="text-sm text-white/75 hover:text-white transition-colors">AI Chat</a>
+                <a href="#premium" class="text-sm text-white/75 hover:text-white transition-colors">Premium</a>
+            </div>
+            <AppButton OnClick="GoToRegister">Start Free</AppButton>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="min-h-screen flex items-center relative overflow-hidden pt-[72px] bg-gradient-to-br from-indigo via-teal to-indigo">
+        <div class="max-w-[1200px] mx-auto px-6 grid md:grid-cols-2 gap-12 items-center py-16">
+            <div>
+                <span class="inline-flex items-center gap-2 bg-teal/15 border border-teal/25 px-4 py-1.5 rounded-full text-sm text-gold-light mb-6">
+                    <AppIcon Name="check" Size="14" /> Based on authentic sources
+                </span>
+                <h1 class="font-display text-4xl md:text-6xl font-extrabold text-white leading-tight mb-5">
+                    Your Gateway to <span class="bg-gradient-to-r from-gold to-gold-light bg-clip-text text-transparent">Islamic Knowledge</span>
+                </h1>
+                <p class="text-lg text-white/70 leading-relaxed mb-9 max-w-[540px]">
+                    Quran. Hadith. AI-Powered Answers. Your complete Islamic learning companion with scholarly citations, semantic search, and multi-language support.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <AppButton Size="AppButton.ButtonSize.Lg" OnClick="GoToRegister">Start Free</AppButton>
+                    <AppButton Size="AppButton.ButtonSize.Lg" Variant="AppButton.ButtonVariant.Outline" Href="#quran">Explore Quran</AppButton>
+                </div>
+                @if (stats is not null)
+                {
+                    <div class="flex gap-8 mt-12 pt-8 border-t border-white/10">
+                        <div><div class="font-display text-2xl md:text-3xl font-bold text-white">@stats.SurahCount</div><div class="text-sm text-white/55">Surahs</div></div>
+                        <div><div class="font-display text-2xl md:text-3xl font-bold text-white">@stats.HadithCount+</div><div class="text-sm text-white/55">Hadith</div></div>
+                        <div><div class="font-display text-2xl md:text-3xl font-bold text-white">@stats.TafsirCount+</div><div class="text-sm text-white/55">Tafsir Works</div></div>
+                        <div><div class="font-display text-2xl md:text-3xl font-bold text-white">@stats.CitationAccuracy.ToString("0.0")%</div><div class="text-sm text-white/55">Citation Accuracy</div></div>
+                    </div>
+                }
+            </div>
+            <div class="hidden md:flex justify-center">
+                <div class="w-[300px] rounded-[36px] bg-gradient-to-br from-indigo-mid to-indigo-mid p-3 shadow-2xl border border-white/10">
+                    <div class="rounded-[28px] overflow-hidden bg-sand-light min-h-[480px]">
+                        <div class="bg-indigo px-4 py-3 text-white text-xs font-semibold">IslamCopilot</div>
+                        <div class="p-4">
+                            <div class="flex justify-end mb-3">
+                                <div class="max-w-[80%] bg-teal text-white text-xs px-3 py-2 rounded-2xl rounded-br-md">What does the Quran say about patience?</div>
+                            </div>
+                            <div class="flex justify-start mb-3">
+                                <div class="max-w-[88%] bg-white border border-borderlight text-xs text-charcoal px-3 py-2 rounded-2xl rounded-bl-md border-l-4 border-l-teal">
+                                    "Indeed, Allah is with the patient." (2:153)
+                                    <div class="mt-2"><span class="bg-gold-light text-indigo text-[10px] font-semibold px-2 py-0.5 rounded-full">Surah 2:153</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features" class="py-24 bg-sand-light">
+        <div class="max-w-[1200px] mx-auto px-6">
+            <div class="text-center mb-16">
+                <p class="text-sm font-semibold tracking-widest uppercase text-teal mb-3">Comprehensive Platform</p>
+                <h2 class="font-display text-3xl md:text-5xl font-bold text-indigo mb-4">All 16 Features at Your Fingertips</h2>
+                <p class="text-lg text-charcoal-mid max-w-[640px] mx-auto">Access the Quran, authentic Hadith collections, scholarly tafsir, AI-powered answers, bookmarks, progress tracking, achievements, and more.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-7">
+                @foreach (var f in features)
+                {
+                    <div class="bg-white border border-borderlight rounded-2xl p-8 hover:-translate-y-1 hover:shadow-lg transition-all">
+                        <div class="w-13 h-13 w-[52px] h-[52px] rounded-full bg-sand flex items-center justify-center mb-5 text-teal">
+                            <AppIcon Name="@f.Icon" Size="24" />
+                        </div>
+                        <h3 class="text-lg font-bold text-indigo mb-2">@f.Title</h3>
+                        <p class="text-sm text-charcoal-mid leading-relaxed">@f.Description</p>
+                        <ul class="mt-3 space-y-1.5">
+                            @foreach (var li in f.Bullets)
+                            {
+                                <li class="flex items-center gap-2 text-xs text-charcoal-mid">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-teal flex-shrink-0"></span>@li
+                                </li>
+                            }
+                        </ul>
+                        <div class="arabic text-sm arabic-gold mt-3" lang="ar" dir="rtl">@f.Arabic</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- QURAN PREVIEW -->
+    <section id="quran" class="py-24 bg-indigo text-white relative overflow-hidden">
+        <div class="max-w-[1200px] mx-auto px-6">
+            <p class="text-sm font-semibold tracking-widest uppercase text-gold-light mb-3">Quran Reader</p>
+            <h2 class="font-display text-3xl md:text-5xl font-bold mb-4">Read &amp; Explore the Holy Quran</h2>
+            <p class="text-lg text-white/65 max-w-[640px] mb-12">Access all 114 Surahs with authentic Arabic text, multiple translations, and tafsir from renowned scholars.</p>
+            <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl overflow-hidden grid md:grid-cols-[280px_1fr]">
+                <div class="p-5 border-b md:border-b-0 md:border-r border-white/10 max-h-[200px] md:max-h-none overflow-y-auto">
+                    @foreach (var s in previewSurahs)
+                    {
+                        <div class="flex items-center justify-between px-3 py-2 rounded-lg hover:bg-white/10 transition-colors">
+                            <div>
+                                <div class="text-sm text-white/75">@s.En</div>
+                                <div class="text-xs text-white/40">@s.Number — @s.Ayahs verses</div>
+                            </div>
+                            <div class="arabic text-sm arabic-gold" lang="ar" dir="rtl">@s.Ar</div>
+                        </div>
+                    }
+                </div>
+                <div class="p-8">
+                    <div class="arabic text-2xl arabic-gold mb-4" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+                    <div class="arabic text-xl arabic-gold mb-4" lang="ar" dir="rtl">الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</div>
+                    <p class="text-white/70 leading-relaxed mb-6">In the name of Allah, the Most Gracious, the Most Merciful. All praise is due to Allah, Lord of all worlds — Surah Al-Fatiha (1:1-2)</p>
+                    <div class="flex flex-wrap gap-3">
+                        <span class="bg-white/10 px-3.5 py-1.5 rounded-full text-xs text-white/60 border border-white/10">Surah Al-Fatiha</span>
+                        <span class="bg-white/10 px-3.5 py-1.5 rounded-full text-xs text-white/60 border border-white/10">Juz 1</span>
+                        <span class="bg-white/10 px-3.5 py-1.5 rounded-full text-xs text-white/60 border border-white/10">Makki</span>
+                        <span class="bg-white/10 px-3.5 py-1.5 rounded-full text-xs text-white/60 border border-white/10">7 Ayat</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="py-24 bg-white">
+        <div class="max-w-[1200px] mx-auto px-6 text-center">
+            <p class="text-sm font-semibold tracking-widest uppercase text-teal mb-3">How It Works</p>
+            <h2 class="font-display text-3xl md:text-5xl font-bold text-indigo mb-4">Three Simple Steps</h2>
+            <p class="text-lg text-charcoal-mid max-w-[640px] mx-auto mb-16">Get cited, verified Islamic knowledge in seconds.</p>
+            <div class="grid md:grid-cols-3 gap-10">
+                @foreach (var (i, step) in steps.Select((s, i) => (i, s)))
+                {
+                    <div class="text-center">
+                        <div class="w-14 h-14 rounded-full bg-gradient-to-br from-teal to-teal-light text-white flex items-center justify-center mx-auto mb-6 font-display text-xl font-bold shadow-lg">@(i + 1)</div>
+                        <h3 class="text-lg font-bold text-indigo mb-2">@step.Title</h3>
+                        <p class="text-sm text-charcoal-mid max-w-[300px] mx-auto leading-relaxed">@step.Text</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+
+    <!-- CHAT PREVIEW -->
+    <section id="chat" class="py-24 bg-sand-light">
+        <div class="max-w-[720px] mx-auto px-6">
+            <div class="text-center mb-16">
+                <p class="text-sm font-semibold tracking-widest uppercase text-teal mb-3">AI-Powered</p>
+                <h2 class="font-display text-3xl md:text-5xl font-bold text-indigo mb-4">Chat With Islamic Knowledge</h2>
+                <p class="text-lg text-charcoal-mid">Ask any question and get scholarly answers with real citations from Quran and authentic Hadith collections.</p>
+            </div>
+            <div class="bg-white border border-borderlight rounded-2xl overflow-hidden shadow-md">
+                <div class="bg-indigo px-6 py-4 text-white text-sm font-semibold">IslamCopilot AI Chat</div>
+                <div class="p-6 max-h-[420px] overflow-y-auto space-y-4">
+                    <div class="flex justify-start">
+                        <div class="max-w-[78%] bg-sand text-charcoal text-sm px-4 py-3 rounded-2xl rounded-bl-md border-l-4 border-l-teal">
+                            Charity (Sadaqah) holds a central place in Islam. The Quran commands: "O you who have believed, spend from that which We have provided for you" (Surah Al-Baqarah 2:254).
+                            <div class="flex flex-wrap gap-1.5 mt-2">
+                                <span class="bg-gold-light text-indigo text-xs font-semibold px-2 py-0.5 rounded-full">Surah 2:254</span>
+                                <span class="bg-gold-light text-indigo text-xs font-semibold px-2 py-0.5 rounded-full">Muslim 2588</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex justify-end">
+                        <div class="max-w-[78%] bg-teal text-white text-sm px-4 py-3 rounded-2xl rounded-br-md">Tell me about patience in Hadith</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PREMIUM -->
+    <section id="premium" class="py-24 bg-white">
+        <div class="max-w-[900px] mx-auto px-6">
+            <div class="text-center mb-16">
+                <p class="text-sm font-semibold tracking-widest uppercase text-teal mb-3">Pricing</p>
+                <h2 class="font-display text-3xl md:text-5xl font-bold text-indigo mb-4">Choose Your Plan</h2>
+            </div>
+            <div class="grid md:grid-cols-2 gap-8">
+                <PlanCard Name="Free" Price="$0" Period="/mo"
+                          Features='@(new[] { new PlanCard.FeatureItem("Basic Quran reader with 1 tafsir", true), new PlanCard.FeatureItem("Hadith library access", true), new PlanCard.FeatureItem("10 AI questions / day", true), new PlanCard.FeatureItem("Advanced semantic search", false), new PlanCard.FeatureItem("Offline mode", false) })'
+                          IsCurrent="true" ActionLabel="Get Started Free" OnAction="GoToRegister" />
+                <PlanCard Name="Premium" Price="$9" Period="/mo" IsHighlighted="true" ActionLabel="Subscribe Now" OnAction="GoToRegister"
+                          Features='@(new[] { new PlanCard.FeatureItem("Unlimited AI chat", true), new PlanCard.FeatureItem("All tafsir: Ibn Kathir, Al-Jalalayn, Al-Sa'di", true), new PlanCard.FeatureItem("Advanced semantic search", true), new PlanCard.FeatureItem("Offline mode", true), new PlanCard.FeatureItem("Ad-free experience", true) })' />
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-indigo text-white/70 pt-16">
+        <div class="max-w-[1200px] mx-auto px-6 pb-8 border-b border-white/10">
+            <div class="grid md:grid-cols-4 gap-10">
+                <div class="md:col-span-1">
+                    <a href="/" class="flex items-center gap-2 font-display text-lg font-bold text-white mb-4">
+                        <svg width="24" height="24" viewBox="0 0 28 28"><polygon points="14,2 17,11 26,14 17,17 14,26 11,17 2,14 11,11" fill="#C9A84C"/></svg>
+                        IslamCopilot
+                    </a>
+                    <p class="text-sm leading-relaxed">Your complete Islamic learning companion. Authentic Quran, Hadith, tafsir, and AI-powered answers.</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Platform</h4>
+                    <a href="#quran" class="block text-sm py-1 hover:text-gold-light">Quran Reader</a>
+                    <a href="#features" class="block text-sm py-1 hover:text-gold-light">Hadith Library</a>
+                    <a href="#chat" class="block text-sm py-1 hover:text-gold-light">AI Chat</a>
+                    <a href="#premium" class="block text-sm py-1 hover:text-gold-light">Premium</a>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Account</h4>
+                    <a href="/identity/account/login" class="block text-sm py-1 hover:text-gold-light">Sign In</a>
+                    <a href="/identity/account/register" class="block text-sm py-1 hover:text-gold-light">Register</a>
+                </div>
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Stay Updated</h4>
+                    <p class="text-sm mb-3">Get weekly Islamic knowledge and product updates.</p>
+                    <form class="flex gap-2" @onsubmit="Subscribe">
+                        <input type="email" placeholder="Enter your email" required
+                               class="flex-1 bg-white/10 border border-white/15 px-4 py-3 rounded-lg text-sm text-white placeholder-white/35" />
+                        <AppButton Variant="AppButton.ButtonVariant.Gold" OnClick="Subscribe">Subscribe</AppButton>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="max-w-[1200px] mx-auto px-6 py-6 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-white/40">
+            <div>© 2026 IslamCopilot. All rights reserved.</div>
+        </div>
+    </footer>
+</div>
+
+@code {
+    private PublicStatsModel? stats;
+
+    private static readonly (string Icon, string Title, string Description, string[] Bullets, string Arabic)[] features =
+    [
+        ("book", "Quran Reader", "Browse all 114 Surahs with Arabic text, translations, transliteration, and multiple tafsir.", ["Ayah-level bookmarks, share, tafsir", "Juz 1-30 + Hizb navigation"], "القرآن الكريم"),
+        ("layers", "Hadith Library", "Complete access to all 6 authentic collections with sanad, matn, and grade.", ["Sanad + Matn + grade (Sahih/Hasan/Da'if)", "Search across all collections with AI"], "الحديث الشريف"),
+        ("chat", "AI Chat", "Ask any Islamic question and get streaming scholarly answers with real citations.", ["Citation pills: Surah X:Y, Bukhari N", "Typing indicator, suggestion chips"], "اسأل واستفسر"),
+        ("search", "Semantic Search", "Find meaning, not just keywords. Advanced semantic search across Quran, Hadith, and scholarly works.", ["Cross-reference Quran, Hadith, and tafsir", "Premium: advanced filters"], "البحث الدلالي"),
+        ("bookmark", "Bookmarks & Progress", "Bookmark Quran ayahs, Hadith, and AI conversations. Track reading progress with daily streaks.", ["Reading statistics", "Last read position"], "تقدمك في العلم"),
+        ("globe", "Offline & Multi-Language", "Full support for English, Arabic, Urdu, and more. Download Surahs and Hadith books for offline reading.", ["SQLite offline storage", "Limited offline AI chat"], "لغات متعددة"),
+    ];
+
+    private static readonly (string En, string Ar, int Number, int Ayahs)[] previewSurahs =
+    [
+        ("Al-Fatiha", "الفاتحة", 1, 7),
+        ("Al-Baqarah", "البقرة", 2, 286),
+        ("Aal-e-Imran", "آل عمران", 3, 200),
+        ("An-Nisa", "النساء", 4, 176),
+        ("Al-Ma'idah", "المائدة", 5, 120),
+        ("Al-An'am", "الأنعام", 6, 165),
+    ];
+
+    private static readonly (string Title, string Text)[] steps =
+    [
+        ("Ask Your Question", "Type any Islamic question naturally — about Quran, Hadith, fiqh, or daily practice."),
+        ("AI Retrieval", "Searches Quran, Hadith, and scholarly works with semantic understanding for accurate results."),
+        ("Get Answers", "Receive cited, verified responses with references to Quran, Hadith, and tafsir."),
+    ];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { stats = await Stats.GetAsync(CancellationToken.None); }
+        catch { /* public stats are non-critical */ }
+    }
+
+    private void GoToRegister() => Nav.NavigateTo("/identity/account/register");
+    private Task Subscribe() { return Task.CompletedTask; }
+}

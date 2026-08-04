@@ -1,16 +1,10 @@
-﻿using IslamCopilot.MauiNativeApp.Views.Products;
-
-namespace IslamCopilot.MauiNativeApp.Views;
+﻿namespace IslamCopilot.MauiNativeApp.Views;
 
 public partial class AppShellFlyout : Shell
 {
     public AppShellFlyout()
     {
         InitializeComponent();
-
-        // Register routes for navigation
-        Routing.RegisterRoute(nameof(ProductFormPage), typeof(ProductFormPage));
-        Routing.RegisterRoute("ProductDetails", typeof(ProductFormPage));
     }
 
     private async void OnSettingsClicked(object sender, EventArgs e)

@@ -1,0 +1,59 @@
+@page "/app/quran"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@rendermode InteractiveServer
+@using IslamCopilot.ServiceContracts.Features.Knowledge
+@inject IKnowledgeDataService Knowledge
+
+<div>
+    <ScreenHeader Title="Quran" Subtitle="Browse 114 Surahs with translations, tafsir, and more" ShowBack="false" />
+    <div class="max-w-md mb-4">
+        <SearchInput Placeholder="Search Surahs..." OnSearch="OnSearch" />
+    </div>
+
+    @if (loading)
+    {
+        <LoadingState Rows="6" />
+    }
+    else if (surahs.Count == 0)
+    {
+        <EmptyState Title="No surahs found" Description="Try a different search." />
+    }
+    else
+    {
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            @foreach (var s in surahs)
+            {
+                <SurahCard Number="@s.Number" NameArabic="@s.NameArabic" NameEnglish="@s.NameEnglish"
+                           RevelationType="@s.RevelationType" TotalAyahs="@s.TotalAyahs"
+                           Href="@($"/app/quran/{s.Number}")" />
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private readonly List<SurahModel> all = [];
+    private List<SurahModel> surahs = [];
+    private bool loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            all.AddRange(await Knowledge.GetSurahsAsync(CancellationToken.None));
+            surahs = all;
+        }
+        catch { }
+        finally { loading = false; }
+    }
+
+    private void OnSearch(string term)
+    {
+        if (string.IsNullOrWhiteSpace(term))
+            surahs = all;
+        else
+            surahs = all.Where(s =>
+                s.NameEnglish.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                s.NameTransliteration.Contains(term, StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+}

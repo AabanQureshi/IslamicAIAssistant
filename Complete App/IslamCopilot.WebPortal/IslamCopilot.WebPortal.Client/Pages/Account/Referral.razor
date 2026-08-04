@@ -1,0 +1,42 @@
+@page "/app/account/referral"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@rendermode InteractiveServer
+@using IslamCopilot.ServiceContracts.Features.Referral
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+@inject IReferralDataService ReferralSvc
+@inject AuthenticationStateProvider AuthState
+@inject Microsoft.JSInterop.IJSRuntime JS
+
+<div>
+    <ScreenHeader Title="Refer & Earn" Subtitle="Share your code and earn bonus credits" ShowBack="false" />
+
+    @if (code is not null)
+    {
+        <div class="bg-white rounded-xl border border-borderlight p-8 text-center mb-6">
+            <div class="text-sm font-semibold text-indigo mb-2">Your Referral Code</div>
+            <div class="font-mono text-4xl font-bold text-gold tracking-widest my-3">@this.code!.Code</div>
+            <AppButton Variant="AppButton.ButtonVariant.Gold" OnClick="CopyCode">Copy Code</AppButton>
+        </div>
+    }
+</div>
+
+@code {
+    private ReferralCodeModel? code;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+            code = await ReferralSvc.GetOrCreateCodeAsync(userId, CancellationToken.None);
+        }
+        catch { }
+    }
+
+    private async Task CopyCode()
+    {
+        if (code is null) return;
+        await JS.InvokeVoidAsync("navigator.clipboard.writeText", code.Code);
+    }
+}

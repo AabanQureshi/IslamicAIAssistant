@@ -1,0 +1,68 @@
+@page "/app/library/favorites"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@rendermode InteractiveServer
+@using IslamCopilot.ServiceContracts.Features.UserContent
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+@inject IUserContentDataService UserContent
+@inject AuthenticationStateProvider AuthState
+
+<div>
+    <ScreenHeader Title="Favorites" Subtitle="Your favorite Surahs and collections" ShowBack="false" />
+
+    @if (loading)
+    {
+        <LoadingState Rows="3" />
+    }
+    else if (favorites.Count == 0)
+    {
+        <EmptyState Title="No favorites yet" Description="Mark your favorite Surahs and collections for quick access.">
+            <Action><AppButton Href="/app/quran" Size="AppButton.ButtonSize.Sm">Browse Quran</AppButton></Action>
+        </EmptyState>
+    }
+    else
+    {
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            @foreach (var f in favorites)
+            {
+                <div class="bg-white rounded-xl border border-borderlight p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="text-gold"><AppIcon Name="star" Size="18" /></span>
+                        <div>
+                            <div class="text-sm font-semibold text-indigo">@f.SourceId</div>
+                            <div class="text-xs text-charcoal-mid">@f.ContentType</div>
+                        </div>
+                    </div>
+                    <button class="text-charcoal-light hover:text-danger" @onclick="@(() => Delete(f.Id))" aria-label="Remove favorite">
+                        <AppIcon Name="x" Size="16" />
+                    </button>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private readonly List<FavoriteModel> favorites = [];
+    private bool loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        loading = true;
+        try
+        {
+            var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+            favorites.Clear();
+            favorites.AddRange(await UserContent.GetFavoritesAsync(userId, CancellationToken.None));
+        }
+        catch { }
+        finally { loading = false; }
+    }
+
+    private async Task Delete(string id)
+    {
+        var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+        await UserContent.DeleteFavoriteAsync(userId, id, CancellationToken.None);
+        favorites.RemoveAll(f => f.Id == id);
+    }
+}

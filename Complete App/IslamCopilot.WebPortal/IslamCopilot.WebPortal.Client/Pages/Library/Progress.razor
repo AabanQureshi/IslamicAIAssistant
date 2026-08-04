@@ -1,0 +1,74 @@
+@page "/app/library/progress"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@rendermode InteractiveServer
+@using IslamCopilot.ServiceContracts.Features.UserContent
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+@inject IUserContentDataService UserContent
+@inject AuthenticationStateProvider AuthState
+
+<div>
+    <ScreenHeader Title="Reading Progress" Subtitle="Your journey through the Quran" ShowBack="false" />
+
+    @if (loading)
+    {
+        <LoadingState Rows="4" />
+    }
+    else
+    {
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+            <StatCard Value="@completedSurahs.ToString()" Label="Surahs Completed" Accent="teal" />
+            <StatCard Value="@ayahsRead.ToString()" Label="Ayahs Read" Accent="gold" />
+            <StatCard Value="@streakDays.ToString()" Label="Day Streak" Accent="indigo" />
+        </div>
+
+        @if (progress.Count == 0)
+        {
+            <EmptyState Title="Start your reading journey" Description="Read your first ayah to begin tracking progress.">
+                <Action><AppButton Href="/app/quran" Size="AppButton.ButtonSize.Sm">Open Quran</AppButton></Action>
+            </EmptyState>
+        }
+        else
+        {
+            <div class="space-y-3">
+                @foreach (var p in progress)
+                {
+                    <div class="bg-white rounded-xl border border-borderlight p-4 flex items-center justify-between gap-4">
+                        <div>
+                            <div class="text-sm font-semibold text-indigo">Surah @p.SurahNumber @(p.AyahNumber.HasValue ? $"· Ayah {p.AyahNumber}" : "")</div>
+                            <div class="text-xs text-charcoal-mid">@(p.IsCompleted ? "Completed" : "In progress")</div>
+                        </div>
+                        @if (p.SurahNumber.HasValue)
+                        {
+                            <AppButton Href="@($"/app/quran/{p.SurahNumber}")" Size="AppButton.ButtonSize.Sm">Continue</AppButton>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    }
+</div>
+
+@code {
+    private readonly List<ReadingProgressModel> progress = [];
+    private int completedSurahs;
+    private int ayahsRead;
+    private int streakDays;
+    private bool loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        loading = true;
+        try
+        {
+            var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+            progress.Clear();
+            progress.AddRange(await UserContent.GetReadingProgressAsync(userId, CancellationToken.None));
+            completedSurahs = progress.Count(p => p.IsCompleted);
+            ayahsRead = progress.Sum(p => p.AyahNumber ?? 0);
+            streakDays = progress.Max(p => p.StreakDays);
+        }
+        catch { }
+        finally { loading = false; }
+    }
+}

@@ -1,0 +1,2 @@
+[    1078ms] [INFO] [2026-08-01T03:42:29.513Z] Information: Normalizing '_blazor' to 'https://localhost:57729/_blazor'. @ https://localhost:57729/_framework/blazor.web.js:0
+[    1122ms] [INFO] [2026-08-01T03:42:29.558Z] Information: WebSocket connected to wss://localhost:57729/_blazor?id=ifRzQROi9ASpgoh0YTaaaw. @ https://localhost:57729/_framework/blazor.web.js:0

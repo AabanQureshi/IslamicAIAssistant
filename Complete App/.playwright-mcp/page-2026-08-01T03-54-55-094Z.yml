@@ -1,0 +1,48 @@
+- generic [ref=f10e2]:
+  - complementary [ref=f10e3]:
+    - link "IslamCopilot" [ref=f10e5] [cursor=pointer]:
+      - /url: /app
+    - navigation "Primary" [ref=f10e9]:
+      - generic [ref=f10e10]: Main
+      - link "Dashboard" [ref=f10e11] [cursor=pointer]:
+        - /url: /app
+      - link "Quran" [ref=f10e16] [cursor=pointer]:
+        - /url: /app/quran
+      - link "Hadith" [ref=f10e21] [cursor=pointer]:
+        - /url: /app/hadith
+      - link "AI Chat" [ref=f10e27] [cursor=pointer]:
+        - /url: /app/chat
+      - generic [ref=f10e32]: Library
+      - link "Bookmarks" [ref=f10e33] [cursor=pointer]:
+        - /url: /app/library/bookmarks
+      - link "Favorites" [ref=f10e37] [cursor=pointer]:
+        - /url: /app/library/favorites
+      - link "Progress" [ref=f10e41] [cursor=pointer]:
+        - /url: /app/library/progress
+      - generic [ref=f10e46]: Account
+      - link "Profile" [ref=f10e47] [cursor=pointer]:
+        - /url: /app/account
+      - link "Settings" [ref=f10e52] [cursor=pointer]:
+        - /url: /app/account/settings
+      - link "Subscription" [ref=f10e57] [cursor=pointer]:
+        - /url: /app/account/subscription
+      - link "Referral" [ref=f10e62] [cursor=pointer]:
+        - /url: /app/account/referral
+      - link "Feedback" [ref=f10e69] [cursor=pointer]:
+        - /url: /app/feedback
+  - generic [ref=f10e74]:
+    - banner [ref=f10e75]:
+      - searchbox "Search Quran, Hadith, topics..." [ref=f10e81]
+      - generic [ref=f10e82]:
+        - button "Notifications" [ref=f10e83] [cursor=pointer]
+        - button "Rewards" [ref=f10e88] [cursor=pointer]
+        - link "User avatar initials" [ref=f10e94] [cursor=pointer]:
+          - /url: /app/account
+          - generic "User avatar initials" [ref=f10e95]: AR
+    - main [ref=f10e96]:
+      - heading "Authentication" [level=1] [ref=f10e97]
+      - paragraph [ref=f10e98]: This component demonstrates authentication state.
+      - paragraph [ref=f10e99]: You are not authenticated.
+      - paragraph [ref=f10e100]:
+        - link "Login" [ref=f10e101] [cursor=pointer]:
+          - /url: Account/Login

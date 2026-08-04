@@ -1,0 +1,23 @@
+<div class="bg-white rounded-xl border border-borderlight @(Padded ? "p-5" : "") @AccentClass @(Clickable ? "cursor-pointer transition-shadow hover:shadow-card-hover" : "")"
+     @onclick="OnClick" @attributes="AdditionalAttributes">
+    @ChildContent
+</div>
+
+@code {
+    [Parameter] public bool Clickable { get; set; }
+    [Parameter] public string? Accent { get; set; }
+    [Parameter] public bool Padded { get; set; } = true;
+    [Parameter] public EventCallback OnClick { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string AccentClass => Accent switch
+    {
+        "top-gold" => "border-t-4 border-t-gold",
+        "top-teal" => "border-t-4 border-t-teal",
+        "top-indigo" => "border-t-4 border-t-indigo",
+        "left-gold" => "border-l-4 border-l-gold",
+        "left-teal" => "border-l-4 border-l-teal",
+        _ => ""
+    };
+}

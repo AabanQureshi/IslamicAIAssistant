@@ -24,25 +24,11 @@ public class ErrorHandlerMiddleware
             string errorId = Guid.NewGuid().ToString().ToLower();
             var response = context.Response;
             response.ContentType = "application/json";
-            if (exception.InnerException != null)
-            {
-                while (exception.InnerException != null)
-                {
-                    exception = exception.InnerException;
-                }
-            }
+            response.StatusCode = (int)HttpStatusCode.InternalServerError;
 
-            switch (exception)
-            {
-                default:
-                    response.StatusCode = (int)HttpStatusCode.InternalServerError;
-                    break;
-            }
-
-            _logger.LogError(exception.Message);
-            await response.WriteAsync(exception.Message);
-
-
+            _logger.LogError(exception, "Unhandled exception (errorId: {ErrorId})", errorId);
+            await response.WriteAsync(
+                $"{{\"error\":\"An unexpected error occurred. Please try again later.\",\"errorId\":\"{errorId}\"}}");
         }
     }
 }

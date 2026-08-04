@@ -1,0 +1,133 @@
+using IslamCopilot.Common.Enums;
+using IslamCopilot.Server.Data;
+using IslamCopilot.Server.Data.EF;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+
+namespace IslamCopilot.WebAPI.Infrastructure;
+
+/// <summary>
+/// Idempotent startup seeding: admin role + admin user (dev) and default subscription plans.
+/// Runs in the background at startup so it never blocks first request.
+/// </summary>
+public class StartupSeeder : IHostedService
+{
+    private readonly IServiceScopeFactory _scopeFactory;
+    private readonly IConfiguration _config;
+    private readonly IHostEnvironment _env;
+    private readonly ILogger<StartupSeeder> _logger;
+
+    public StartupSeeder(IServiceScopeFactory scopeFactory, IConfiguration config, IHostEnvironment env, ILogger<StartupSeeder> logger)
+    {
+        _scopeFactory = scopeFactory;
+        _config = config;
+        _env = env;
+        _logger = logger;
+    }
+
+    public Task StartAsync(CancellationToken cancellationToken)
+    {
+        _ = Task.Run(() => SeedAsync(cancellationToken), cancellationToken);
+        return Task.CompletedTask;
+    }
+
+    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+    private async Task SeedAsync(CancellationToken ct)
+    {
+        try
+        {
+            await using var scope = _scopeFactory.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<IDbContextFactory<IslamCopilot.Server.Data.Data.IslamCopilotDbContext>>()
+                .CreateDbContext();
+
+            await SeedPlansAsync(db, ct);
+            await db.DisposeAsync();
+
+            var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+
+            await EnsureRoleAsync(roleManager, "Admin", ct);
+            await EnsureAdminUserAsync(userManager, ct);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Startup seeding failed (non-fatal)");
+        }
+    }
+
+    private static async Task EnsureRoleAsync(RoleManager<IdentityRole> roleManager, string role, CancellationToken ct)
+    {
+        if (!await roleManager.RoleExistsAsync(role))
+            await roleManager.CreateAsync(new IdentityRole(role));
+    }
+
+    private async Task EnsureAdminUserAsync(UserManager<ApplicationUser> userManager, CancellationToken ct)
+    {
+        var email = _config["Admin:Email"];
+        if (string.IsNullOrWhiteSpace(email))
+            return; // no admin configured — skip
+
+        if (await userManager.FindByEmailAsync(email) is not null)
+            return;
+
+        var admin = new ApplicationUser
+        {
+            UserName = email,
+            Email = email,
+            EmailConfirmed = true
+        };
+
+        var password = _config["Admin:Password"];
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            if (_env.IsDevelopment())
+                password = "AdminPass123!";
+            else
+                throw new InvalidOperationException("Admin:Password must be configured in non-development environments.");
+        }
+
+        var create = await userManager.CreateAsync(admin, password);
+        if (!create.Succeeded)
+        {
+            _logger.LogError("Failed to seed admin user: {Errors}",
+                string.Join("; ", create.Errors.Select(e => e.Description)));
+            return;
+        }
+
+        await userManager.AddToRoleAsync(admin, "Admin");
+        _logger.LogInformation("Seeded admin user {Email}", email);
+    }
+
+    private static async Task SeedPlansAsync(
+        IslamCopilot.Server.Data.Data.IslamCopilotDbContext db,
+        CancellationToken ct)
+    {
+        if (await db.Plans.AnyAsync(p => p.Tier == "free" && p.IsActive && !p.IsDeleted, ct))
+            return;
+
+        db.Plans.AddRange(
+            new Plan
+            {
+                Id = "free",
+                Name = "Free",
+                Tier = "free",
+                Price = 0m,
+                BillingPeriod = BillingPeriod.Monthly,
+                CreditsPerPeriod = 100,
+                IsActive = true
+            },
+            new Plan
+            {
+                Id = "premium",
+                Name = "Premium",
+                Tier = "premium",
+                Price = 9.99m,
+                BillingPeriod = BillingPeriod.Monthly,
+                CreditsPerPeriod = 1000,
+                IsActive = true
+            });
+
+        await db.SaveChangesAsync(ct);
+    }
+}

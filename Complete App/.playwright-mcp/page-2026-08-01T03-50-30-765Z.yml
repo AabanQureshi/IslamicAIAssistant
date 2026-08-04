@@ -1,0 +1,235 @@
+- generic [ref=f6e3]:
+  - navigation [ref=f6e4]:
+    - generic [ref=f6e5]:
+      - link "IslamCopilot" [ref=f6e6] [cursor=pointer]:
+        - /url: /
+      - generic [ref=f6e11]:
+        - link "Quran" [ref=f6e12] [cursor=pointer]:
+          - /url: "#quran"
+        - link "Hadith" [ref=f6e13] [cursor=pointer]:
+          - /url: "#features"
+        - link "AI Chat" [ref=f6e14] [cursor=pointer]:
+          - /url: "#chat"
+        - link "Premium" [ref=f6e15] [cursor=pointer]:
+          - /url: "#premium"
+      - button "Start Free" [ref=f6e16] [cursor=pointer]
+  - generic [ref=f6e18]:
+    - generic [ref=f6e19]:
+      - generic [ref=f6e20]: Based on authentic sources
+      - heading "Your Gateway to Islamic Knowledge" [level=1] [ref=f6e23]
+      - paragraph [ref=f6e24]: Quran. Hadith. AI-Powered Answers. Your complete Islamic learning companion with scholarly citations, semantic search, and multi-language support.
+      - generic [ref=f6e25]:
+        - button "Start Free" [ref=f6e26] [cursor=pointer]
+        - link "Explore Quran" [ref=f6e27] [cursor=pointer]:
+          - /url: "#quran"
+      - generic [ref=f6e28]:
+        - generic [ref=f6e29]:
+          - generic [ref=f6e30]: "114"
+          - generic [ref=f6e31]: Surahs
+        - generic [ref=f6e32]:
+          - generic [ref=f6e33]: 40465+
+          - generic [ref=f6e34]: Hadith
+        - generic [ref=f6e35]:
+          - generic [ref=f6e36]: 1+
+          - generic [ref=f6e37]: Tafsir Works
+        - generic [ref=f6e38]:
+          - generic [ref=f6e39]: 99.9%
+          - generic [ref=f6e40]: Citation Accuracy
+    - generic [ref=f6e43]:
+      - generic [ref=f6e44]: IslamCopilot
+      - generic [ref=f6e45]:
+        - generic [ref=f6e46]: What does the Quran say about patience?
+        - generic [ref=f6e49]:
+          - text: "\"Indeed, Allah is with the patient.\" (2:153)"
+          - generic [ref=f6e50]: Surah 2:153
+  - generic [ref=f6e52]:
+    - generic [ref=f6e53]:
+      - paragraph [ref=f6e54]: Comprehensive Platform
+      - heading "All 16 Features at Your Fingertips" [level=2] [ref=f6e55]
+      - paragraph [ref=f6e56]: Access the Quran, authentic Hadith collections, scholarly tafsir, AI-powered answers, bookmarks, progress tracking, achievements, and more.
+    - generic [ref=f6e57]:
+      - generic [ref=f6e58]:
+        - heading "Quran Reader" [level=3] [ref=f6e63]
+        - paragraph [ref=f6e64]: Browse all 114 Surahs with Arabic text, translations, transliteration, and multiple tafsir.
+        - list [ref=f6e65]:
+          - listitem [ref=f6e66]: Ayah-level bookmarks, share, tafsir
+          - listitem [ref=f6e68]: Juz 1-30 + Hizb navigation
+        - generic [ref=f6e70]: القرآن الكريم
+      - generic [ref=f6e71]:
+        - heading "Hadith Library" [level=3] [ref=f6e77]
+        - paragraph [ref=f6e78]: Complete access to all 6 authentic collections with sanad, matn, and grade.
+        - list [ref=f6e79]:
+          - listitem [ref=f6e80]: Sanad + Matn + grade (Sahih/Hasan/Da'if)
+          - listitem [ref=f6e82]: Search across all collections with AI
+        - generic [ref=f6e84]: الحديث الشريف
+      - generic [ref=f6e85]:
+        - heading "AI Chat" [level=3] [ref=f6e89]
+        - paragraph [ref=f6e90]: Ask any Islamic question and get streaming scholarly answers with real citations.
+        - list [ref=f6e91]:
+          - listitem [ref=f6e92]: "Citation pills: Surah X:Y, Bukhari N"
+          - listitem [ref=f6e94]: Typing indicator, suggestion chips
+        - generic [ref=f6e96]: اسأل واستفسر
+      - generic [ref=f6e97]:
+        - heading "Semantic Search" [level=3] [ref=f6e102]
+        - paragraph [ref=f6e103]: Find meaning, not just keywords. Advanced semantic search across Quran, Hadith, and scholarly works.
+        - list [ref=f6e104]:
+          - listitem [ref=f6e105]: Cross-reference Quran, Hadith, and tafsir
+          - listitem [ref=f6e107]: "Premium: advanced filters"
+        - generic [ref=f6e109]: البحث الدلالي
+      - generic [ref=f6e110]:
+        - heading "Bookmarks & Progress" [level=3] [ref=f6e114]
+        - paragraph [ref=f6e115]: Bookmark Quran ayahs, Hadith, and AI conversations. Track reading progress with daily streaks.
+        - list [ref=f6e116]:
+          - listitem [ref=f6e117]: Reading statistics
+          - listitem [ref=f6e119]: Last read position
+        - generic [ref=f6e121]: تقدمك في العلم
+      - generic [ref=f6e122]:
+        - heading "Offline & Multi-Language" [level=3] [ref=f6e127]
+        - paragraph [ref=f6e128]: Full support for English, Arabic, Urdu, and more. Download Surahs and Hadith books for offline reading.
+        - list [ref=f6e129]:
+          - listitem [ref=f6e130]: SQLite offline storage
+          - listitem [ref=f6e132]: Limited offline AI chat
+        - generic [ref=f6e134]: لغات متعددة
+  - generic [ref=f6e136]:
+    - paragraph [ref=f6e137]: Quran Reader
+    - heading "Read & Explore the Holy Quran" [level=2] [ref=f6e138]
+    - paragraph [ref=f6e139]: Access all 114 Surahs with authentic Arabic text, multiple translations, and tafsir from renowned scholars.
+    - generic [ref=f6e140]:
+      - generic [ref=f6e141]:
+        - generic [ref=f6e142]:
+          - generic [ref=f6e143]:
+            - generic [ref=f6e144]: Al-Fatiha
+            - generic [ref=f6e145]: 1 — 7 verses
+          - generic [ref=f6e146]: الفاتحة
+        - generic [ref=f6e147]:
+          - generic [ref=f6e148]:
+            - generic [ref=f6e149]: Al-Baqarah
+            - generic [ref=f6e150]: 2 — 286 verses
+          - generic [ref=f6e151]: البقرة
+        - generic [ref=f6e152]:
+          - generic [ref=f6e153]:
+            - generic [ref=f6e154]: Aal-e-Imran
+            - generic [ref=f6e155]: 3 — 200 verses
+          - generic [ref=f6e156]: آل عمران
+        - generic [ref=f6e157]:
+          - generic [ref=f6e158]:
+            - generic [ref=f6e159]: An-Nisa
+            - generic [ref=f6e160]: 4 — 176 verses
+          - generic [ref=f6e161]: النساء
+        - generic [ref=f6e162]:
+          - generic [ref=f6e163]:
+            - generic [ref=f6e164]: Al-Ma'idah
+            - generic [ref=f6e165]: 5 — 120 verses
+          - generic [ref=f6e166]: المائدة
+        - generic [ref=f6e167]:
+          - generic [ref=f6e168]:
+            - generic [ref=f6e169]: Al-An'am
+            - generic [ref=f6e170]: 6 — 165 verses
+          - generic [ref=f6e171]: الأنعام
+      - generic [ref=f6e172]:
+        - generic [ref=f6e173]: بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+        - generic [ref=f6e174]: الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ
+        - paragraph [ref=f6e175]: In the name of Allah, the Most Gracious, the Most Merciful. All praise is due to Allah, Lord of all worlds — Surah Al-Fatiha (1:1-2)
+        - generic [ref=f6e176]:
+          - generic [ref=f6e177]: Surah Al-Fatiha
+          - generic [ref=f6e178]: Juz 1
+          - generic [ref=f6e179]: Makki
+          - generic [ref=f6e180]: 7 Ayat
+  - generic [ref=f6e182]:
+    - paragraph [ref=f6e183]: How It Works
+    - heading "Three Simple Steps" [level=2] [ref=f6e184]
+    - paragraph [ref=f6e185]: Get cited, verified Islamic knowledge in seconds.
+    - generic [ref=f6e186]:
+      - generic [ref=f6e187]:
+        - generic [ref=f6e188]: "1"
+        - heading "Ask Your Question" [level=3] [ref=f6e189]
+        - paragraph [ref=f6e190]: Type any Islamic question naturally — about Quran, Hadith, fiqh, or daily practice.
+      - generic [ref=f6e191]:
+        - generic [ref=f6e192]: "2"
+        - heading "AI Retrieval" [level=3] [ref=f6e193]
+        - paragraph [ref=f6e194]: Searches Quran, Hadith, and scholarly works with semantic understanding for accurate results.
+      - generic [ref=f6e195]:
+        - generic [ref=f6e196]: "3"
+        - heading "Get Answers" [level=3] [ref=f6e197]
+        - paragraph [ref=f6e198]: Receive cited, verified responses with references to Quran, Hadith, and tafsir.
+  - generic [ref=f6e200]:
+    - generic [ref=f6e201]:
+      - paragraph [ref=f6e202]: AI-Powered
+      - heading "Chat With Islamic Knowledge" [level=2] [ref=f6e203]
+      - paragraph [ref=f6e204]: Ask any question and get scholarly answers with real citations from Quran and authentic Hadith collections.
+    - generic [ref=f6e205]:
+      - generic [ref=f6e206]: IslamCopilot AI Chat
+      - generic [ref=f6e207]:
+        - generic [ref=f6e209]:
+          - text: "Charity (Sadaqah) holds a central place in Islam. The Quran commands: \"O you who have believed, spend from that which We have provided for you\" (Surah Al-Baqarah 2:254)."
+          - generic [ref=f6e210]:
+            - generic [ref=f6e211]: Surah 2:254
+            - generic [ref=f6e212]: Muslim 2588
+        - generic [ref=f6e213]: Tell me about patience in Hadith
+  - generic [ref=f6e216]:
+    - generic [ref=f6e217]:
+      - paragraph [ref=f6e218]: Pricing
+      - heading "Choose Your Plan" [level=2] [ref=f6e219]
+    - generic [ref=f6e220]:
+      - generic [ref=f6e221]:
+        - generic [ref=f6e222]: Free
+        - generic [ref=f6e223]: $0/mo
+        - list [ref=f6e224]:
+          - listitem [ref=f6e225]:
+            - generic [ref=f6e229]: Basic Quran reader with 1 tafsir
+          - listitem [ref=f6e230]:
+            - generic [ref=f6e234]: Hadith library access
+          - listitem [ref=f6e235]:
+            - generic [ref=f6e239]: 10 AI questions / day
+          - listitem [ref=f6e240]:
+            - generic [ref=f6e241]: ✕
+            - generic [ref=f6e242]: Advanced semantic search
+          - listitem [ref=f6e243]:
+            - generic [ref=f6e244]: ✕
+            - generic [ref=f6e245]: Offline mode
+        - button "Current Plan" [disabled]
+      - generic [ref=f6e246]:
+        - generic [ref=f6e247]: Most Popular
+        - generic [ref=f6e248]: Premium
+        - generic [ref=f6e249]: $9/mo
+        - list [ref=f6e250]:
+          - listitem [ref=f6e251]:
+            - generic [ref=f6e255]: Unlimited AI chat
+          - listitem [ref=f6e256]:
+            - generic [ref=f6e260]: "All tafsir: Ibn Kathir, Al-Jalalayn, Al-Sa'di"
+          - listitem [ref=f6e261]:
+            - generic [ref=f6e265]: Advanced semantic search
+          - listitem [ref=f6e266]:
+            - generic [ref=f6e270]: Offline mode
+          - listitem [ref=f6e271]:
+            - generic [ref=f6e275]: Ad-free experience
+        - button "Subscribe Now" [ref=f6e276] [cursor=pointer]
+  - contentinfo [ref=f6e277]:
+    - generic [ref=f6e279]:
+      - generic [ref=f6e280]:
+        - link "IslamCopilot" [ref=f6e281] [cursor=pointer]:
+          - /url: /
+        - paragraph [ref=f6e284]: Your complete Islamic learning companion. Authentic Quran, Hadith, tafsir, and AI-powered answers.
+      - generic [ref=f6e285]:
+        - heading "Platform" [level=4] [ref=f6e286]
+        - link "Quran Reader" [ref=f6e287] [cursor=pointer]:
+          - /url: "#quran"
+        - link "Hadith Library" [ref=f6e288] [cursor=pointer]:
+          - /url: "#features"
+        - link "AI Chat" [ref=f6e289] [cursor=pointer]:
+          - /url: "#chat"
+        - link "Premium" [ref=f6e290] [cursor=pointer]:
+          - /url: "#premium"
+      - generic [ref=f6e291]:
+        - heading "Account" [level=4] [ref=f6e292]
+        - link "Sign In" [ref=f6e293] [cursor=pointer]:
+          - /url: /identity/account/login
+        - link "Register" [ref=f6e294] [cursor=pointer]:
+          - /url: /identity/account/register
+      - generic [ref=f6e295]:
+        - heading "Stay Updated" [level=4] [ref=f6e296]
+        - paragraph [ref=f6e297]: Get weekly Islamic knowledge and product updates.
+        - generic [ref=f6e298]:
+          - textbox "Enter your email" [ref=f6e299]: test@example.com
+          - button "Subscribe" [active] [ref=f6e300] [cursor=pointer]
+    - generic [ref=f6e301]: © 2026 IslamCopilot. All rights reserved.

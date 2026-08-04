@@ -1,0 +1,56 @@
+@page "/app/account"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@rendermode InteractiveServer
+@using IslamCopilot.ServiceContracts.Features.Account
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+@inject IAccountDataService Account
+@inject AuthenticationStateProvider AuthState
+
+<div>
+    <ScreenHeader Title="Profile" Subtitle="Your account and statistics" ShowBack="false" />
+
+    @if (loading)
+    {
+        <LoadingState Rows="3" />
+    }
+    else if (profile is not null)
+    {
+        <div class="flex items-center gap-5 bg-white rounded-xl border border-borderlight p-6 mb-6">
+            <Avatar Initials="@Initials" Size="Avatar.AvatarSize.Xl" />
+            <div>
+                <div class="text-xl font-semibold text-indigo">@profile.Email</div>
+                <div class="text-sm text-charcoal-mid">Member</div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <StatCard Value="@profile.CreditsRemaining.ToString()" Label="Credits" Accent="teal" />
+            <StatCard Value="@profile.TokensUsed30d.ToString()" Label="Tokens (30d)" Accent="gold" />
+            <StatCard Value="@(profile.TwoFactorEnabled ? "On" : "Off")" Label="2FA" Accent="indigo" />
+        </div>
+
+        <div class="flex flex-wrap gap-3">
+            <AppButton Href="/app/account/subscription" Size="AppButton.ButtonSize.Sm">Manage Subscription</AppButton>
+            <AppButton Href="/identity/account/manage" Size="AppButton.ButtonSize.Sm" Variant="AppButton.ButtonVariant.Outline">Account Settings</AppButton>
+        </div>
+    }
+</div>
+
+@code {
+    private AccountProfileModel? profile;
+    private bool loading = true;
+    private string Initials => string.Concat((profile?.Email ?? "U").Split('@')[0].Split(['.', '_']).Select(p => p.Length > 0 ? p[0] : ' ')).ToUpperInvariant();
+
+    protected override async Task OnInitializedAsync()
+    {
+        loading = true;
+        try
+        {
+            var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+            profile = await Account.GetProfileAsync(userId, CancellationToken.None);
+        }
+        catch { }
+        finally { loading = false; }
+    }
+}

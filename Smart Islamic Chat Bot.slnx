@@ -1,4 +1,8 @@
 <Solution>
   <Project Path="ChatBot.Engine/ChatBot.Engine.csproj" />
-  <Project Path="IslamCopilot.Core/IslamCopilot.Core.csproj" Id="0cd50e1f-ea05-4c5d-a397-749d093276fc" />
+  <Project Path="Complete App/IslamCopilot.AI/IslamCopilot.AI.csproj" />
+  <Project Path="Complete App/IslamCopilot.Common/IslamCopilot.Server.Data/IslamCopilot.Server.Data.csproj" />
+  <Project Path="Complete App/IslamCopilot.Base/IslamCopilot.Framework/IslamCopilot.Framework.csproj" />
+  <Project Path="Complete App/IslamCopilot.Common/IslamCopilot.Common/IslamCopilot.Common.csproj" />
+  <Project Path="IslamCopilot.Core.Tests/IslamCopilot.Core.Tests.csproj" />
 </Solution>

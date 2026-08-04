@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IslamCopilot — Your Gateway to Islamic Knowledge</title>
+<meta name="description" content="Quran. Hadith. AI-Powered Answers. Your complete Islamic learning companion with semantic search, multi-language support, and scholarly citations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET & BASE ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:'Inter',-apple-system,sans-serif;background:var(--sand);color:var(--charcoal);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+img{max-width:100%;display:block}
+a{text-decoration:none;color:inherit}
+ul{list-style:none}
+button{cursor:pointer;font-family:inherit}
+input,button{border:none;outline:none}
+
+/* ===== LANDING COLOR SYSTEM (Indigo/Teal/Gold) ===== */
+:root{
+--indigo-deep:#1A1F3D;
+--indigo-mid:#2D3361;
+--teal:#1B7A6E;
+--teal-light:#2AA88A;
+--gold:#C9A84C;
+--gold-light:#E8D08A;
+--sand:#F5F0E8;
+--sand-light:#FAF7F2;
+--charcoal:#1A1A2E;
+--charcoal-mid:#4A4A5A;
+--charcoal-light:#8A8A9A;
+--white:#FFFFFF;
+--border-light:#E8E4DE;
+--success:#2D8A6E;
+--error:#B44A4A;
+--grad-primary:linear-gradient(135deg,#1A1F3D,#2D3361);
+--grad-accent:linear-gradient(135deg,#1B7A6E,#2AA88A);
+--grad-gold:linear-gradient(135deg,#C9A84C,#E8D08A);
+--grad-hero:linear-gradient(160deg,#1A1F3D 0%,#1B7A6E 50%,#1A1F3D 100%);
+--font-display:'Playfair Display',Georgia,serif;
+--font-body:'Inter',-apple-system,sans-serif;
+--font-arabic:'Noto Naskh Arabic','Amiri',serif;
+--font-mono:'JetBrains Mono',monospace;
+--max-w:1200px;
+--nav-h:72px;
+--shadow-sm:0 1px 3px rgba(26,26,46,0.08);
+--shadow-md:0 4px 16px rgba(26,26,46,0.10);
+--shadow-lg:0 12px 40px rgba(26,26,46,0.14);
+--shadow-glow:0 0 24px rgba(42,168,138,0.30);
+--radius-sm:8px;
+--radius-md:12px;
+--radius-lg:20px;
+--radius-xl:28px;
+}
+
+/* ===== UTILITY ===== */
+.container{width:100%;max-width:var(--max-w);margin:0 auto;padding:0 24px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+.section{padding:96px 0}
+.section-label{font-size:clamp(0.75rem,0.7rem+0.25vw,0.875rem);font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--teal);margin-bottom:12px}
+.section-title{font-family:var(--font-display);font-size:clamp(1.75rem,1.25rem+2.5vw,3rem);font-weight:700;color:var(--indigo-deep);line-height:1.2;margin-bottom:16px}
+.section-sub{font-size:clamp(1rem,0.9rem+0.5vw,1.125rem);color:var(--charcoal-mid);max-width:640px;line-height:1.7}
+
+/* ===== LANDING ANIMATIONS ===== */
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideLeft{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideRight{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+@keyframes rotateStar{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 12px rgba(42,168,138,0.3)}50%{box-shadow:0 0 28px rgba(42,168,138,0.55)}}
+@keyframes bounceDot{0%,80%,100%{transform:scale(0.6);opacity:0.3}40%{transform:scale(1);opacity:1}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes starFade{0%,100%{opacity:0.08}50%{opacity:0.2}}
+@keyframes unlockPop{0%{transform:scale(0);opacity:0}60%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes streakFlame{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+
+.reveal{opacity:0;transform:translateY(24px);transition:opacity 0.7s cubic-bezier(0.25,0.46,0.45,0.94),transform 0.7s cubic-bezier(0.25,0.46,0.45,0.94)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:0.08s}
+.reveal-delay-2{transition-delay:0.16s}
+.reveal-delay-3{transition-delay:0.24s}
+.reveal-delay-4{transition-delay:0.32s}
+.reveal-delay-5{transition-delay:0.40s}
+.reveal-delay-6{transition-delay:0.48s}
+
+@media(prefers-reduced-motion:reduce){
+*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}
+.reveal{opacity:1;transform:none}
+}
+
+/* ===== NAVBAR ===== */
+.navbar{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:1000;background:rgba(26,31,61,0.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,0.06);transition:background 0.3s}
+.navbar.scrolled{background:rgba(26,31,61,0.98)}
+.navbar .container{display:flex;align-items:center;justify-content:space-between;height:100%}
+.nav-logo{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-size:1.35rem;font-weight:700;color:var(--white)}
+.nav-logo svg{flex-shrink:0}
+.nav-logo span{background:var(--grad-gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nav-links{display:flex;align-items:center;gap:32px}
+.nav-links a{font-size:0.9rem;font-weight:500;color:rgba(255,255,255,0.78);transition:color 0.2s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:var(--grad-accent);transition:width 0.3s}
+.nav-links a:hover{color:var(--white)}
+.nav-links a:hover::after{width:100%}
+.nav-cta{background:var(--grad-accent);color:var(--white);padding:10px 24px;border-radius:var(--radius-sm);font-weight:600;font-size:0.9rem;transition:transform 0.2s,box-shadow 0.2s}
+.nav-cta:hover{transform:scale(1.03);box-shadow:var(--shadow-glow)}
+.hamburger{display:none;flex-direction:column;gap:5px;background:none;padding:4px}
+.hamburger span{display:block;width:24px;height:2px;background:var(--white);border-radius:2px;transition:all 0.3s}
+.hamburger.active span:nth-child(1){transform:rotate(45deg) translate(5px,5px)}
+.hamburger.active span:nth-child(2){opacity:0}
+.hamburger.active span:nth-child(3){transform:rotate(-45deg) translate(5px,-5px)}
+
+/* ===== HERO ===== */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;background:var(--grad-hero);padding:120px 0 80px}
+.hero-particles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.hero-star{position:absolute;opacity:0.07}
+.hero-star svg{animation:rotateStar 20s linear infinite;width:clamp(60px,10vw,140px);height:clamp(60px,10vw,140px)}
+.hero-star:nth-child(1){top:5%;left:8%}
+.hero-star:nth-child(2){top:20%;right:12%;animation-duration:28s;opacity:0.05}
+.hero-star:nth-child(3){bottom:25%;left:55%;animation-duration:24s}
+.hero-star:nth-child(4){bottom:10%;right:25%;animation-duration:32s;opacity:0.04}
+.hero-star.pulse{animation:starFade 4s ease-in-out infinite}
+
+.hero .container{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+.hero-content{animation:fadeUp 0.8s ease-out}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(42,168,138,0.15);border:1px solid rgba(42,168,138,0.25);padding:6px 16px;border-radius:100px;font-size:0.8rem;font-weight:500;color:var(--gold-light);margin-bottom:24px}
+.hero-badge svg{flex-shrink:0}
+.hero h1{font-family:var(--font-display);font-size:clamp(2rem,1.2rem+4vw,3.75rem);font-weight:800;color:var(--white);line-height:1.12;margin-bottom:20px}
+.hero h1 .gold{background:var(--grad-gold);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{font-size:clamp(1rem,0.9rem+0.5vw,1.2rem);color:rgba(255,255,255,0.72);line-height:1.7;margin-bottom:36px;max-width:540px}
+.hero-btns{display:flex;gap:16px;flex-wrap:wrap}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;background:var(--grad-accent);color:var(--white);padding:14px 32px;border-radius:var(--radius-sm);font-weight:600;font-size:1rem;transition:transform 0.2s,box-shadow 0.3s;box-shadow:0 4px 20px rgba(42,168,138,0.35)}
+.btn-primary:hover{transform:scale(1.03);box-shadow:0 6px 28px rgba(42,168,138,0.5)}
+.btn-outline{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--white);padding:14px 32px;border-radius:var(--radius-sm);font-weight:600;font-size:1rem;border:2px solid rgba(255,255,255,0.25);transition:all 0.2s}
+.btn-outline:hover{background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.45)}
+.btn-gold{display:inline-flex;align-items:center;gap:8px;background:var(--grad-gold);color:var(--indigo-deep);padding:14px 32px;border-radius:var(--radius-sm);font-weight:700;font-size:1rem;transition:transform 0.2s,box-shadow 0.3s;box-shadow:0 4px 20px rgba(201,168,76,0.35)}
+.btn-gold:hover{transform:scale(1.03);box-shadow:0 6px 28px rgba(201,168,76,0.5)}
+
+.hero-stats{display:flex;gap:32px;margin-top:48px;padding-top:32px;border-top:1px solid rgba(255,255,255,0.08)}
+.stat-item{text-align:left}
+.stat-num{font-family:var(--font-display);font-size:clamp(1.4rem,1rem+2vw,2.2rem);font-weight:700;color:var(--white);line-height:1}
+.stat-label{font-size:0.8rem;color:rgba(255,255,255,0.55);margin-top:4px}
+
+.hero-visual{display:flex;justify-content:center;align-items:center;animation:fadeUp 0.8s ease-out 0.25s both}
+.phone-mock{width:clamp(240px,20vw,320px);background:linear-gradient(145deg,#1E2246,#2D3361);border-radius:36px;padding:12px;box-shadow:0 24px 64px rgba(0,0,0,0.4),0 0 0 1px rgba(255,255,255,0.08);position:relative}
+.phone-notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:24px;background:var(--indigo-deep);border-radius:0 0 16px 16px;z-index:2}
+.phone-screen{background:var(--sand-light);border-radius:28px;overflow:hidden;min-height:480px}
+.phone-header{background:var(--indigo-deep);padding:16px 16px 12px;color:var(--white);font-size:0.8rem;font-weight:600;display:flex;align-items:center;gap:8px}
+.phone-header .back-dot{width:8px;height:8px;border-radius:50%;background:var(--teal-light)}
+.phone-body{padding:16px}
+.chat-msg{display:flex;gap:8px;margin-bottom:12px;animation:fadeIn 0.4s ease-out}
+.chat-msg.user{justify-content:flex-end}
+.chat-msg.user .bubble{background:var(--teal);color:var(--white);border-radius:16px 16px 4px 16px;padding:10px 14px;max-width:80%;font-size:0.78rem;line-height:1.5}
+.chat-msg.ai .bubble{background:var(--white);border:1px solid var(--border-light);border-radius:16px 16px 16px 4px;padding:10px 14px;max-width:88%;font-size:0.78rem;line-height:1.5;color:var(--charcoal);border-left:3px solid var(--teal)}
+.chat-msg.ai .bubble .citation{display:inline-block;background:var(--gold-light);color:var(--indigo-deep);font-size:0.65rem;font-weight:600;padding:2px 8px;border-radius:100px;margin-top:6px}
+.chat-suggestions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chat-suggestions span{background:var(--sand);border:1px solid var(--border-light);padding:6px 12px;border-radius:100px;font-size:0.7rem;color:var(--charcoal-mid);white-space:nowrap}
+
+.typing-indicator{display:flex;align-items:center;gap:4px;padding:10px 14px;background:var(--white);border:1px solid var(--border-light);border-radius:16px 16px 16px 4px;border-left:3px solid var(--teal);width:fit-content;margin-bottom:12px}
+.typing-indicator span{width:6px;height:6px;border-radius:50%;background:var(--charcoal-light);display:inline-block;animation:bounceDot 1.4s ease-in-out infinite}
+.typing-indicator span:nth-child(2){animation-delay:0.2s}
+.typing-indicator span:nth-child(3){animation-delay:0.4s}
+
+/* ===== FEATURES ===== */
+.features{background:var(--sand-light)}
+.features-header{text-align:center;margin-bottom:64px}
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.feature-card{background:var(--white);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:36px 28px;transition:transform 0.35s cubic-bezier(0.25,0.46,0.45,0.94),box-shadow 0.35s ease}
+.feature-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.feature-icon{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--sand);margin-bottom:20px}
+.feature-card h3{font-size:1.15rem;font-weight:700;color:var(--indigo-deep);margin-bottom:10px}
+.feature-card p{font-size:0.9rem;color:var(--charcoal-mid);line-height:1.65}
+.feature-card .arabic{font-family:var(--font-arabic);font-size:0.85rem;color:var(--charcoal-light);margin-top:12px;direction:rtl}
+.feature-list{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.feature-list li{font-size:0.82rem;color:var(--charcoal-mid);display:flex;align-items:center;gap:6px}
+.feature-list li svg{flex-shrink:0}
+
+/* ===== HOW IT WORKS ===== */
+.how-works{background:var(--white)}
+.how-header{text-align:center;margin-bottom:64px}
+.timeline{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;position:relative}
+.timeline::before{content:'';position:absolute;top:48px;left:16%;right:16%;height:2px;background:linear-gradient(90deg,var(--teal),var(--gold),var(--teal));opacity:0.3}
+.step{text-align:center;position:relative}
+.step-num{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;font-family:var(--font-display);font-size:1.3rem;font-weight:700;color:var(--white);position:relative;z-index:2}
+.step-num.s1{background:var(--grad-accent);box-shadow:0 4px 16px rgba(27,122,110,0.3)}
+.step-num.s2{background:var(--grad-primary);box-shadow:0 4px 16px rgba(26,31,61,0.3)}
+.step-num.s3{background:var(--grad-gold);color:var(--indigo-deep);box-shadow:0 4px 16px rgba(201,168,76,0.3)}
+.step h3{font-size:1.15rem;font-weight:700;color:var(--indigo-deep);margin-bottom:8px}
+.step p{font-size:0.9rem;color:var(--charcoal-mid);line-height:1.65;max-width:300px;margin:0 auto}
+
+/* ===== QURAN PREVIEW ===== */
+.quran-preview{background:var(--grad-primary);color:var(--white);position:relative;overflow:hidden}
+.quran-preview::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 2l7.4 14.8L54 19.6l-12 11.7L44.8 48 30 39.8 15.2 48 18 31.3 6 19.6l16.6-2.8z' fill='rgba(255,255,255,0.03)'/%3E%3C/svg%3E");opacity:0.4}
+.quran-preview .container{position:relative;z-index:2}
+.quran-preview .section-label{color:var(--gold-light)}
+.quran-preview .section-title{color:var(--white)}
+.quran-preview .section-sub{color:rgba(255,255,255,0.65)}
+.mockup-glass{background:rgba(255,255,255,0.06);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.10);border-radius:var(--radius-xl);overflow:hidden;margin-top:48px;display:grid;grid-template-columns:280px 1fr;max-height:520px}
+.surah-sidebar{padding:20px;border-right:1px solid rgba(255,255,255,0.08);overflow-y:auto}
+.surah-sidebar::-webkit-scrollbar{width:4px}
+.surah-sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.15);border-radius:4px}
+.surah-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:8px;cursor:pointer;transition:background 0.2s;font-size:0.82rem}
+.surah-item:hover{background:rgba(255,255,255,0.08)}
+.surah-item.active{background:rgba(42,168,138,0.2);border-left:3px solid var(--teal-light)}
+.surah-item .name-en{color:rgba(255,255,255,0.75)}
+.surah-item .name-ar{font-family:var(--font-arabic);font-size:0.9rem;color:var(--gold-light)}
+.surah-item .meta{font-size:0.7rem;color:rgba(255,255,255,0.4)}
+.ayah-display{padding:32px}
+.ayah-arabic{font-family:var(--font-arabic);font-size:clamp(1.4rem,1rem+2vw,2rem);line-height:1.8;direction:rtl;color:var(--white);margin-bottom:16px}
+.ayah-trans{font-size:0.9rem;color:rgba(255,255,255,0.72);line-height:1.7;margin-bottom:20px}
+.ayah-meta{display:flex;gap:12px;flex-wrap:wrap}
+.ayah-meta span{background:rgba(255,255,255,0.08);padding:6px 14px;border-radius:100px;font-size:0.75rem;color:rgba(255,255,255,0.6);border:1px solid rgba(255,255,255,0.06)}
+.juz-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.06)}
+.juz-pills span{background:rgba(255,255,255,0.06);padding:5px 14px;border-radius:100px;font-size:0.72rem;color:rgba(255,255,255,0.5);border:1px solid rgba(255,255,255,0.05);cursor:pointer;transition:all 0.2s}
+.juz-pills span:hover{background:rgba(42,168,138,0.2);color:var(--teal-light)}
+
+/* ===== AI CHAT PREVIEW ===== */
+.chat-preview{background:var(--sand-light)}
+.chat-preview-header{text-align:center;margin-bottom:64px}
+.chat-mockup{max-width:720px;margin:0 auto;background:var(--white);border:1px solid var(--border-light);border-radius:var(--radius-xl);overflow:hidden;box-shadow:var(--shadow-md)}
+.chat-mockup-header{background:var(--indigo-deep);padding:16px 24px;display:flex;align-items:center;gap:12px}
+.chat-mockup-header .dot-group{display:flex;gap:6px}
+.chat-mockup-header .dot{width:10px;height:10px;border-radius:50%}
+.chat-mockup-header .dot.r{background:#EC6B5E}
+.chat-mockup-header .dot.y{background:#F5BD4F}
+.chat-mockup-header .dot.g{background:#61C454}
+.chat-mockup-header .title{font-size:0.82rem;font-weight:600;color:rgba(255,255,255,0.8)}
+.chat-mockup-body{padding:24px;max-height:420px;overflow-y:auto}
+.chat-mockup-body .message{margin-bottom:16px;display:flex}
+.chat-mockup-body .message.user{justify-content:flex-end}
+.chat-mockup-body .message.ai{justify-content:flex-start}
+.chat-mockup-body .message .b{max-width:78%;padding:12px 18px;font-size:0.88rem;line-height:1.6}
+.chat-mockup-body .message.user .b{background:var(--teal);color:var(--white);border-radius:18px 18px 4px 18px}
+.chat-mockup-body .message.ai .b{background:var(--sand);border-left:3px solid var(--teal);border-radius:18px 18px 18px 4px;color:var(--charcoal)}
+.chat-citation{display:inline-flex;align-items:center;gap:4px;background:var(--gold-light);color:var(--indigo-deep);font-size:0.7rem;font-weight:600;padding:2px 10px;border-radius:100px;margin:4px 4px 0 0}
+.chat-suggestions-row{display:flex;flex-wrap:wrap;gap:8px;padding:16px 24px;border-top:1px solid var(--border-light)}
+.chat-suggestions-row span{background:var(--sand);border:1px solid var(--border-light);padding:8px 16px;border-radius:100px;font-size:0.82rem;color:var(--charcoal-mid);cursor:pointer;transition:all 0.2s}
+.chat-suggestions-row span:hover{background:var(--teal);color:var(--white);border-color:var(--teal)}
+
+/* ===== ACHIEVEMENTS & REWARDS ===== */
+.achievements{background:var(--white);position:relative;overflow:hidden}
+.achievements-header{text-align:center;margin-bottom:64px}
+.achievements-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.achievement-card{background:var(--sand-light);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:28px 24px;text-align:center;transition:transform 0.3s,box-shadow 0.3s;position:relative}
+.achievement-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.achievement-icon{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:1.4rem}
+.achievement-icon.teal{background:rgba(27,122,110,0.1)}
+.achievement-icon.gold{background:rgba(201,168,76,0.12)}
+.achievement-icon.indigo{background:rgba(26,31,61,0.08)}
+.achievement-card h3{font-size:1rem;font-weight:700;color:var(--indigo-deep);margin-bottom:4px}
+.achievement-card p{font-size:0.82rem;color:var(--charcoal-mid);line-height:1.5}
+.achievement-progress{margin-top:16px;height:6px;background:var(--border-light);border-radius:3px;overflow:hidden}
+.achievement-progress .bar{height:100%;border-radius:3px;transition:width 1s ease}
+.achievement-progress .bar.teal{background:var(--grad-accent)}
+.achievement-progress .bar.gold{background:var(--grad-gold)}
+.achievement-badge{position:absolute;top:12px;right:12px;background:var(--grad-gold);color:var(--indigo-deep);font-size:0.65rem;font-weight:700;padding:3px 10px;border-radius:100px;letter-spacing:0.03em}
+.streak-display{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:36px;padding:20px;background:var(--sand);border-radius:var(--radius-lg);max-width:480px;margin-left:auto;margin-right:auto}
+.streak-display .fire{font-size:1.5rem}
+.streak-display .count{font-family:var(--font-display);font-size:1.8rem;font-weight:700;color:var(--indigo-deep)}
+.streak-display .label{font-size:0.85rem;color:var(--charcoal-mid)}
+
+/* ===== PREMIUM ===== */
+.premium{background:var(--white)}
+.premium-header{text-align:center;margin-bottom:64px}
+.pricing-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;max-width:900px;margin:0 auto}
+.pricing-card{background:var(--sand-light);border:1px solid var(--border-light);border-radius:var(--radius-lg);padding:40px 32px;position:relative;transition:transform 0.35s,box-shadow 0.35s}
+.pricing-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.pricing-card.featured{background:linear-gradient(160deg,var(--sand-light),rgba(201,168,76,0.06));border-color:var(--gold);border-width:2px;box-shadow:0 0 0 1px var(--gold-light)}
+.pricing-card.featured:hover{box-shadow:0 8px 32px rgba(201,168,76,0.2)}
+.pricing-badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--grad-gold);color:var(--indigo-deep);font-size:0.72rem;font-weight:700;padding:4px 16px;border-radius:100px;letter-spacing:0.04em}
+.pricing-name{font-family:var(--font-display);font-size:1.5rem;font-weight:700;color:var(--indigo-deep);margin-bottom:6px}
+.pricing-desc{font-size:0.88rem;color:var(--charcoal-mid);margin-bottom:24px}
+.pricing-price{font-size:2.5rem;font-weight:800;color:var(--indigo-deep)}
+.pricing-price span{font-size:1rem;font-weight:400;color:var(--charcoal-mid)}
+.pricing-features{list-style:none;margin:24px 0 32px;display:flex;flex-direction:column;gap:12px}
+.pricing-features li{display:flex;align-items:center;gap:10px;font-size:0.88rem;color:var(--charcoal);line-height:1.4}
+.pricing-features li .check{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pricing-features li .check.teal{background:rgba(27,122,110,0.12);color:var(--teal)}
+.pricing-features li .check.gold{background:rgba(201,168,76,0.15);color:var(--gold)}
+.pricing-features li .cross{color:var(--charcoal-light);font-size:0.7rem;width:20px;text-align:center;flex-shrink:0}
+.pricing-card .btn-primary{width:100%;justify-content:center}
+.pricing-card.featured .btn-primary{background:var(--grad-gold);color:var(--indigo-deep);box-shadow:0 4px 20px rgba(201,168,76,0.35)}
+
+/* ===== TESTIMONIALS ===== */
+.testimonials{background:var(--sand)}
+.testimonials-header{text-align:center;margin-bottom:64px}
+.testimonial-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.testimonial-card{background:rgba(255,255,255,0.75);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.6);border-radius:var(--radius-lg);padding:32px 28px;transition:transform 0.3s,box-shadow 0.3s}
+.testimonial-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.testimonial-card .stars{display:flex;gap:3px;margin-bottom:16px}
+.testimonial-card blockquote{font-size:0.9rem;color:var(--charcoal);line-height:1.7;font-style:italic;margin-bottom:20px}
+.testimonial-card .author{display:flex;align-items:center;gap:12px}
+.testimonial-card .author .avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.85rem;color:var(--white)}
+.testimonial-card .author .info .name{font-size:0.88rem;font-weight:600;color:var(--indigo-deep)}
+.testimonial-card .author .info .role{font-size:0.75rem;color:var(--charcoal-mid)}
+.avatar.a1{background:var(--grad-accent)}
+.avatar.a2{background:var(--grad-primary)}
+.avatar.a3{background:var(--grad-gold);color:var(--indigo-deep)}
+
+/* ===== FOOTER ===== */
+.footer{background:var(--indigo-deep);color:rgba(255,255,255,0.7);padding:72px 0 0}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:48px;padding-bottom:48px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.footer-brand .nav-logo{margin-bottom:16px}
+.footer-brand p{font-size:0.85rem;line-height:1.7;max-width:320px}
+.footer-col h4{font-size:0.9rem;font-weight:600;color:var(--white);margin-bottom:16px}
+.footer-col a{display:block;font-size:0.85rem;color:rgba(255,255,255,0.6);padding:4px 0;transition:color 0.2s}
+.footer-col a:hover{color:var(--gold-light)}
+.footer-newsletter p{font-size:0.85rem;margin-bottom:12px}
+.footer-newsletter form{display:flex;gap:8px}
+.footer-newsletter input{flex:1;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);padding:12px 16px;border-radius:var(--radius-sm);font-size:0.85rem;color:var(--white);transition:border 0.2s}
+.footer-newsletter input::placeholder{color:rgba(255,255,255,0.35)}
+.footer-newsletter input:focus{border-color:var(--gold)}
+.footer-newsletter button{background:var(--grad-gold);color:var(--indigo-deep);padding:12px 20px;border-radius:var(--radius-sm);font-weight:600;font-size:0.85rem;white-space:nowrap;transition:transform 0.2s}
+.footer-newsletter button:hover{transform:scale(1.03)}
+.footer-bottom{display:flex;justify-content:space-between;align-items:center;padding:24px 0;font-size:0.8rem;color:rgba(255,255,255,0.4)}
+.footer-bottom .store-badges{display:flex;gap:12px}
+.store-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);padding:8px 16px;border-radius:var(--radius-sm);transition:background 0.2s;color:var(--white);font-size:0.7rem;font-weight:500}
+.store-badge:hover{background:rgba(255,255,255,0.14)}
+.store-badge .store-label{display:flex;flex-direction:column;line-height:1.2}
+.store-badge .store-label small{font-size:0.6rem;color:rgba(255,255,255,0.5);font-weight:400}
+
+/* ===== ONBOARDING MODAL — EMERALD/GOLD ===== */
+.modal-onboard-overlay{position:fixed;inset:0;z-index:2000;background:#064E3B;display:none;align-items:center;justify-content:center}
+.modal-onboard-overlay.open{display:flex}
+.modal-onboard{width:100%;max-width:520px;padding:40px 32px 32px;display:flex;flex-direction:column;align-items:center}
+.modal-onboard .progress-dots{display:flex;gap:8px;margin:32px 0 20px;justify-content:center}
+.modal-onboard .dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.15);transition:all 350ms;cursor:pointer}
+.modal-onboard .dot.active{width:36px;border-radius:6px;background:linear-gradient(135deg,#C9A84C,#E8D08A)}
+.modal-onboard .dot.filled{background:linear-gradient(135deg,#C9A84C,#E8D08A)}
+.modal-onboard .step{display:none;flex-direction:column;align-items:center;width:100%;animation:slideIn 350ms ease-out both}
+.modal-onboard .step.active{display:flex}
+
+@keyframes slideIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+@keyframes starPulse{0%,100%{opacity:0.6;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
+@keyframes drawCheck{to{stroke-dashoffset:0}}
+@keyframes confettiFall{0%{transform:translateY(-10px) rotate(0deg);opacity:1}100%{transform:translateY(80px) rotate(720deg);opacity:0}}
+
+.modal-onboard .step-title{font-family:var(--font-display);font-size:clamp(28px,4vw,36px);font-weight:700;text-align:center;margin-bottom:8px;background:linear-gradient(135deg,#C9A84C,#E8D08A);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.modal-onboard .step-sub{font-size:15px;color:rgba(255,255,255,0.65);text-align:center;line-height:1.6;margin-bottom:32px;max-width:400px}
+.modal-onboard .btn-gold{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#C9A84C,#E8D08A);color:#1A1A2E;border:none;border-radius:12px;padding:15px 32px;font-size:16px;font-weight:700;cursor:pointer;transition:all 200ms;width:100%;max-width:320px;min-height:52px}
+.modal-onboard .btn-gold:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(201,168,76,0.35)}
+.modal-onboard .btn-gold:disabled{opacity:0.4;cursor:not-allowed;animation:none;transform:none}
+.modal-onboard .back-link{color:rgba(255,255,255,0.35);font-size:13px;text-decoration:none;cursor:pointer;transition:color 0.2s}
+.modal-onboard .back-link:hover{color:#C9A84C}
+.modal-onboard .gold-link{color:#C9A84C;text-decoration:none;font-weight:600}
+.modal-onboard .gold-link:hover{color:#E8D08A}
+
+/* Welcome step */
+.welcome-star{width:100px;height:100px;margin-bottom:24px}
+.welcome-star svg{width:100%;height:100%;filter:drop-shadow(0 0 30px rgba(201,168,76,0.3))}
+.welcome-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.2);border-radius:20px;padding:6px 16px;font-size:12px;font-weight:500;color:#C9A84C;margin-bottom:16px}
+.welcome-features{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:32px}
+.welcome-feat{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.06);border-radius:20px;padding:8px 16px;font-size:12px;color:rgba(255,255,255,0.6)}
+
+/* Language step */
+.lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:400px;margin-bottom:24px}
+.lang-card{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,0.04);border:1.5px solid rgba(255,255,255,0.08);border-radius:12px;padding:14px;cursor:pointer;transition:all 200ms}
+.lang-card:hover{border-color:rgba(201,168,76,0.3);background:rgba(201,168,76,0.05)}
+.lang-card.selected{border-color:#C9A84C;background:rgba(201,168,76,0.1)}
+.lang-flag{font-size:28px;line-height:1}
+.lang-name{font-size:14px;font-weight:600;color:#fff}
+.lang-native{font-size:16px;font-family:'Noto Naskh Arabic','Amiri',serif;color:#C9A84C}
+.lang-check{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;margin-left:auto;flex-shrink:0;transition:all 200ms}
+.lang-card.selected .lang-check{border-color:#C9A84C;background:linear-gradient(135deg,#C9A84C,#E8D08A)}
+.lang-card.selected .lang-check::after{content:'✓';color:#1A1A2E;font-size:11px;font-weight:700}
+
+/* Interests step */
+.interest-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:400px;margin-bottom:16px}
+.interest-card{background:rgba(255,255,255,0.04);border:1.5px solid rgba(255,255,255,0.08);border-radius:12px;padding:20px 16px;text-align:center;cursor:pointer;transition:all 200ms}
+.interest-card:hover{border-color:rgba(201,168,76,0.3)}
+.interest-card.selected{border-color:#C9A84C;background:rgba(201,168,76,0.08)}
+.interest-icon{width:40px;height:40px;margin:0 auto 10px;background:rgba(201,168,76,0.1);border-radius:12px;display:flex;align-items:center;justify-content:center}
+.interest-icon svg{width:20px;height:20px;stroke:#C9A84C;fill:none;stroke-width:2}
+.interest-card h4{font-size:13px;font-weight:600;color:#fff;margin-bottom:3px}
+.interest-card p{font-size:11px;color:rgba(255,255,255,0.45)}
+.helper-text{font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:16px}
+
+/* Level step */
+.level-grid{display:flex;flex-direction:column;gap:12px;width:100%;max-width:400px;margin-bottom:24px}
+.level-card{display:flex;align-items:center;gap:16px;background:rgba(255,255,255,0.04);border:1.5px solid rgba(255,255,255,0.08);border-radius:12px;padding:18px;cursor:pointer;transition:all 200ms}
+.level-card:hover{border-color:rgba(201,168,76,0.3)}
+.level-card.selected{border-color:#C9A84C;background:rgba(201,168,76,0.1)}
+.level-icon{font-size:32px;line-height:1;width:40px;text-align:center}
+.level-info h4{font-size:15px;font-weight:600;color:#fff;margin-bottom:2px}
+.level-info p{font-size:12px;color:rgba(255,255,255,0.5);line-height:1.4}
+
+/* Complete step */
+.complete-check{width:80px;height:80px;margin-bottom:20px;position:relative}
+.complete-check svg{width:100%;height:100%}
+.complete-check .check-circle{stroke:#C9A84C;fill:none;stroke-width:3}
+.complete-check .check-mark{stroke:#C9A84C;fill:none;stroke-width:3;stroke-dasharray:50;stroke-dashoffset:50;animation:drawCheck 0.6s ease 0.2s forwards}
+.summary-card{background:rgba(255,255,255,0.06);border:1px solid rgba(201,168,76,0.15);border-radius:20px;padding:24px;width:100%;max-width:400px;margin-bottom:24px}
+.summary-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.summary-row:last-child{border-bottom:none}
+.summary-label{font-size:13px;color:rgba(255,255,255,0.5)}
+.summary-value{font-size:13px;font-weight:600;color:#C9A84C;display:flex;gap:4px;flex-wrap:wrap}
+.summary-tag{background:rgba(201,168,76,0.1);padding:2px 8px;border-radius:4px;font-size:11px}
+
+/* Confetti */
+.confetti-container{position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:9999}
+.confetti-piece{position:absolute;width:8px;height:8px;border-radius:2px;top:-10px;animation:confettiFall 2s ease-in forwards}
+
+/* Loading state */
+.btn-loading{position:relative;color:transparent!important}
+.btn-loading::after{content:'';position:absolute;width:20px;height:20px;border:2px solid #1A1A2E;border-top-color:transparent;border-radius:50%;animation:spinSlow 0.6s linear infinite}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1024px){
+.features-grid{grid-template-columns:repeat(2,1fr)}
+.mockup-glass{grid-template-columns:1fr;max-height:none}
+.surah-sidebar{max-height:200px;border-right:none;border-bottom:1px solid rgba(255,255,255,0.08)}
+.testimonial-grid{grid-template-columns:repeat(2,1fr)}
+.footer-grid{grid-template-columns:1fr 1fr}
+.achievements-grid{grid-template-columns:repeat(2,1fr)}
+}
+
+@media(max-width:900px){
+.hero .container{grid-template-columns:1fr;text-align:center}
+.hero p{margin:0 auto 36px}
+.hero-btns{justify-content:center}
+.hero-stats{justify-content:center}
+.hero-visual{display:none}
+.timeline{grid-template-columns:1fr;gap:48px}
+.timeline::before{display:none}
+.pricing-grid{grid-template-columns:1fr;max-width:480px}
+}
+
+@media(max-width:768px){
+.section{padding:64px 0}
+.features-grid{grid-template-columns:1fr;max-width:480px;margin:0 auto}
+.testimonial-grid{grid-template-columns:1fr;max-width:480px;margin:0 auto}
+.footer-grid{grid-template-columns:1fr;gap:32px}
+.footer-bottom{flex-direction:column;gap:16px;text-align:center}
+.nav-links{display:none;position:absolute;top:var(--nav-h);left:0;right:0;background:var(--indigo-deep);flex-direction:column;padding:24px;gap:16px;border-bottom:1px solid rgba(255,255,255,0.06)}
+.nav-links.open{display:flex}
+.hamburger{display:flex}
+.level-grid{flex-direction:column;align-items:center}
+.footer-newsletter form{flex-direction:column}
+.footer-bottom .store-badges{justify-content:center;flex-wrap:wrap}
+.achievements-grid{grid-template-columns:1fr;max-width:480px;margin:0 auto}
+}
+
+@media(max-width:480px){
+.hero-stats{flex-direction:column;gap:16px;align-items:center}
+.stat-item{text-align:center}
+.lang-grid{grid-template-columns:1fr}
+.interest-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar" id="navbar" role="navigation" aria-label="Main navigation">
+  <div class="container">
+    <a href="#" class="nav-logo" aria-label="IslamCopilot home">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16 2l3.7 7.4L28 11.6l-6 5.8L23.8 28 16 22.8 8.2 28 10 17.4l-6-5.8 8.3-1.4L16 2z" fill="url(#g1)"/>
+        <defs><linearGradient id="g1" x1="6" y1="2" x2="28" y2="28" gradientUnits="userSpaceOnUse"><stop stop-color="#1B7A6E"/><stop offset="1" stop-color="#C9A84C"/></linearGradient></defs>
+      </svg>
+      <span>IslamCopilot</span>
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="#quran" onclick="closeNav()">Quran</a>
+      <a href="#features" onclick="closeNav()">Hadith</a>
+      <a href="#chat" onclick="closeNav()">AI Chat</a>
+      <a href="#premium" onclick="closeNav()">Premium</a>
+      <a href="#" class="nav-cta" onclick="openOnboardModal();return false">Start Free</a>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu" onclick="toggleNav()">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="hero">
+  <div class="hero-particles">
+    <div class="hero-star"><svg viewBox="0 0 40 40" fill="rgba(255,255,255,0.15)"><path d="M20 1l4.6 9.3L35 12.4l-7.5 7.3L29.2 30 20 24.5 10.8 30l1.7-10.3L5 12.4l10.4-2.1L20 1z"/></svg></div>
+    <div class="hero-star"><svg viewBox="0 0 60 60" fill="rgba(255,255,255,0.12)"><path d="M30 2l6.9 13.9L52 17.9l-11.2 10.9L43.4 52 30 43.1 16.6 52l2.6-23.2L8 17.9l15.1-2.6L30 2z"/></svg></div>
+    <div class="hero-star"><svg viewBox="0 0 48 48" fill="rgba(255,255,255,0.08)"><path d="M24 1l5.5 11.1L42 13.1l-9 8.7L35.5 41 24 32.5 12.5 41l2.5-19.2L6 13.1l12.5-2.2L24 1z"/></svg></div>
+    <div class="hero-star pulse"><svg viewBox="0 0 36 36" fill="rgba(255,255,255,0.06)"><path d="M18 1l4.1 8.3L32 10.8l-6.7 6.5L27.5 32 18 26.5 8.5 32l2.2-14.7L4 10.8l9.9-1.5L18 1z"/></svg></div>
+  </div>
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6" stroke="#E8D08A" stroke-width="1.5" fill="none"/><path d="M5 7l1.5 1.5L9.5 5" stroke="#E8D08A" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span>Based on authentic sources</span>
+      </div>
+      <h1>Your Gateway to <span class="gold">Islamic Knowledge</span></h1>
+      <p>Quran. Hadith. AI-Powered Answers. Your complete Islamic learning companion with scholarly citations, semantic search, and multi-language support.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="openOnboardModal()">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 1v16M1 9h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Start Free
+        </button>
+        <a href="#quran" class="btn-outline">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M6 4l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Explore Quran
+        </a>
+      </div>
+      <div class="hero-stats" id="stats">
+        <div class="stat-item"><div class="stat-num"><span class="counter" data-target="114">0</span></div><div class="stat-label">Surahs</div></div>
+        <div class="stat-item"><div class="stat-num"><span class="counter" data-target="30000">0</span><span>+</span></div><div class="stat-label">Hadith</div></div>
+        <div class="stat-item"><div class="stat-num"><span class="counter" data-target="10">0</span><span>+</span></div><div class="stat-label">Tafsir Works</div></div>
+        <div class="stat-item"><div class="stat-num"><span class="counter" data-target="999">99.9</span><span>%</span></div><div class="stat-label">Citation Accuracy</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="phone-mock">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="phone-header"><span class="back-dot"></span> IslamCopilot</div>
+          <div class="phone-body">
+            <div class="chat-msg ai">
+              <div class="bubble">Welcome! How can I help you with Islamic knowledge today?<br><span class="citation">Surah 2:255</span></div>
+            </div>
+            <div class="chat-msg user">
+              <div class="bubble">What does the Quran say about patience?</div>
+            </div>
+            <div class="typing-indicator"><span></span><span></span><span></span></div>
+            <div class="chat-msg ai">
+              <div class="bubble">The Quran emphasizes patience (Sabr) in numerous verses. Allah says: "Indeed, Allah is with the patient." (Surah Al-Baqarah 2:153) And: "And be patient, for indeed, Allah does not allow to be lost the reward of those who do good." (Surah Hud 11:115)<br>
+              <span class="citation">Surah 2:153</span> <span class="citation">Surah 11:115</span> <span class="citation">Tafsir Ibn Kathir 2:153</span></div>
+            </div>
+            <div class="chat-suggestions">
+              <span>About prayer times</span>
+              <span>Meaning of Bismillah</span>
+              <span>Hadith on kindness</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FEATURES ===== -->
+<section class="section features" id="features">
+  <div class="container">
+    <div class="features-header">
+      <p class="section-label">Comprehensive Platform</p>
+      <h2 class="section-title">All 16 Features at Your Fingertips</h2>
+      <p class="section-sub">Access the Quran, authentic Hadith collections, scholarly tafsir, AI-powered answers, bookmarks, progress tracking, achievements, and more.</p>
+    </div>
+    <div class="features-grid">
+      <!-- Card 1: Quran Reader -->
+      <div class="feature-card reveal">
+        <div class="feature-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B7A6E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 6h16M4 12h16M4 18h12"/>
+            <path d="M18 14l2 2 2-2" fill="none"/>
+          </svg>
+        </div>
+        <h3>Quran Reader</h3>
+        <p>Browse all 114 Surahs with Arabic text, translations, transliteration, and multiple tafsir including <strong>Tafsir Ibn Kathir</strong>, Al-Jalalayn, and Al-Sa'di. Juz, Hizb, and page navigation with Continue Reading.</p>
+        <ul class="feature-list">
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="#1B7A6E"><circle cx="7" cy="7" r="3"/></svg> Ayah-level bookmarks, share, tafsir, notes</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="#1B7A6E"><circle cx="7" cy="7" r="3"/></svg> Juz 1-30 + Hizb navigation</li>
+        </ul>
+        <p class="arabic" dir="rtl">القرآن الكريم</p>
+      </div>
+      <!-- Card 2: Hadith Library -->
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feature-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B7A6E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"/>
+            <path d="M8 10h8M8 14h6"/>
+          </svg>
+        </div>
+        <h3>Hadith Library</h3>
+        <p>Complete access to all <strong>6 authentic collections</strong>: Sahih Bukhari, Sahih Muslim, Sunan Abu Dawud, Jami At-Tirmidhi, Sunan An-Nasai, Sunan Ibn Majah. Browse by book and chapter.</p>
+        <ul class="feature-list">
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="#1B7A6E"><circle cx="7" cy="7" r="3"/></svg> Sanad (chain) + Matn (text) + grade (Sahih/Hasan/Daif)</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="#1B7A6E"><circle cx="7" cy="7" r="3"/></svg> Search across all collections with AI assistance</li>
+        </ul>
+        <p class="arabic" dir="rtl">الحديث الشريف</p>
+      </div>
+      <!-- Card 3: AI Chat -->
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feature-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B7A6E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 6v6l4 2"/>
+          </svg>
+        </div>
+        <h3>AI Chat</h3>
+        <p>Ask any Islamic question and get streaming scholarly answers with real citations from Quran and Hadith. Full conversation management with history, titles, and context.</p>
+        <ul class="feature-list">
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="#1B7A6E"><circle cx="7" cy="7" r="3"/></svg> Citation pills: Surah X:Y, Bukhari N, Muslim N</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="#1B7A6E"><circle cx="7" cy="7" r="3"/></svg> Typing indicator, suggestion chips, conversation history</li>
+        </ul>
+        <p class="arabic" dir="rtl">اسأل واستفسر</p>
+      </div>
+      <!-- Card 4: Semantic Search -->
+      <div class="feature-card reveal reveal-delay-3">
+        <div class="feature-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B7A6E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="M21 21l-4.35-4.35"/>
+          </svg>
+        </div>
+        <h3>Semantic Search</h3>
+        <p>Find meaning, not just keywords. Advanced semantic search across Quran, Hadith, and scholarly works simultaneously. Get results ranked by relevance.</p>
+        <ul class="feature-list">
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="#1B7A6E"><circle cx="7" cy="7" r="3"/></svg> Cross-reference Quran, Hadith, and tafsir</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="#1B7A6E"><circle cx="7" cy="7" r="3"/></svg> Premium: advanced filters and deeper search</li>
+        </ul>
+        <p class="arabic" dir="rtl">البحث الدلالي</p>
+      </div>
+      <!-- Card 5: Bookmarks & Progress -->
+      <div class="feature-card reveal reveal-delay-4">
+        <div class="feature-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B7A6E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/>
+          </svg>
+        </div>
+        <h3>Bookmarks &amp; Progress</h3>
+        <p>Bookmark Quran ayahs, Hadith, and AI conversations. Mark favorite Surahs and collections for quick access. Track reading progress with daily streaks.</p>
+        <ul class="feature-list">
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="#1B7A6E"><circle cx="7" cy="7" r="3"/></svg> Reading statistics: total ayahs, time spent</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="#1B7A6E"><circle cx="7" cy="7" r="3"/></svg> Last read position, completed Surahs tracking</li>
+        </ul>
+        <p class="arabic" dir="rtl">تقدمك في العلم</p>
+      </div>
+      <!-- Card 6: Offline & Multi-Language -->
+      <div class="feature-card reveal reveal-delay-5">
+        <div class="feature-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B7A6E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
+          </svg>
+        </div>
+        <h3>Offline &amp; Multi-Language</h3>
+        <p>Full support for English, Arabic, Urdu, Bengali, Indonesian, Turkish, Malay, French, and more. Download Surahs and Hadith books for offline reading.</p>
+        <ul class="feature-list">
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="#1B7A6E"><circle cx="7" cy="7" r="3"/></svg> SQLite offline storage for mobile</li>
+          <li><svg width="14" height="14" viewBox="0 0 14 14" fill="#1B7A6E"><circle cx="7" cy="7" r="3"/></svg> Limited offline AI chat, credit usage tracking</li>
+        </ul>
+        <p class="arabic" dir="rtl">لغات متعددة</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== QURAN PREVIEW ===== -->
+<section class="section quran-preview" id="quran">
+  <div class="container">
+    <p class="section-label">Quran Reader</p>
+    <h2 class="section-title">Read &amp; Explore the Holy Quran</h2>
+    <p class="section-sub">Access all 114 Surahs with authentic Arabic text, multiple translations, and tafsir from renowned scholars including Ibn Kathir, Al-Jalalayn, and Al-Sa'di.</p>
+    <div class="mockup-glass">
+      <div class="surah-sidebar">
+        <div class="surah-item active">
+          <div>
+            <div class="name-en">Al-Fatiha</div>
+            <div class="meta">1 — 7 verses</div>
+          </div>
+          <div class="name-ar">الفاتحة</div>
+        </div>
+        <div class="surah-item">
+          <div>
+            <div class="name-en">Al-Baqarah</div>
+            <div class="meta">2 — 286 verses</div>
+          </div>
+          <div class="name-ar">البقرة</div>
+        </div>
+        <div class="surah-item">
+          <div>
+            <div class="name-en">Aal-e-Imran</div>
+            <div class="meta">3 — 200 verses</div>
+          </div>
+          <div class="name-ar">آل عمران</div>
+        </div>
+        <div class="surah-item">
+          <div>
+            <div class="name-en">An-Nisa</div>
+            <div class="meta">4 — 176 verses</div>
+          </div>
+          <div class="name-ar">النساء</div>
+        </div>
+        <div class="surah-item">
+          <div>
+            <div class="name-en">Al-Ma'idah</div>
+            <div class="meta">5 — 120 verses</div>
+          </div>
+          <div class="name-ar">المائدة</div>
+        </div>
+        <div class="surah-item">
+          <div>
+            <div class="name-en">Al-An'am</div>
+            <div class="meta">6 — 165 verses</div>
+          </div>
+          <div class="name-ar">الأنعام</div>
+        </div>
+      </div>
+      <div class="ayah-display">
+        <div class="ayah-arabic">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+        <div class="ayah-arabic" style="font-size:clamp(1.2rem,0.9rem+1.5vw,1.7rem);margin-top:-8px">الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</div>
+        <div class="ayah-trans" style="margin-top:12px">In the name of Allah, the Most Gracious, the Most Merciful. All praise is due to Allah, Lord of all worlds — Surah Al-Fatiha (1:1-2)</div>
+        <div class="ayah-meta">
+          <span>Surah Al-Fatiha</span>
+          <span>Juz 1</span>
+          <span>Makki</span>
+          <span>7 Ayat</span>
+          <span>Tafsir Ibn Kathir</span>
+        </div>
+        <div class="juz-pills">
+          <span>Juz 1</span><span>Juz 2</span><span>Juz 3</span><span>Juz 4</span><span>Juz 5</span><span>Hizb 1</span><span>Hizb 2</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== HOW IT WORKS ===== -->
+<section class="section how-works">
+  <div class="container">
+    <div class="how-header">
+      <p class="section-label">How It Works</p>
+      <h2 class="section-title">Three Simple Steps</h2>
+      <p class="section-sub">Get cited, verified Islamic knowledge in seconds — from Quranic verses to Hadith collections to scholarly tafsir.</p>
+    </div>
+    <div class="timeline">
+      <div class="step reveal">
+        <div class="step-num s1">1</div>
+        <h3>Ask Your Question</h3>
+        <p>Type any Islamic question naturally — about Quran, Hadith, fiqh, or daily practice.</p>
+      </div>
+      <div class="step reveal reveal-delay-1">
+        <div class="step-num s2">2</div>
+        <h3>AI Retrieval</h3>
+        <p>Searches Quran, Hadith, and scholarly works with semantic understanding for accurate results.</p>
+      </div>
+      <div class="step reveal reveal-delay-2">
+        <div class="step-num s3">3</div>
+        <h3>Get Answers</h3>
+        <p>Receive cited, verified responses with references to Quran, Hadith, and tafsir.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== AI CHAT PREVIEW ===== -->
+<section class="section chat-preview" id="chat">
+  <div class="container">
+    <div class="chat-preview-header">
+      <p class="section-label">AI-Powered</p>
+      <h2 class="section-title">Chat With Islamic Knowledge</h2>
+      <p class="section-sub">Ask any question and get scholarly answers with real citations from Quran and authentic Hadith collections. Streaming responses with conversation history.</p>
+    </div>
+    <div class="chat-mockup reveal">
+      <div class="chat-mockup-header">
+        <div class="dot-group">
+          <span class="dot r"></span>
+          <span class="dot y"></span>
+          <span class="dot g"></span>
+        </div>
+        <div class="title">IslamCopilot AI Chat</div>
+      </div>
+      <div class="chat-mockup-body">
+        <div class="message ai">
+          <div class="b">Assalamu Alaikum! I'm your Islamic knowledge assistant. I can answer questions about Quran, Hadith, tafsir, fiqh, and more — all with authentic citations. How can I help you today?</div>
+        </div>
+        <div class="message user">
+          <div class="b">What does Islam say about charity?</div>
+        </div>
+        <div class="message ai">
+          <div class="b">Charity (Sadaqah) holds a central place in Islam. The Quran commands: "O you who have believed, spend from that which We have provided for you" (Surah Al-Baqarah 2:254). The Prophet (PBUH) said: "Charity does not decrease wealth" (Sahih Muslim 2588). Zakat, the obligatory charity, is one of the Five Pillars.<br>
+            <span class="chat-citation">Surah 2:254</span>
+            <span class="chat-citation">Muslim 2588</span>
+            <span class="chat-citation">Tafsir Ibn Kathir 2:254</span>
+            <span class="chat-citation">Tafsir Al-Sa'di 2:254</span>
+          </div>
+        </div>
+        <div class="message user">
+          <div class="b">Tell me about patience in Hadith</div>
+        </div>
+        <div class="message ai">
+          <div class="b">Patience (Sabr) is greatly emphasized in Hadith. The Prophet (PBUH) said: "Whoever persists in being patient, Allah will make him patient. Nobody can be given a blessing better and broader than patience" (Sahih Bukhari 1469, Sahih Muslim 1053). He also said: "The example of the believer is like a fresh plant; the wind tilts it this way and that way."<br>
+            <span class="chat-citation">Bukhari 1469</span>
+            <span class="chat-citation">Muslim 1053</span>
+            <span class="chat-citation">Tafsir Al-Jalalayn 2:153</span>
+          </div>
+        </div>
+      </div>
+      <div class="chat-suggestions-row">
+        <span>About prayer times</span>
+        <span>Stories of prophets</span>
+        <span>Rights of parents</span>
+        <span>Meaning of 99 names</span>
+        <span>Rulings on fasting</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ACHIEVEMENTS & REWARDS ===== -->
+<section class="section achievements" id="achievements">
+  <div class="container">
+    <div class="achievements-header">
+      <p class="section-label">Achievements & Rewards</p>
+      <h2 class="section-title">Track Your Learning Journey</h2>
+      <p class="section-sub">Earn achievements, build streaks, and unlock rewards as you grow in your Islamic knowledge. Milestones, badges, and progress tracking keep you motivated.</p>
+    </div>
+    <div class="achievements-grid">
+      <div class="achievement-card reveal">
+        <div class="achievement-icon indigo">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1A1F3D" stroke-width="1.8" stroke-linecap="round">
+            <path d="M12 2l2.4 7.2H22l-6 4.6 2.4 7.2L12 16l-6.4 5L8 13.8 2 9.2h7.6z"/>
+          </svg>
+        </div>
+        <h3>Reading Milestones</h3>
+        <p>Earn badges for completing 10 Surahs, 100 Ayahs, and more. Track your progress toward each milestone with visible completion bars.</p>
+        <div class="achievement-progress"><div class="bar teal" style="width:45%"></div></div>
+        <span class="achievement-badge">4/10</span>
+      </div>
+      <div class="achievement-card reveal reveal-delay-1">
+        <div class="achievement-icon gold">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="8" r="4"/>
+            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+          </svg>
+        </div>
+        <h3>Streak Achievements</h3>
+        <p>Build daily reading streaks. 7-day, 30-day, and 100-day streak badges with fire animations. Unlock exclusive rewards at each milestone.</p>
+        <div class="achievement-progress"><div class="bar gold" style="width:70%"></div></div>
+        <span class="achievement-badge">21/30</span>
+      </div>
+      <div class="achievement-card reveal reveal-delay-2">
+        <div class="achievement-icon teal">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1B7A6E" stroke-width="1.8" stroke-linecap="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </div>
+        <h3>Chat &amp; Study Rewards</h3>
+        <p>Credit rewards for AI chat milestones, Hadith study completions, and campaign participation. Claim and track your reward history.</p>
+        <div class="achievement-progress"><div class="bar teal" style="width:35%"></div></div>
+        <span class="achievement-badge">3/8</span>
+      </div>
+    </div>
+    <div class="streak-display">
+      <span class="fire">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="#C9A84C"><path d="M19 14c0-4-3-7-7-9-4 2-7 5-7 9 0 3.9 3.1 7 7 7s7-3.1 7-7zM12 21c-3.9 0-7-3.1-7-7 0-3.5 2.5-6.2 5.5-7.5.5 1.5 2 3.5 4.5 3.5 1.5 0 2.5-1 3-1.5.5 1 .5 2 .5 2.5 0 1.5-.5 3-1.5 4.5"/></svg>
+      </span>
+      <span class="count">21</span>
+      <span class="label">day reading streak</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PREMIUM ===== -->
+<section class="section premium" id="premium">
+  <div class="container">
+    <div class="premium-header">
+      <p class="section-label">Pricing</p>
+      <h2 class="section-title">Choose Your Plan</h2>
+      <p class="section-sub">Start with free access or unlock the full experience with Premium — unlimited AI chat, all tafsir, advanced semantic search, offline mode, and ad-free learning.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="pricing-card reveal">
+        <div class="pricing-name">Free</div>
+        <div class="pricing-desc">Perfect for getting started with Islamic learning</div>
+        <div class="pricing-price">$0 <span>/mo</span></div>
+        <ul class="pricing-features">
+          <li><span class="check teal"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6l2.5 2.5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span> Basic Quran reader with 1 tafsir</li>
+          <li><span class="check teal"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6l2.5 2.5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span> Hadith library access</li>
+          <li><span class="check teal"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6l2.5 2.5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span> 10 AI questions / day</li>
+          <li><span class="check teal"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6l2.5 2.5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span> Standard search</li>
+          <li><span class="cross">&#x2715;</span> Advanced semantic search</li>
+          <li><span class="cross">&#x2715;</span> Offline mode</li>
+          <li><span class="cross">&#x2715;</span> No ads</li>
+        </ul>
+        <button class="btn-primary" onclick="openOnboardModal()">Get Started Free</button>
+      </div>
+      <div class="pricing-card featured reveal reveal-delay-1">
+        <div class="pricing-badge">Most Popular</div>
+        <div class="pricing-name">Premium</div>
+        <div class="pricing-desc">Unlock the full Islamic knowledge experience</div>
+        <div class="pricing-price">$9 <span>/mo</span></div>
+        <ul class="pricing-features">
+          <li><span class="check gold"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6l2.5 2.5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span> Unlimited AI chat</li>
+          <li><span class="check gold"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6l2.5 2.5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span> All tafsir: Ibn Kathir, Al-Jalalayn, Al-Sa'di</li>
+          <li><span class="check gold"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6l2.5 2.5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span> Advanced semantic search</li>
+          <li><span class="check gold"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6l2.5 2.5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span> Offline mode (download Surahs &amp; Hadith)</li>
+          <li><span class="check gold"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6l2.5 2.5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span> Priority support</li>
+          <li><span class="check gold"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6l2.5 2.5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span> Ad-free experience</li>
+          <li><span class="check gold"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 6l2.5 2.5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span> Billing history &amp; plan management</li>
+        </ul>
+        <button class="btn-primary" onclick="openOnboardModal()">Subscribe Now</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TESTIMONIALS ===== -->
+<section class="section testimonials">
+  <div class="container">
+    <div class="testimonials-header">
+      <p class="section-label">Testimonials</p>
+      <h2 class="section-title">Loved by Students Worldwide</h2>
+      <p class="section-sub">Hear from those who have transformed their Islamic learning journey with IslamCopilot.</p>
+    </div>
+    <div class="testimonial-grid">
+      <div class="testimonial-card reveal">
+        <div class="stars">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="#C9A84C"><path d="M8 1l1.8 3.6L14 5.2l-3 2.9.7 4.1L8 10.4 4.3 12.2l.7-4.1-3-2.9 4.2-.6L8 1z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="#C9A84C"><path d="M8 1l1.8 3.6L14 5.2l-3 2.9.7 4.1L8 10.4 4.3 12.2l.7-4.1-3-2.9 4.2-.6L8 1z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="#C9A84C"><path d="M8 1l1.8 3.6L14 5.2l-3 2.9.7 4.1L8 10.4 4.3 12.2l.7-4.1-3-2.9 4.2-.6L8 1z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="#C9A84C"><path d="M8 1l1.8 3.6L14 5.2l-3 2.9.7 4.1L8 10.4 4.3 12.2l.7-4.1-3-2.9 4.2-.6L8 1z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="#C9A84C"><path d="M8 1l1.8 3.6L14 5.2l-3 2.9.7 4.1L8 10.4 4.3 12.2l.7-4.1-3-2.9 4.2-.6L8 1z"/></svg>
+        </div>
+        <blockquote>"IslamCopilot has completely changed how I study the Quran. Having multiple tafsir side by side with AI explanations makes understanding deep meanings so accessible."</blockquote>
+        <div class="author">
+          <div class="avatar a1">OM</div>
+          <div class="info"><div class="name">Omar M.</div><div class="role">Quran Student</div></div>
+        </div>
+      </div>
+      <div class="testimonial-card reveal reveal-delay-1">
+        <div class="stars">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="#C9A84C"><path d="M8 1l1.8 3.6L14 5.2l-3 2.9.7 4.1L8 10.4 4.3 12.2l.7-4.1-3-2.9 4.2-.6L8 1z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="#C9A84C"><path d="M8 1l1.8 3.6L14 5.2l-3 2.9.7 4.1L8 10.4 4.3 12.2l.7-4.1-3-2.9 4.2-.6L8 1z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="#C9A84C"><path d="M8 1l1.8 3.6L14 5.2l-3 2.9.7 4.1L8 10.4 4.3 12.2l.7-4.1-3-2.9 4.2-.6L8 1z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="#C9A84C"><path d="M8 1l1.8 3.6L14 5.2l-3 2.9.7 4.1L8 10.4 4.3 12.2l.7-4.1-3-2.9 4.2-.6L8 1z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="#C9A84C"><path d="M8 1l1.8 3.6L14 5.2l-3 2.9.7 4.1L8 10.4 4.3 12.2l.7-4.1-3-2.9 4.2-.6L8 1z"/></svg>
+        </div>
+        <blockquote>"The AI chat feature is incredible. Every answer comes with authentic references — Quran chapter and verse, Hadith collection and number, tafsir source. It's like having a scholar in your pocket."</blockquote>
+        <div class="author">
+          <div class="avatar a2">AK</div>
+          <div class="info"><div class="name">Aisha K.</div><div class="role">Islamic Studies Graduate</div></div>
+        </div>
+      </div>
+      <div class="testimonial-card reveal reveal-delay-2">
+        <div class="stars">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="#C9A84C"><path d="M8 1l1.8 3.6L14 5.2l-3 2.9.7 4.1L8 10.4 4.3 12.2l.7-4.1-3-2.9 4.2-.6L8 1z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="#C9A84C"><path d="M8 1l1.8 3.6L14 5.2l-3 2.9.7 4.1L8 10.4 4.3 12.2l.7-4.1-3-2.9 4.2-.6L8 1z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="#C9A84C"><path d="M8 1l1.8 3.6L14 5.2l-3 2.9.7 4.1L8 10.4 4.3 12.2l.7-4.1-3-2.9 4.2-.6L8 1z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="#C9A84C"><path d="M8 1l1.8 3.6L14 5.2l-3 2.9.7 4.1L8 10.4 4.3 12.2l.7-4.1-3-2.9 4.2-.6L8 1z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="#C9A84C"><path d="M8 1l1.8 3.6L14 5.2l-3 2.9.7 4.1L8 10.4 4.3 12.2l.7-4.1-3-2.9 4.2-.6L8 1z"/></svg>
+        </div>
+        <blockquote>"As a revert, I needed a reliable source to learn Islam. IslamCopilot's semantic search finds exactly what I need, and the citation system gives me confidence in every answer."</blockquote>
+        <div class="author">
+          <div class="avatar a3">YR</div>
+          <div class="info"><div class="name">Yusuf R.</div><div class="role">New Muslim</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="nav-logo">
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
+            <path d="M16 2l3.7 7.4L28 11.6l-6 5.8L23.8 28 16 22.8 8.2 28 10 17.4l-6-5.8 8.3-1.4L16 2z" fill="url(#gf)"/>
+          </svg>
+          <span>IslamCopilot</span>
+        </a>
+        <p>Your complete Islamic learning companion. Authentic Quran, Hadith, tafsir, and AI-powered answers — all with verified citations.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Platform</h4>
+        <a href="#quran">Quran Reader</a>
+        <a href="#features">Hadith Library</a>
+        <a href="#chat">AI Chat</a>
+        <a href="#premium">Premium</a>
+        <a href="#achievements">Achievements</a>
+      </div>
+      <div class="footer-col">
+        <h4>Account</h4>
+        <a href="#">Profile &amp; Settings</a>
+        <a href="#">Notifications</a>
+        <a href="#">Referral Program</a>
+        <a href="#">Send Feedback</a>
+        <a href="#">Subscription</a>
+      </div>
+      <div class="footer-newsletter">
+        <h4>Stay Updated</h4>
+        <p>Get weekly Islamic knowledge and product updates. Share your feedback to help us improve.</p>
+        <form onsubmit="event.preventDefault();alert('Thank you for subscribing!');">
+          <input type="email" placeholder="Enter your email" required aria-label="Email for newsletter">
+          <button type="submit">Subscribe</button>
+        </form>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>&copy; 2026 IslamCopilot. All rights reserved.</div>
+      <div class="store-badges">
+        <span class="store-badge">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="1" y="1" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M5 6h8M5 9h6M5 12h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          <span class="store-label"><small>Download on the</small>App Store</span>
+        </span>
+        <span class="store-badge">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2l7 4v6l-7 4-7-4V6l7-4z" stroke="currentColor" stroke-width="1.2" fill="none"/><circle cx="9" cy="9" r="3" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
+          <span class="store-label"><small>Get it on</small>Google Play</span>
+        </span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ===== ONBOARDING MODAL — EMERALD/GOLD ===== -->
+<div class="modal-onboard-overlay" id="onboardModal">
+  <div class="modal-onboard" role="dialog" aria-modal="true" aria-label="Onboarding">
+
+    <!-- STEP 1: WELCOME -->
+    <div class="step active" id="oStep1">
+      <div class="welcome-star">
+        <svg viewBox="0 0 100 100">
+          <polygon points="50,5 60,35 50,42 40,35" fill="#C9A84C" opacity="0.3"/>
+          <polygon points="50,5 60,35 95,50 60,65 50,95 40,65 5,50 40,35" fill="#C9A84C" opacity="0.5"/>
+          <polygon points="50,20 57,38 85,50 57,62 50,80 43,62 15,50 43,38" fill="#C9A84C" opacity="0.8"/>
+          <circle cx="50" cy="50" r="8" fill="none" stroke="#E8D08A" stroke-width="2"/>
+          <circle cx="50" cy="50" r="2.5" fill="#fff"/>
+        </svg>
+      </div>
+      <div class="welcome-badge">
+        <svg width="12" height="12" viewBox="0 0 12 12"><polygon points="6,1 7,4 6,5 5,4" fill="#C9A84C"/><polygon points="6,1 7,4 11,6 7,8 6,11 5,8 1,6 5,4" fill="#C9A84C"/></svg>
+        IslamCopilot
+      </div>
+      <h2 class="step-title">Your Journey Begins Here</h2>
+      <p class="step-sub">Quran, Hadith, and AI-powered learning — all in one place. Discover Islamic knowledge like never before.</p>
+      <div class="welcome-features">
+        <span class="welcome-feat"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg> 114 Surahs</span>
+        <span class="welcome-feat"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg> AI Chat</span>
+        <span class="welcome-feat"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="2"><circle cx="12" cy="8" r="5"/><path d="M3 21v-2a7 7 0 017-7h4a7 7 0 017 7v2"/></svg> Community</span>
+      </div>
+      <button class="btn-gold" onclick="onboardNext(2)" id="oStartBtn">Begin Your Journey</button>
+      <p style="margin-top:16px;font-size:13px;color:rgba(255,255,255,0.35)">
+        Already have an account? <a href="#" class="gold-link">Sign In</a>
+      </p>
+    </div>
+
+    <!-- STEP 2: LANGUAGE SELECTION -->
+    <div class="step" id="oStep2">
+      <h2 class="step-title" style="font-size:clamp(24px,4vw,30px)">Choose Your Language</h2>
+      <p class="step-sub">Select the languages you'd like to use</p>
+      <div class="lang-grid" id="oLangGrid">
+        <div class="lang-card selected" data-lang="en" onclick="oToggleLang(this)">
+          <span class="lang-flag">🇬🇧</span>
+          <div><div class="lang-name">English</div><div class="lang-native">English</div></div>
+          <div class="lang-check"></div>
+        </div>
+        <div class="lang-card" data-lang="ar" onclick="oToggleLang(this)">
+          <span class="lang-flag">🇸🇦</span>
+          <div><div class="lang-name">Arabic</div><div class="lang-native">العربية</div></div>
+          <div class="lang-check"></div>
+        </div>
+        <div class="lang-card" data-lang="ur" onclick="oToggleLang(this)">
+          <span class="lang-flag">🇵🇰</span>
+          <div><div class="lang-name">Urdu</div><div class="lang-native">اردو</div></div>
+          <div class="lang-check"></div>
+        </div>
+        <div class="lang-card" data-lang="tr" onclick="oToggleLang(this)">
+          <span class="lang-flag">🇹🇷</span>
+          <div><div class="lang-name">Turkish</div><div class="lang-native">Türkçe</div></div>
+          <div class="lang-check"></div>
+        </div>
+        <div class="lang-card" data-lang="ms" onclick="oToggleLang(this)">
+          <span class="lang-flag">🇲🇾</span>
+          <div><div class="lang-name">Malay</div><div class="lang-native">Bahasa Melayu</div></div>
+          <div class="lang-check"></div>
+        </div>
+        <div class="lang-card" data-lang="fr" onclick="oToggleLang(this)">
+          <span class="lang-flag">🇫🇷</span>
+          <div><div class="lang-name">French</div><div class="lang-native">Français</div></div>
+          <div class="lang-check"></div>
+        </div>
+      </div>
+      <button class="btn-gold" onclick="onboardNext(3)" id="oLangBtn">Continue</button>
+      <p style="margin-top:16px;font-size:13px"><a href="#" class="back-link" onclick="onboardPrev()">← Back</a></p>
+    </div>
+
+    <!-- STEP 3: INTERESTS -->
+    <div class="step" id="oStep3">
+      <h2 class="step-title" style="font-size:clamp(24px,4vw,30px)">What Interests You?</h2>
+      <p class="step-sub">Choose topics you'd like to explore</p>
+      <div class="interest-grid" id="oInterestGrid">
+        <div class="interest-card" onclick="oToggleInterest(this)">
+          <div class="interest-icon"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></div>
+          <h4>Quran Study</h4>
+          <p>Read, understand, and reflect</p>
+        </div>
+        <div class="interest-card" onclick="oToggleInterest(this)">
+          <div class="interest-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div>
+          <h4>Hadith Learning</h4>
+          <p>Teachings of the Prophet ﷺ</p>
+        </div>
+        <div class="interest-card" onclick="oToggleInterest(this)">
+          <div class="interest-icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></div>
+          <h4>AI Chat &amp; Q&A</h4>
+          <p>Ask anything about Islam</p>
+        </div>
+        <div class="interest-card" onclick="oToggleInterest(this)">
+          <div class="interest-icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <h4>Daily Reminders</h4>
+          <p>Stay inspired every day</p>
+        </div>
+        <div class="interest-card" onclick="oToggleInterest(this)">
+          <div class="interest-icon"><svg viewBox="0 0 24 24"><path d="M5 17H4a2 2 0 01-2-2V5a2 2 0 012-2h16a2 2 0 012 2v10a2 2 0 01-2 2h-1"/><polygon points="12 15 17 21 7 21 12 15"/></svg></div>
+          <h4>Arabic Language</h4>
+          <p>Learn the language of Quran</p>
+        </div>
+        <div class="interest-card" onclick="oToggleInterest(this)">
+          <div class="interest-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></div>
+          <h4>Islamic History</h4>
+          <p>Explore rich heritage</p>
+        </div>
+      </div>
+      <div class="helper-text" id="oInterestHelp">Select at least 2 interests</div>
+      <button class="btn-gold" onclick="onboardNext(4)" id="oInterestBtn" disabled>Continue</button>
+      <p style="margin-top:16px;font-size:13px"><a href="#" class="back-link" onclick="onboardPrev()">← Back</a></p>
+    </div>
+
+    <!-- STEP 4: KNOWLEDGE LEVEL -->
+    <div class="step" id="oStep4">
+      <h2 class="step-title" style="font-size:clamp(24px,4vw,30px)">Your Knowledge Level</h2>
+      <p class="step-sub">This helps us personalize your experience</p>
+      <div class="level-grid" id="oLevelGrid">
+        <div class="level-card" onclick="oSelectLevel(this)" data-level="beginner">
+          <div class="level-icon">🌱</div>
+          <div class="level-info">
+            <h4>Beginner</h4>
+            <p>New to Islamic studies. I want to learn the basics and build a strong foundation.</p>
+          </div>
+        </div>
+        <div class="level-card" onclick="oSelectLevel(this)" data-level="intermediate">
+          <div class="level-icon">📖</div>
+          <div class="level-info">
+            <h4>Intermediate</h4>
+            <p>I have some knowledge. I want to deepen my understanding and explore more topics.</p>
+          </div>
+        </div>
+        <div class="level-card" onclick="oSelectLevel(this)" data-level="advanced">
+          <div class="level-icon">🌟</div>
+          <div class="level-info">
+            <h4>Advanced</h4>
+            <p>I have strong foundations. I want detailed explanations and scholarly depth.</p>
+          </div>
+        </div>
+      </div>
+      <button class="btn-gold" onclick="onboardNext(5)" id="oLevelBtn" disabled>Continue</button>
+      <p style="margin-top:16px;font-size:13px"><a href="#" class="back-link" onclick="onboardPrev()">← Back</a></p>
+    </div>
+
+    <!-- STEP 5: COMPLETE -->
+    <div class="step" id="oStep5">
+      <div class="complete-check">
+        <svg viewBox="0 0 80 80">
+          <circle class="check-circle" cx="40" cy="40" r="35"/>
+          <path class="check-mark" d="M22 40l12 12 24-24"/>
+        </svg>
+      </div>
+      <h2 class="step-title" style="font-size:clamp(24px,4vw,30px)">You're All Set!</h2>
+      <p class="step-sub">Here's your personalized experience</p>
+      <div class="summary-card" id="oSummaryCard">
+        <div class="summary-row">
+          <span class="summary-label">Languages</span>
+          <span class="summary-value" id="oSummaryLangs">English</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Interests</span>
+          <span class="summary-value" id="oSummaryInterests">Quran Study</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Level</span>
+          <span class="summary-value" id="oSummaryLevel">Beginner</span>
+        </div>
+      </div>
+      <button class="btn-gold" onclick="oCompleteOnboarding()" id="oCompleteBtn">Enter IslamCopilot →</button>
+      <p style="margin-top:16px;font-size:13px"><a href="#" class="back-link" onclick="onboardPrev()">← Back</a></p>
+    </div>
+
+    <!-- Progress Dots -->
+    <div class="progress-dots" id="oProgressDots">
+      <div class="dot active" onclick="oGoToStep(1)"></div>
+      <div class="dot" onclick="oGoToStep(2)"></div>
+      <div class="dot" onclick="oGoToStep(3)"></div>
+      <div class="dot" onclick="oGoToStep(4)"></div>
+      <div class="dot" onclick="oGoToStep(5)"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Confetti container -->
+<div class="confetti-container" id="oConfettiContainer"></div>
+
+<script>
+// ===== MOBILE NAV =====
+function toggleNav(){
+  document.getElementById('navLinks').classList.toggle('open');
+  document.getElementById('hamburger').classList.toggle('active');
+}
+function closeNav(){
+  document.getElementById('navLinks').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('active');
+}
+
+// ===== NAVBAR SCROLL =====
+const navbar=document.getElementById('navbar');
+window.addEventListener('scroll',function(){
+  navbar.classList.toggle('scrolled',window.scrollY>40);
+},{passive:true});
+
+// ===== ANIMATED COUNTERS =====
+function animateCounters(){
+  const counters=document.querySelectorAll('.counter');
+  counters.forEach(function(c){
+    const target=parseFloat(c.getAttribute('data-target'));
+    const isFloat=target!==Math.floor(target);
+    const duration=2000;
+    const start=performance.now();
+    function update(now){
+      const elapsed=now-start;
+      const progress=Math.min(elapsed/duration,1);
+      const eased=1-Math.pow(1-progress,3);
+      const current=Math.round(eased*target);
+      if(isFloat){
+        c.textContent=(eased*target).toFixed(1);
+      }else{
+        c.textContent=current;
+      }
+      if(progress<1)requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  });
+}
+
+// ===== SCROLL REVEAL =====
+const revealObserver=new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      if(e.target.classList.contains('counter-parent')){
+        animateCounters();
+      }
+    }
+  });
+},{threshold:0.12,rootMargin:'0px 0px -40px 0px'});
+
+document.querySelectorAll('.reveal').forEach(function(el){
+  revealObserver.observe(el);
+});
+
+// ===== HERO COUNTERS ON LOAD =====
+window.addEventListener('load',function(){
+  setTimeout(animateCounters,500);
+});
+
+// ===== ONBOARDING MODAL — EMERALD/GOLD =====
+let oCurrentStep=1;
+let oSelectedLangs=['en'];
+let oSelectedInterests=[];
+let oSelectedLevel='';
+const oOverlay=document.getElementById('onboardModal');
+
+function openOnboardModal(){
+  oOverlay.classList.add('open');
+  document.body.style.overflow='hidden';
+  oCurrentStep=1;
+  oSelectedLangs=['en'];
+  oSelectedInterests=[];
+  oSelectedLevel='';
+  document.querySelectorAll('.modal-onboard .step').forEach(function(s){s.classList.remove('active');});
+  document.getElementById('oStep1').classList.add('active');
+  document.getElementById('oLangBtn').disabled=false;
+  document.getElementById('oInterestBtn').disabled=true;
+  document.getElementById('oLevelBtn').disabled=true;
+  // Reset selections
+  document.querySelectorAll('#oLangGrid .lang-card').forEach(function(c){c.classList.remove('selected');});
+  document.querySelector('#oLangGrid .lang-card[data-lang="en"]').classList.add('selected');
+  document.querySelectorAll('#oInterestGrid .interest-card').forEach(function(c){c.classList.remove('selected');});
+  document.querySelectorAll('#oLevelGrid .level-card').forEach(function(c){c.classList.remove('selected');});
+  document.getElementById('oInterestHelp').textContent='Select at least 2 interests';
+  document.getElementById('oInterestHelp').style.color='rgba(255,255,255,0.4)';
+  oUpdateDots();
+}
+
+function oCloseModal(){
+  oOverlay.classList.remove('open');
+  document.body.style.overflow='';
+}
+
+function oUpdateDots(){
+  document.querySelectorAll('#oProgressDots .dot').forEach(function(d,i){
+    d.classList.remove('active','filled');
+    if(i+1===oCurrentStep)d.classList.add('active');
+    else if(i+1<oCurrentStep)d.classList.add('filled');
+  });
+}
+
+function onboardNext(n){
+  if(n===2&&oSelectedLangs.length===0)return;
+  if(n===3&&oSelectedInterests.length<2)return;
+  if(n===4&&!oSelectedLevel)return;
+  document.querySelectorAll('.modal-onboard .step').forEach(function(s){s.classList.remove('active');});
+  document.getElementById('oStep'+n).classList.add('active');
+  oCurrentStep=n;
+  oUpdateDots();
+  if(n===5)oPopulateSummary();
+}
+
+function onboardPrev(){
+  if(oCurrentStep>1)oGoToStep(oCurrentStep-1);
+}
+
+function oGoToStep(n){
+  document.querySelectorAll('.modal-onboard .step').forEach(function(s){s.classList.remove('active');});
+  document.getElementById('oStep'+n).classList.add('active');
+  oCurrentStep=n;
+  oUpdateDots();
+}
+
+function oToggleLang(el){
+  el.classList.toggle('selected');
+  const lang=el.dataset.lang;
+  if(el.classList.contains('selected')){
+    if(!oSelectedLangs.includes(lang))oSelectedLangs.push(lang);
+  }else{
+    oSelectedLangs=oSelectedLangs.filter(function(l){return l!==lang;});
+  }
+  document.getElementById('oLangBtn').disabled=oSelectedLangs.length===0;
+}
+
+function oToggleInterest(el){
+  el.classList.toggle('selected');
+  const title=el.querySelector('h4').textContent;
+  if(el.classList.contains('selected')){
+    if(!oSelectedInterests.includes(title))oSelectedInterests.push(title);
+  }else{
+    oSelectedInterests=oSelectedInterests.filter(function(i){return i!==title;});
+  }
+  const btn=document.getElementById('oInterestBtn');
+  const help=document.getElementById('oInterestHelp');
+  if(oSelectedInterests.length>=2){
+    btn.disabled=false;
+    help.textContent='Great choices!';
+    help.style.color='rgba(201,168,76,0.7)';
+  }else{
+    btn.disabled=true;
+    help.textContent='Select at least 2 interests';
+    help.style.color='rgba(255,255,255,0.4)';
+  }
+}
+
+function oSelectLevel(el){
+  document.querySelectorAll('#oLevelGrid .level-card').forEach(function(c){c.classList.remove('selected');});
+  el.classList.add('selected');
+  oSelectedLevel=el.dataset.level;
+  document.getElementById('oLevelBtn').disabled=false;
+}
+
+function oPopulateSummary(){
+  const langNames={en:'English',ar:'العربية',ur:'اردو',tr:'Türkçe',ms:'Melayu',fr:'Français'};
+  document.getElementById('oSummaryLangs').innerHTML=oSelectedLangs.map(function(l){return '<span class="summary-tag">'+langNames[l]+'</span>';}).join(' ');
+  document.getElementById('oSummaryInterests').innerHTML=oSelectedInterests.map(function(i){return '<span class="summary-tag">'+i+'</span>';}).join(' ');
+  document.getElementById('oSummaryLevel').textContent=oSelectedLevel.charAt(0).toUpperCase()+oSelectedLevel.slice(1);
+}
+
+function oCompleteOnboarding(){
+  const btn=document.getElementById('oCompleteBtn');
+  btn.classList.add('btn-loading');
+  btn.disabled=true;
+  btn.textContent='';
+  // Confetti
+  const container=document.getElementById('oConfettiContainer');
+  const colors=['#C9A84C','#E8D08A','#D97706','#F5F0E8','#1B7A6E'];
+  for(let i=0;i<40;i++){
+    const piece=document.createElement('div');
+    piece.className='confetti-piece';
+    piece.style.left=Math.random()*100+'%';
+    piece.style.background=colors[Math.floor(Math.random()*colors.length)];
+    piece.style.animationDelay=Math.random()*1.5+'s';
+    piece.style.animationDuration=(1.5+Math.random()*1)+'s';
+    container.appendChild(piece);
+  }
+  setTimeout(function(){
+    btn.classList.remove('btn-loading');
+    btn.textContent='Welcome! Redirecting...';
+    setTimeout(function(){
+      oCloseModal();
+      // Cleanup confetti
+      container.innerHTML='';
+    },1200);
+  },1200);
+}
+
+// ===== CLOSE MODAL ON OVERLAY CLICK =====
+oOverlay.addEventListener('click',function(e){
+  if(e.target===oOverlay)oCloseModal();
+});
+
+// ===== KEYBOARD NAV =====
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape')oCloseModal();
+});
+</script>
+</body>
+</html>

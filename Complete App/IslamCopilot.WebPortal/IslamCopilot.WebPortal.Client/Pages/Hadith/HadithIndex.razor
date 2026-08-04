@@ -1,0 +1,44 @@
+@page "/app/hadith"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@rendermode InteractiveServer
+@using IslamCopilot.ServiceContracts.Features.Knowledge
+@inject IKnowledgeDataService Knowledge
+
+<div>
+    <ScreenHeader Title="Hadith Library" Subtitle="Browse 6 major collections with authentic graded narrations" ShowBack="false" />
+
+    @if (loading)
+    {
+        <LoadingState Rows="4" />
+    }
+    else if (books.Count == 0)
+    {
+        <EmptyState Title="No collections found" />
+    }
+    else
+    {
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            @foreach (var b in books)
+            {
+                <HadithBookCard Number="@b.Id" Title="@b.BookName"
+                                Meta="@HadithMeta(b)"
+                                Href="@($"/app/hadith/{b.Id}")" />
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private static string HadithMeta(HadithBookModel b)
+        => $"{(b.HadithsCount?.ToString() ?? "—")} hadith";
+
+    private readonly List<HadithBookModel> books = [];
+    private bool loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { books.AddRange(await Knowledge.GetHadithBooksAsync(CancellationToken.None)); }
+        catch { }
+        finally { loading = false; }
+    }
+}

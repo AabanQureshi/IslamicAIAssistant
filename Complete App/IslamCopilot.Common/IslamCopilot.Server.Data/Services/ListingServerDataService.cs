@@ -1,43 +1,44 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using IslamCopilot.Framework;
 
 namespace IslamCopilot.Server.Data
 {
     public abstract class ListingServerDataService<TListingModel, TFilterBusinessObject> : IListingDataService<TListingModel, TFilterBusinessObject>
+       where TListingModel : class
        where TFilterBusinessObject : BaseFilterBusinessObject
     {
-        public async Task<PagedDataList<TListingModel>> GetPaginatedItemsAsync(TFilterBusinessObject filterBusinessObject)
+        public Task<PagedDataList<TListingModel>> GetPaginatedItemsAsync(TFilterBusinessObject filterBusinessObject)
         {
-            return await MaterializeQueryAsync(filterBusinessObject, GetQuery(filterBusinessObject), GetTotalRows());
+            return MaterializeQueryAsync(filterBusinessObject, GetQuery(filterBusinessObject), GetTotalRows(), CancellationToken.None);
         }
 
-        public async Task<PagedDataList<TListingModel>> MaterializeQueryAsync(TFilterBusinessObject filterBusinessObject, IQueryable<TListingModel> query, int totalRows)
+        public Task<PagedDataList<TListingModel>> GetPaginatedItemsAsync(TFilterBusinessObject filterBusinessObject, CancellationToken ct)
+        {
+            return MaterializeQueryAsync(filterBusinessObject, GetQuery(filterBusinessObject), GetTotalRows(), ct);
+        }
+
+        public async Task<PagedDataList<TListingModel>> MaterializeQueryAsync(
+            TFilterBusinessObject filterBusinessObject,
+            IQueryable<TListingModel> query,
+            int totalRows,
+            CancellationToken ct = default)
         {
             var resultBusinessObject = new PagedDataList<TListingModel>();
-            if (query != null)
+
+            if (filterBusinessObject.UsePagination)
             {
-                if (filterBusinessObject.UsePagination)
-                {
-                    resultBusinessObject.TotalRows = totalRows;
+                // GetTotalRows() default is -1 = "not precomputed"; count asynchronously in that case.
+                resultBusinessObject.TotalRows = totalRows >= 0
+                    ? totalRows
+                    : await query.AsNoTracking().CountAsync(ct);
 
-                    if (resultBusinessObject.TotalRows == -1)
-                        resultBusinessObject.TotalRows = query.Count();
+                resultBusinessObject.TotalPages = Convert.ToInt32(Math.Ceiling(resultBusinessObject.TotalRows / (double)filterBusinessObject.RowsPerPage));
 
-                    resultBusinessObject.TotalPages = Convert.ToInt32(Math.Ceiling(resultBusinessObject.TotalRows / (double)filterBusinessObject.RowsPerPage));
-
-                    query = query.Skip((filterBusinessObject.CurrentIndex - 1) * filterBusinessObject.RowsPerPage).Take(filterBusinessObject.RowsPerPage); 
-                }
-
-                if (query is IAsyncEnumerable<TListingModel>)
-                {
-                    resultBusinessObject.Items = await query.ToListAsync();
-                }
-                else
-                {
-                    resultBusinessObject.Items = query.ToList();
-                }
+                query = query.Skip((filterBusinessObject.CurrentIndex - 1) * filterBusinessObject.RowsPerPage).Take(filterBusinessObject.RowsPerPage);
             }
-             
+
+            resultBusinessObject.Items = await query.AsNoTracking().ToListAsync(ct);
+
             return resultBusinessObject;
         }
 

@@ -1,0 +1,52 @@
+@if (Role == ChatRole.User)
+{
+    <div class="flex justify-end mb-2">
+        <div class="max-w-[80%] px-4 py-3 text-sm text-white rounded-2xl rounded-br-md bg-gradient-to-br from-teal to-teal-light">
+            @Text
+        </div>
+    </div>
+}
+else
+{
+    <div class="flex justify-start mb-2">
+        <div class="max-w-[88%] px-4 py-3 text-sm text-charcoal bg-white border border-borderlight rounded-2xl rounded-bl-md border-l-4 border-l-gold"
+             role="@(IsStreaming ? "log" : null)" aria-live="@(IsStreaming ? "polite" : null)">
+            <div class="font-semibold text-indigo mb-1">IslamCopilot</div>
+            <div class="whitespace-pre-wrap">@Text</div>
+            @if (Citations is not null && Citations.Any())
+            {
+                <div class="flex flex-wrap gap-1.5 mt-2">
+                    @foreach (var c in Citations)
+                    {
+                        <CitationChip Reference="@c.Reference" Grade="@c.Grade" OnClick="@(() => OnCitationClick.InvokeAsync(c))" />
+                    }
+                </div>
+            }
+            @if (Failed)
+            {
+                <div class="mt-2 flex items-center gap-2 text-danger text-xs">
+                    <span>Could not send. </span>
+                    <button class="underline font-semibold" @onclick="OnRetry">Retry</button>
+                </div>
+            }
+            @if (IsStreaming)
+            {
+                <span class="inline-block w-1.5 h-4 bg-charcoal-light animate-pulse align-middle"></span>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    public enum ChatRole { User, Assistant }
+
+    [Parameter] public ChatRole Role { get; set; }
+    [Parameter] public string Text { get; set; } = "";
+    [Parameter] public bool IsStreaming { get; set; }
+    [Parameter] public bool Failed { get; set; }
+    [Parameter] public IReadOnlyList<CitationItem>? Citations { get; set; }
+    [Parameter] public EventCallback<CitationItem> OnCitationClick { get; set; }
+    [Parameter] public EventCallback OnRetry { get; set; }
+
+    public sealed record CitationItem(string Reference, string? Grade, string? Source = null);
+}

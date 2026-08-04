@@ -1,0 +1,1190 @@
+[
+  {
+    "agent": "dotnet-build-debug-engineer",
+    "findings": [
+      {
+        "severity": "blocker",
+        "title": "Engine solution build fails: AddEnvironmentVariables missing package",
+        "file": "ChatBot.Engine/Program.cs",
+        "line": "16",
+        "category": "build",
+        "summary": "dotnet build 'Smart Islamic Chat Bot.slnx' FAILED with 1 error / 12 warnings. Program.cs(16) CS1061: 'IConfigurationBuilder' has no 'AddEnvironmentVariables'.",
+        "detail": "ChatBot.Engine.csproj has no PackageReference for Microsoft.Extensions.Configuration.EnvironmentVariables — it has zero PackageReferences, only the ProjectReference to IslamCopilot.Core, and Core's Microsoft.Extensions.Configuration.* references do not include the EnvironmentVariables assembly. The 'read NvidiaAI ApiKey from env var' commit (a692c26) added the AddEnvironmentVariables() call at Program.cs line 16 without adding the package. The 12 warnings in the same build: 1x CS1030 hardcoded-connection-string #warning in IslamicDbContext, 10x CS8601/CS8634/CS8603 nullability in Repository.cs, 1x CS8600 in Planner.cs.",
+        "fix": "Add <PackageReference Include=\"Microsoft.Extensions.Configuration.EnvironmentVariables\" Version=\"10.0.10\" /> to ChatBot.Engine.csproj (or add it to IslamCopilot.Core and let it flow transitively)."
+      },
+      {
+        "severity": "high",
+        "title": "Repository.GetAliasesAsync can return null where non-null string is declared",
+        "file": "IslamCopilot.Core/Data/Repository.cs",
+        "line": "363",
+        "category": "nullability",
+        "summary": "CS8634/CS8603 at line 363: GetAliasesAsync returns Task<string> but projects nullable DB columns (Bookname/Writername/Titleenglish) via AsNoTracking().",
+        "detail": "For the HadithBook case the method returns _context.Hadithbooks.Where(x => x.Id == id).Select(x => x.Bookname).AsNoTracking().FirstAsync(...). The selected column is nullable, so a NULL book name in the DB flows into the declared non-nullable string return. Callers (AliasCache / alias hydration in the retrieval path) receive null where they assume non-null, risking NullReferenceException at runtime. This is the one nullable warning that indicates a real runtime bug.",
+        "fix": "Change return type to Task<string?> (and the nullable column selection), and null-guard at the call site before feeding aliases into the cache."
+      },
+      {
+        "severity": "medium",
+        "title": "Repository hydration projections assign possible-null into non-nullable DTO props",
+        "file": "IslamCopilot.Core/Data/Repository.cs",
+        "line": "30",
+        "category": "nullability",
+        "summary": "CS8601 cluster (lines 30,33,35,69,152,196,199,201): nullable source values are assigned into non-nullable DTO properties (e.g. HadithContent.TranslationLanguage).",
+        "detail": "These are inside the LINQ Select projections used for hydration (raw embedding chunks replaced with real Ayah/Hadith rows). A null field leaks as null into the DTOs and then into the assembled LLM context block in ContextBuilder, which the ChatClient/prompt code may not guard against. Data-dependent runtime issue, not a compile failure.",
+        "fix": "Null-coalesce the projected values (e.g. ?? string.Empty) or make the DTO properties nullable and guard at the context-assembly layer."
+      },
+      {
+        "severity": "low",
+        "title": "Engine Program.cs binds both AI configs from the same NvidiaAI section",
+        "file": "ChatBot.Engine/Program.cs",
+        "line": "18",
+        "category": "wiring",
+        "summary": "localAiConfig and NvidiaAiConfig are both bound via .GetSection(\"NvidiaAI\") — functionally identical objects.",
+        "detail": "The documented 'swap to LocalAI' toggle is a commented-out //.GetSection(\"LocalAI\") line. Switching providers requires hand-editing two consts (the variable named localAiConfig does not actually read the LocalAI section), and any future code touching one config but not the other would silently split providers. No missing dependency — this is a redundancy/dead-toggle oddity, not a wiring gap.",
+        "fix": "Either collapse to a single AIConfig binding, or actually honor the LocalAI section for localAiConfig and document that both consts must change together."
+      },
+      {
+        "severity": "low",
+        "title": "Planner.cs(105) CS8600 nullability noise on HadithNumber interpolation",
+        "file": "IslamCopilot.Core/Planner/Planner.cs",
+        "line": "105",
+        "category": "nullability",
+        "summary": "CS8600 'converting null literal or possible null value to non-nullable type' in the BuildStatusMessage switch expression.",
+        "detail": "Benign at runtime (string interpolation is null-safe), but it indicates QueryEntities.HadithNumber is loosely typed as string? where a non-null domain type would both silence the warning and remove the ambiguity in status messages.",
+        "fix": "Optional: tighten QueryEntities.HadithNumber typing or null-coalesce before interpolation."
+      },
+      {
+        "severity": "info",
+        "title": "App solution build succeeds (0 errors / 88 warnings)",
+        "file": "Complete App/IslamCopilot.sln",
+        "line": "0",
+        "category": "build",
+        "summary": "dotnet build 'Complete App/IslamCopilot.sln' SUCCEEDED: 0 errors, 88 warnings, ~2m54s.",
+        "detail": "All 17 projects compiled for net10.0-android and net10.0-windows targets. Every warning is MauiNativeApp-only: CS8767 (IValueConverter nullability in BoolToSaveTextConverter/InvertedBoolConverter), CS0618 (obsolete DisplayAlert and Application.MainPage), MVVMTK0045 (ObservableProperty AOT/WinRT). None indicate a runtime bug — API-obsoletion and analyzer noise only.",
+        "fix": "None required for a passing build; the CS0618 calls should be migrated to DisplayAlertAsync / CreateWindow when the MAUI UI is next touched."
+      },
+      {
+        "severity": "info",
+        "title": "No-DI engine wiring: all service dependencies satisfied",
+        "file": "ChatBot.Engine/Program.cs",
+        "line": "41",
+        "category": "wiring",
+        "summary": "Enumerated every constructed service against its constructor signature; every dependency is present, correctly typed, and in scope.",
+        "detail": "QueryUnderstandingEngine(AIConfig) uses localAiConfig; Repository(IslamicDbContext) uses the Npgsql+pgvector DbContext built from ConnectionStrings:IslamicDb; ContextBuilder() paramless; EmbeddingGenerator(AIConfig) uses NvidiaAiConfig; RetirevalService(ctx, embeddingGenerator); RerankingService(AIConfig) — class lives in RerankerService.cs but is named RerankingService, matching; AliasCache() paramless; ResourceEstimator(repository, retirevalService); StrategySelector() paramless; DirectStrategy(contextBuilder), RankedStrategy(contextBuilder), CategorizedStrategy(), StructuredStrategy() paramless; Planner(repository, contextBuilder, retirevalService, rerankingService, estimator, strategySelector, strategies, aliasCache) — all 8 args previously constructed; ChatClient(AIConfig); IngestionService(ctx, embeddingGenerator). MmrFilter is a static class invoked inside RankedStrategy, not a DI service. No unwired/missing dependency found. IngestionService is constructed but its RunAsync/CleanupChainReferenceEmbeddingsAsync calls are entirely commented out (dead code, not a wiring gap).",
+        "fix": "None — wiring is complete. (The blocker is the missing package, not DI.)"
+      },
+      {
+        "severity": "info",
+        "title": "Two IslamCopilot.Core copies: no source drift, no duplicate-type conflict",
+        "file": "Complete App/IslamCopilot.Core",
+        "line": "0",
+        "category": "duplication",
+        "summary": "diff of the two Core trees (excluding bin/obj) shows every .cs file byte-identical; only PackageReference versions differ.",
+        "detail": "Root Core uses EF Core 10.0.9, Microsoft.Extensions.AI 10.7.0, Npgsql 10.0.2; app Core uses 10.0.10 / 10.8.3 / 10.0.3. They are separate assemblies, so no compile-time duplicate-type error exists — each compiles against its own copy. The CLAUDE.md 'they can drift' risk has not materialized in source. The package version skew is the only divergence and is benign.",
+        "fix": "Optional: align package versions across both copies to keep them identical, or share a Directory.Packages.props / Directory.Build.props."
+      },
+      {
+        "severity": "info",
+        "title": "Both solutions' project lists match disk",
+        "file": "Smart Islamic Chat Bot",
+        "line": "0",
+        "category": "project-list",
+        "summary": "slnx references ChatBot.Engine + IslamCopilot.Core, both on disk. IslamCopilot.sln references 17 projects, all 17 on disk with matching relative paths.",
+        "detail": "App sln projects: WebPortal, WebPortal.Client, AppHost, ServiceDefaults, Framework, SliceFactory, Server.Data, Client.Shared, Razor, Server.DataServices, ServiceContracts, WebAPI, Common, MauiNativeApp, Core, AI, Tests — all verified present via find. No stale or orphaned project entries in either solution file.",
+        "fix": "None."
+      }
+    ]
+  },
+  {
+    "agent": "islamic-content-expert",
+    "findings": [
+      {
+        "title": "Chain-reference cleanup deletes legitimate hadith embeddings",
+        "detail": "CleanupChainReferenceEmbeddingsAsync deletes embeddings for any hadith whose English text merely CONTAINS a chain pattern (substring Contains, no length or ratio guard). Patterns like \"was narrated from\"/\"has been narrated from\" appear in the normal isnad of real matn (e.g. every Sunan Ibn Majah hadith opens \"It was narrated from X that...\"), so valid hadith embeddings for entire books are wiped from the vector index. This contradicts the runtime IsChainReferenceOnly filter (Planner.cs) which correctly guards with translation.Length <= 120. Impact: a user's semantic hadith question silently omits the most relevant authentic hadiths or reports no results.",
+        "fix": "Only treat a hadith as a chain-reference when the ENTIRE translation is a chain-reference: require short length (<=120 chars) AND no real content signal, or drop the dangerous patterns (\"was narrated from\", \"has been narrated from\") from the cleanup list; reuse the same length-guarded predicate as Planner.IsChainReferenceOnly instead of a bare substring match.",
+        "severity": "high",
+        "file": "IslamCopilot.Core/Ingestion/IngestionService.cs",
+        "line": "518",
+        "category": "content-retrieval-correctness",
+        "verdict": "CONFIRMED"
+      },
+      {
+        "title": "Narrator/scholar queries return wrong hadiths",
+        "detail": "Narrator-based hadith queries are broken end-to-end. (1) No EmbeddingSourceType.Scholar embeddings are ever ingested (IngestionService.RunAsync only ingests Ayah/Hadith/Surah/HadithBook/HadithChapter), so ResolveAliasAsync for Scholar always returns null and the narrator filter is silently dropped. (2) Even when present, GetHadithAsync/CountHadithsAsync filter qe.Scholar against Book.Writername (the book's compiler) — there is no narrator field filter at all. Impact: \"hadiths narrated by Abu Hurairah\" returns hadiths from every narrator/book and the LLM presents them as narrated by Abu Hurairah — a wrong citation.",
+        "fix": "Add Scholar ingestion (embed each distinct narrator name with SourceId = narrator key) and filter on the narrator fields (Narratorenglish/Narratorurdu/Narratorarabic) instead of Book.Writername; or drop the Scholar entity entirely and reject narrator-only queries rather than silently returning unrelated hadiths.",
+        "severity": "high",
+        "file": "IslamCopilot.Core/Planner/Planner.cs",
+        "line": "271",
+        "category": "content-retrieval-correctness",
+        "verdict": "CONFIRMED"
+      },
+      {
+        "title": "Fixed 0.5 cosine threshold filters valid multilingual matches",
+        "detail": "Fixed cosine-distance threshold 0.5 applied uniformly to a single multilingual vector space. Ayah embeddings are English-only (IngestAyahsAsync hardcodes language \"en\"); hadith embeddings are English-or-Urdu. The same threshold gates SemanticSearchAsync, CountWithinThresholdAsync (which drives strategy selection) and FindAliasesAsync, so cross-language queries (Urdu/Roman Urdu elaboratedQuery, or an alias query in a different script) can have all valid matches fall beyond 0.5, producing empty retrieval or a mis-selected Direct strategy.",
+        "fix": "Make the threshold per-language or per-source-type, calibrated against the embedding model's cross-lingual behavior; never let a zero vector-count silently select Direct for a semantic query; add a no-threshold top-k fallback path.",
+        "severity": "medium",
+        "file": "IslamCopilot.Core/Retrieval/RetirevalService.cs",
+        "line": "14",
+        "category": "content-retrieval-correctness",
+        "verdict": "PLAUSIBLE"
+      },
+      {
+        "title": "Ranked strategy MMR diversity pass is unreachable dead code",
+        "detail": "SemanticSearchAsync hydrates EmbeddingRetrievalContent into AyahContent/HadithContent before CreateResult, so at AssembleContext time RankedStrategy's OfType<EmbeddingRetrievalContent>() is empty and MmrFilter.Apply is skipped — up to 100 full hadith/ayah texts (including near-duplicate narrations of the same hadith) go straight into context. Additionally, if MMR were reachable, its relevance proxy is 1 - i/remaining.Count (position, not the actual rerank logit), so with lambda=0.7 the 2nd-most-relevant result can be displaced by a more diverse one.",
+        "fix": "Apply MMR on the hydrated typed items (or on the reranked EmbeddingRetrievalContent list inside SemanticSearchAsync before hydration), and use the real rerank logit as the relevance score instead of a position proxy.",
+        "severity": "medium",
+        "file": "IslamCopilot.Core/Planner/Strategies/RankedStrategy.cs",
+        "line": "34",
+        "category": "content-retrieval-correctness",
+        "verdict": "CONFIRMED"
+      },
+      {
+        "title": "Hadith reference filters are non-unique without a book qualifier",
+        "detail": "Filtering only by Hadithnumber (or by Chapternumber/Topic, which repeat across every book) matches rows in all books simultaneously; GetHadithAsync then takes the first 150 with no ordering, so the returned set is arbitrary and cross-book. Impact: \"Explain Hadith 1\" or \"chapter 3\" returns hadiths from random books and the LLM cites whichever book happened to be returned — a wrong book attribution.",
+        "fix": "Require a book (or book+chapter) qualifier when Hadithnumber is supplied; if only a number is given, return a disambiguation prompt instead of an arbitrary cross-book subset; add deterministic ordering (book, chapter, hadith number).",
+        "severity": "medium",
+        "file": "IslamCopilot.Core/Data/Repository.cs",
+        "line": "186",
+        "category": "content-retrieval-correctness",
+        "verdict": "CONFIRMED"
+      },
+      {
+        "title": "ExplainSurah is truncated for long surahs",
+        "detail": "GetAyahAsync orders by AyahNumber and applies Take(MaxCount=150), and for surahs with >100 ayahs the estimator selects CategorizedStrategy, which shows only the top 10 ayahs in full (FullDetailCount=10). So \"Explain Surah Al-Baqarah\" (286 ayahs) is answered from only 10 verses, misrepresenting the surah's content.",
+        "fix": "For ExplainSurah, either raise/paginate the fetch so the full surah (or a representative sample across the whole surah) reaches context, or cap the response by summary+metadata and explicitly tell the LLM the ayah range covered.",
+        "severity": "medium",
+        "file": "IslamCopilot.Core/Data/Repository.cs",
+        "line": "166",
+        "category": "content-retrieval-correctness",
+        "verdict": "CONFIRMED"
+      },
+      {
+        "title": "Tafsir scholar attribution is lost",
+        "detail": "Tafsir is linked to the correct ayah via Ayahid, but the Scholar field is discarded: HydrateAyahsAsync and GetAyahAsync select an arbitrary tafsir per language (FirstOrDefault) and drop the scholar name, so the LLM receives one scholar's opinion with no attribution and may present it as the tafsir. TafsirPrompt even instructs to \"Attribute scholarly opinions when available\", but the scholar never reaches the prompt.",
+        "fix": "Carry the Scholar (and for translations the Translator) through AyahContent into the context block so the LLM attributes opinions to the correct scholar.",
+        "severity": "medium",
+        "file": "IslamCopilot.Core/Data/Repository.cs",
+        "line": "76",
+        "category": "content-retrieval-correctness",
+        "verdict": "CONFIRMED"
+      },
+      {
+        "title": "No surah/ayah bounds validation",
+        "detail": "There is no validation that surah is within 1..114 or that ayah is within the surah's bounds (TotalAyahs). Out-of-range references (Surah 2 Ayah 300; Surah 200; Surah 114 Ayah 7) produce empty context, and the ExplainAyah/ExplainSurah prompts lack the BasePrompt's empty-context guard (\"I don't have enough information...\"), leaving the LLM to invent content.",
+        "fix": "Validate surah/ayah bounds against Surah.TotalAyahs before querying; return a structured not-found message for out-of-range references, and add the empty-context guard to ExplainAyah/ExplainSurah prompts.",
+        "severity": "medium",
+        "file": "IslamCopilot.Core/Data/Repository.cs",
+        "line": "133",
+        "category": "content-retrieval-correctness",
+        "verdict": "CONFIRMED"
+      },
+      {
+        "title": "QUE prompt advertises operations missing from the enum",
+        "detail": "The QUE system prompt lists CompareAyahs, CompareSurahs, CompareHadiths, Unknown as allowed operations, but the QueryOperation enum has no such values. When the QUE model returns one, JSON deserialization into QueryUnderstandingResult throws JsonException and silently falls back to a generic SearchQuran, losing the user's explicit surah/ayah references.",
+        "fix": "Either add the Compare* operations to the enum and implement them in the Planner, or remove them from the QUE prompt so the model never emits an unparseable value.",
+        "severity": "low",
+        "file": "IslamCopilot.Core/ChatClients/QueryUnderstandingEngine.cs",
+        "line": "73",
+        "category": "content-retrieval-correctness",
+        "verdict": "PLAUSIBLE"
+      },
+      {
+        "title": "Resource estimate is computed on unresolved aliases",
+        "detail": "The estimate (and therefore strategy selection and the status message) is computed in Phase 1 on raw, pre-alias entities; aliases are resolved only later in Phase 3 (ResolveAliasesAsync is inside the ExplainHadith case). An alias-based reference like \"from Bukhari\" gets EstimatedCount computed against the literal string (often 0), selecting Direct for what may be thousands of hadiths.",
+        "fix": "Resolve aliases before the estimate phase (or recompute the count after alias resolution) so strategy selection reflects the true result volume.",
+        "severity": "low",
+        "file": "IslamCopilot.Core/Planner/Planner.cs",
+        "line": "61",
+        "category": "content-retrieval-correctness",
+        "verdict": "CONFIRMED"
+      },
+      {
+        "title": "Hadith ingestion excludes books with null/0 Hadithscount",
+        "detail": "IngestHadithsAsync filters h.Book.Hadithscount > 0, so any hadith whose book has Hadithscount null or 0 (incomplete metadata) is excluded from the vector index entirely, even though the rows exist — those hadiths can never surface in semantic search.",
+        "fix": "Drop the Hadithscount>0 predicate from ingestion, or treat null/0 as unknown and include the rows.",
+        "severity": "low",
+        "file": "IslamCopilot.Core/Ingestion/IngestionService.cs",
+        "line": "158",
+        "category": "content-retrieval-correctness",
+        "verdict": "PLAUSIBLE"
+      },
+      {
+        "title": "Re-ingestion dedup never backfills partially-chunked sources",
+        "detail": "Re-ingestion dedup skips a source if ANY embedding already exists for it (alreadyEmbedded.Contains(SourceId)), so if a prior run persisted only chunk 1 of a multi-chunk ayah/hadith (crash mid-batch), the remaining chunks are never backfilled on re-run, leaving the vector index permanently incomplete for that source.",
+        "fix": "Dedup per-chunk (match on SourceId+Content) rather than per-source, so missing chunks are backfilled on re-run.",
+        "severity": "low",
+        "file": "IslamCopilot.Core/Ingestion/IngestionService.cs",
+        "line": "116",
+        "category": "content-retrieval-correctness",
+        "verdict": "CONFIRMED"
+      },
+      {
+        "title": "Surah titles lack Urdu/Roman-Urdu column",
+        "detail": "Surah metadata has Namearabic, Nametransliteration and Nameenglish but no Urdu/Roman-Urdu title column, so the multilingual requirement (English, Urdu, Arabic, Roman Urdu) is unmet for surah titles, and alias ingestion cannot seed Urdu surah aliases — any Urdu presentation of a surah name must be fabricated by the LLM rather than retrieved.",
+        "fix": "Add a nameurdu column to the surah table, seed it, and include it in the surah alias embeddings.",
+        "severity": "low",
+        "file": "IslamCopilot.Core/Models/Entities/Surah.cs",
+        "line": "9",
+        "category": "content-retrieval-correctness",
+        "verdict": "CONFIRMED"
+      }
+    ]
+  },
+  {
+    "agent": "rag-pipeline-audit",
+    "findings": [
+      {
+        "severity": "high",
+        "id": "H1",
+        "title": "QUE operation vocabulary out of sync with QueryOperation enum — Compare*/Unknown queries silently degrade to generic search",
+        "file": "IslamCopilot.Core/ChatClients/QueryUnderstandingEngine.cs",
+        "lines": "71-74, 136-151",
+        "detail": "QUE prompt allows CompareAyahs/CompareSurahs/CompareHadiths/Unknown but Models/Enums/QueryOperation.cs:10-22 lacks them. JsonStringEnumConverter throws on unknown enum strings, discarding the whole result, and the fallback sets SearchQuran/Semantic. All compare queries in Program.cs sample list take this path and lose structured intent.",
+        "fix": "Add Compare* ops to enum + PromptCatalog + Planner.ExecuteOperationAsync, or restrict the QUE prompt to operations the pipeline executes. Make the JSON-parse fallback use None, not SearchQuran."
+      },
+      {
+        "severity": "high",
+        "id": "H2",
+        "title": "MMR diversity filter is dead code — never fires",
+        "file": "IslamCopilot.Core/Planner/Strategies/RankedStrategy.cs",
+        "lines": "32-38",
+        "detail": "SemanticSearchAsync hydrates results to AyahContent/HadithContent before Assemble (Planner.cs:321-326, 334-362), so RankedStrategy's OfType<EmbeddingRetrievalContent>() yields an empty list. Additionally RerankingService trims to min(count/2, 25), so >25 items never reach the strategy. The diversity pass for 30-100 results never runs; near-duplicates flood context.",
+        "fix": "Apply MMR over the hydrated typed items (similarity over source text) inside RankedStrategy, or move diversity filtering into SemanticSearchAsync pre-hydration and size rerank to the per-strategy budget."
+      },
+      {
+        "severity": "high",
+        "id": "H3",
+        "title": "ExplainSurah silently truncates large surahs to 150 ayahs and can overflow context",
+        "file": "IslamCopilot.Core/Data/Repository.cs",
+        "lines": "12, 125-170",
+        "detail": "GetAyahAsync applies .Take(MaxCount) with MaxCount=150 ordered by AyahNumber. Explaining Al-Baqarah (286 ayahs) returns only 1-150 — Ayatul Kursi (255) is silently dropped — while the prompt tells the model to summarize the entire surah. 150 items of Arabic+translation+tafsir also exceed mixtral's 32K window with no truncation.",
+        "fix": "Make the cap token-aware; for large surahs chunk across turns or emit a partial-coverage warning ('showing ayahs 1-150 of 286') so the model doesn't claim full coverage."
+      },
+      {
+        "severity": "high",
+        "id": "H4",
+        "title": "No vector ANN index — every semantic query runs two full-table cosine scans plus two embedding API calls",
+        "file": "IslamCopilot.Core/Data/IslamicDbContext.cs",
+        "lines": "75",
+        "detail": "Only ix_embedding_source (sourcetype, sourceid) exists; no HNSW/IVFFlat on vector. SemanticSearchAsync and CountWithinThresholdAsync are exact sequential scans (~655MB per scan over 40K x 4096-dim hadiths). ResourceEstimator COUNT and Execute phase each re-embed and re-scan.",
+        "fix": "CREATE INDEX USING hnsw (vector vector_cosine_ops), ideally per-sourcetype partial index; cache the query embedding across Estimate+Execute via PipelineContext."
+      },
+      {
+        "severity": "high",
+        "id": "H5",
+        "title": "No input-token budget or truncation anywhere in context assembly",
+        "file": "IslamCopilot.Core/Builder/ContextBuilder.cs",
+        "lines": "20-46",
+        "detail": "ContextBuilder concatenates every item verbatim; AyahContent.BuildContext always includes full tafsir; CategorizedStrategy renders 10 full items with tafsir. GetChatOptions caps output only. A 30-hit search or one long-tafsir ExplainAyah can exceed the model context window.",
+        "fix": "Assemble with a token budget, truncate per-item tafsir to a leading window, enforce a total cap, and append a 'remaining results truncated' marker."
+      },
+      {
+        "severity": "high",
+        "id": "H6",
+        "title": "Categorized/Structured summaries computed from rerank-trimmed subset, not the estimated population",
+        "file": "IslamCopilot.Core/Planner/Strategies/CategorizedStrategy.cs",
+        "lines": "39-48",
+        "detail": "StrategySelector picks Categorized/Structured from estimated count (100-1000 / >1000) but Execute rerank-trims to <=25 and hydrates only those. Categorized reports total=contents.Count (~25) while the status line told the user '200 matching found'. StructuredStrategy computes top-surahs/top-books from the 25-item sample.",
+        "fix": "Pass the ResourceEstimate into AssembleContext for real totals; for Structured, compute top categories via a DB GROUP BY, not from the trimmed sample."
+      },
+      {
+        "severity": "high",
+        "id": "H7",
+        "title": "Rerank ordering likely a silent no-op (logit vs logits field) and discards half of results unconditionally",
+        "file": "IslamCopilot.Core/Retrieval/RerankerService.cs",
+        "lines": "70-76, 111-118",
+        "detail": "RerankResult maps JsonPropertyName(\"logit\") but the NVIDIA rerank API returns \"logits\"; if wrong, LogitScore is 0 for all rows so OrderByDescending is a no-op and rerank only trims without reordering. Independently keepCount = min(count/2, 25) drops half of within-threshold results even in the Direct range (21-30 hits -> keep 10-15).",
+        "fix": "Verify the live response field and deserialize to logits; add a unit assertion that scores vary. Replace the keep-half rule with a per-strategy budget (Direct keeps up to 30, Ranked ~30-50 after MMR)."
+      },
+      {
+        "severity": "medium",
+        "id": "M1",
+        "title": "elaboratedQuery truncation keeps the 8 shortest terms — stopword-biased",
+        "file": "IslamCopilot.Core/ChatClients/QueryUnderstandingEngine.cs",
+        "lines": "168-179, 47, 155",
+        "detail": "TruncateQuery filters only Length > 2 then OrderBy(Length).Take(8), so 'the/and/you' beat 'perseverance/hardship'. QUE prompt penalizes >50 chars but code only truncates at >100 — inconsistent limits.",
+        "fix": "Strip a stopword set, keep longest/distinctive terms, and align the prompt (50) with the code limit."
+      },
+      {
+        "severity": "medium",
+        "id": "M2",
+        "title": "Cross-lingual gap: English-only corpus but QUE is never told to emit English keywords",
+        "file": "IslamCopilot.Core/Ingestion/IngestionService.cs",
+        "lines": "75-99",
+        "detail": "Ayahs are embedded from English translation only, so the vector corpus is English. The QUE prompt gives only English examples and never mandates English output for elaboratedQuery — Urdu/Arabic keywords ('roza', 'سورة') embed poorly against English passages and fall below threshold, yielding empty results.",
+        "fix": "Mandate English (or corpus language) for elaboratedQuery in the QUE prompt; keep the original query only for answer-language matching."
+      },
+      {
+        "severity": "medium",
+        "id": "M3",
+        "title": "No-match path ineffective — context is never actually empty",
+        "file": "IslamCopilot.Core/ChatClients/PromptCatalog.cs",
+        "lines": "184",
+        "detail": "ContextBuilder always emits CONTEXT/USER QUERY headers, so BasePrompt's 'If Context is empty' guard never triggers; a 0-result search still sends a context-like block and the model often answers from parametric knowledge.",
+        "fix": "Emit a literal 'NO RESULTS FOUND IN PROVIDED SOURCES' marker when Contents is empty and add a matching prompt clause, or short-circuit ChatClient on empty contents."
+      },
+      {
+        "severity": "medium",
+        "id": "M4",
+        "title": "One hardcoded cosine threshold (0.5) drives count-estimate, alias resolution, and retrieval — uncalibrated, no fallback",
+        "file": "IslamCopilot.Core/Retrieval/RetirevalService.cs",
+        "lines": "14, 31, 50, 87",
+        "detail": "The 0.5 cosine-distance threshold is shared across FindAliasesAsync, SemanticSearchAsync, and CountWithinThresholdAsync with no calibration against nv-embed-v1's score distribution and no top-K fallback: too strict -> empty context, too loose -> noise.",
+        "fix": "Calibrate on a labeled dev set, or retrieve top-K without a hard threshold and post-filter; use a looser threshold (or top-K) for the count estimate than for final retrieval."
+      },
+      {
+        "severity": "medium",
+        "id": "M5",
+        "title": "Chain-reference filtering is language-naive and the cleanup pass can delete legitimate hadiths",
+        "file": "IslamCopilot.Core/Planner/Planner.cs",
+        "lines": "369-406",
+        "detail": "IsChainReferenceOnly inspects hadith.Translation in the query language: on Urdu/Arabic queries an English-only hadith has empty translation -> dropped despite substantive English text; Urdu text never matches English patterns so real chain-refs pass. IngestionService.CleanupChainReferenceEmbeddingsAsync (lines 516-521) deletes ALL embeddings of any hadith whose text contains a pattern anywhere, with no length guard.",
+        "fix": "Check the English source text with the >120-char guard regardless of query language; add the same guard to the cleanup pass and prune aggressive patterns ('was narrated from', 'report was narrated')."
+      },
+      {
+        "severity": "medium",
+        "id": "M6",
+        "title": "ExplainAyah prompt lacks the grounding clause; no post-hoc citation verification",
+        "file": "IslamCopilot.Core/ChatClients/PromptCatalog.cs",
+        "lines": "40-50",
+        "detail": "ExplainAyahPrompt never says 'answer only from the provided context' (ExplainSurah/ExplainHadith/Base all do), inviting outside-knowledge elaboration on tafsir-heavy contexts. There is also no check that the model cites only retrieved references.",
+        "fix": "Add the 'Base your answer ONLY on the provided context' clause to ExplainAyah; number context items and render/verify citations against retrieved sources."
+      },
+      {
+        "severity": "medium",
+        "id": "M7",
+        "title": "Hydration fallback silently produces citation-less chunks",
+        "file": "IslamCopilot.Core/Planner/Planner.cs",
+        "lines": "358-361",
+        "detail": "When a retrieved SourceId is missing from the hydrated dictionary, the raw EmbeddingRetrievalContent passes through; its BuildContext has no source reference ('Source: Semantic Retrieval'), so the model can quote content with no Surah/Hadith citation.",
+        "fix": "Drop the chunk on hydration miss, or attach the source id/reference to the fallback before assembly."
+      },
+      {
+        "severity": "medium",
+        "id": "M8",
+        "title": "QUE entities.chapter is untyped in schema but int? in code; retrieval.strategy hint is never read",
+        "file": "IslamCopilot.Core/ChatClients/QueryUnderstandingEngine.cs",
+        "lines": "89-95",
+        "detail": "The schema emits 'chapter': null untyped; if the model outputs a chapter title string, deserialization into int? throws -> whole-result fallback (same failure mode as H1). Separately, RetrievalInfo.Strategy is populated by QUE but Planner.ExecuteOperationAsync switches only on Operation, so Hybrid/Reference hints are dropped and hybrid queries depend on the model picking one operation.",
+        "fix": "Type the schema field explicitly (string) with a ChapterTitle entity, or tell QUE chapter is numeric only; optionally consult Retrieval.Strategy in the Planner to merge reference + semantic fetches for Hybrid."
+      },
+      {
+        "severity": "medium",
+        "id": "M9",
+        "title": "Ingestion: N+1 alias existence checks; SourceId-level dedup can't pick up re-chunking; trailing batch uncounted",
+        "file": "IslamCopilot.Core/Ingestion/IngestionService.cs",
+        "lines": "256-263, 323-331, 174-184, 139-140",
+        "detail": "One AnyAsync per alias (hundreds of round-trips). Hadith/ayah dedup is by SourceId, not content/chunk signature, so changing the chunker or embedding model skips re-embedding existing sources. The final partial batch is not added to total.",
+        "fix": "Batch existence checks (one query per page, check Content), dedup by (SourceId, ContentHash), and count the final flush."
+      }
+    ]
+  },
+  {
+    "agent": "msbuild-reviewer",
+    "findings": [
+      {
+        "title": "HIGH: Complete App/IslamCopilot.Core/IslamCopilot.Core.csproj — app's Core copy is orphaned; app RAG is a fork (IslamCopilot.AI)",
+        "detail": "Complete App's copy of IslamCopilot.Core is in IslamCopilot.sln but NO project references it (checked all 19 csproj files). The app's RAG engine is a parallel fork IslamCopilot.AI (same class set: ChatClient, Planner, QueryUnderstandingEngine, IngestionService, RetirevalService/Repository, Strategies — namespace IslamCopilot.AI.*, consumed via Server.DataServices); root IslamCopilot.Core is only used by ChatBot.Engine. The app references NEITHER Core copy, so this project is dead code that still compiles into the solution. Package versions already drifted between copies (EF 10.0.9/10.0.10, M.E.AI 10.7.0/10.8.3, Npgsql 10.0.2/10.0.3).",
+        "fix": "Delete Complete App/IslamCopilot.Core from the solution/repo, or wire IslamCopilot.AI to reference it and delete the fork; consolidate to one pipeline.",
+        "severity": "high"
+      },
+      {
+        "title": "HIGH: Complete App/IslamCopilot.WebPortal/IslamCopilot.WebPortal/IslamCopilot.WebPortal.csproj — Debug build hangs on tailwind --watch",
+        "detail": "WatchTailwindCSS (Debug-only, BeforeTargets=Build) runs `npm run build-css` = `tailwindcss ... --watch`, which never exits. MSBuild Exec blocks until the process exits, so every Debug build hangs indefinitely (ContinueOnError=true does not help a hang). Debug also runs BuildTailwindCSS which runs build-css-prod (a minified production pass) — wrong for Debug.",
+        "fix": "Delete WatchTailwindCSS from the build (run watch manually in a terminal as a dev script, not inside MSBuild); keep a single non-watch build before Build; use a dev (non-minified) pass for Debug.",
+        "severity": "high"
+      },
+      {
+        "title": "MEDIUM: Complete App/IslamCopilot.WebPortal/IslamCopilot.WebPortal/IslamCopilot.WebPortal.csproj — npm install on every build, lockfile uncommitted",
+        "detail": "BuildTailwindCSS runs `npm install` on EVERY build with ContinueOnError=false and no node_modules/node presence check. package-lock.json exists on disk but is NOT committed (git ls-files confirms), so resolution is non-deterministic (^3.4.0 ranges). A fresh clone without node/npm (or offline) fails the whole WebPortal build for a generated CSS asset.",
+        "fix": "Commit package-lock.json; use `npm ci` when it exists; skip install when node_modules is present; warn (not fail) when node/npm is unavailable.",
+        "severity": "medium"
+      },
+      {
+        "title": "MEDIUM: Complete App/IslamCopilot.AppHost/AppHost.cs — Aspire wiring incomplete; stray AppHost packages",
+        "detail": "AppHost.cs adds only WebPortal + WebAPI; it models none of the app's real dependencies — PostgreSQL (IslamicChatBot), SQL Server (IslamCopilot), Redis (StackExchangeRedis). No AddPostgres/AddSqlServer/AddRedis, no WithReference, so Aspire cannot provision or inject connection strings. AppHost.csproj also carries unused direct PackageReferences: MessagePack 2.5.301 (conflicts with transitively-flowed DataServices 3.1.8) and Microsoft.OpenApi 3.9.0 (drifts from WebAPI 2.11.0).",
+        "fix": "Add infra resources + WithReference or document infra is external; remove the two stray package refs from AppHost.csproj.",
+        "severity": "medium"
+      },
+      {
+        "title": "MEDIUM: Complete App/IslamCopilot.MauiNativeApp/IslamCopilot.MauiNativeApp.csproj.user — 4 csproj.user files committed to git",
+        "detail": "All four *.csproj.user files are tracked in git (MauiNativeApp, SliceFactory, WebAPI, WebPortal). The MAUI one contains machine-specific config (Pixel 7 - API 36 emulator, ActiveDebugFramework net10.0-windows, DefaultDevice). User-local files churn per developer and are the classic merge-conflict source.",
+        "fix": "git rm --cached the four .user files; add `*.user` / `*.csproj.user` to .gitignore.",
+        "severity": "medium"
+      },
+      {
+        "title": "MEDIUM: Complete App/IslamCopilot.Base/IslamCopilot.Framework/IslamCopilot.Framework.csproj — ancient Microsoft.AspNetCore.Http.Abstractions 2.3.11",
+        "detail": "net10.0 Razor-SDK project references the .NET Core 2.3-era Microsoft.AspNetCore.Http.Abstractions 2.3.11; the Razor SDK already supplies the Microsoft.AspNetCore.App framework reference which includes Http.Abstractions. Stale copy/paste.",
+        "fix": "Delete the PackageReference and rely on the framework reference the Razor SDK provides.",
+        "severity": "medium"
+      },
+      {
+        "title": "LOW: Complete App/IslamCopilot.WebAPI/IslamCopilot.WebAPI.csproj — redundant direct StackExchange.Redis 2.8.16",
+        "detail": "WebAPI pins StackExchange.Redis 2.8.16 directly while also referencing Microsoft.Extensions.Caching.StackExchangeRedis 10.0.10, which depends on StackExchange.Redis transitively. The direct pin can pin an older build than the caching package expects.",
+        "fix": "Drop the direct StackExchange.Redis PackageReference and let it flow transitively.",
+        "severity": "low"
+      },
+      {
+        "title": "LOW: Complete App/IslamCopilot.WebPortal/IslamCopilot.WebPortal/package.json — unsubstituted {{projectNameLower}} placeholder",
+        "detail": "package.json name is literally \"{{projectNameLower}}-webportal\" — a SliceFactory template placeholder never substituted. Copy/paste tell that the file was generated and never reviewed.",
+        "fix": "Hardcode the real package name.",
+        "severity": "low"
+      },
+      {
+        "title": "LOW: .gitignore — node_modules not ignored",
+        "detail": "The WebPortal's node_modules directory is untracked but NOT ignored (git check-ignore returns nothing), so `git add .` would stage thousands of dependency files. package-lock.json is also currently untracked.",
+        "fix": "Add `node_modules/` to .gitignore; commit package-lock.json.",
+        "severity": "low"
+      },
+      {
+        "title": "LOW: Complete App/IslamCopilot.Common/IslamCopilot.Server.Data/IslamCopilot.Server.Data.csproj — Npgsql EF version drift",
+        "detail": "Server.Data pins Npgsql.EntityFrameworkCore.PostgreSQL 10.0.2 while IslamCopilot.AI pins 10.0.3 — two direct references to the same package at different versions in one dependency graph (silent drift resolved by nearest-wins).",
+        "fix": "Unify both to the same version.",
+        "severity": "low"
+      },
+      {
+        "title": "LOW: Complete App/IslamCopilot.MauiNativeApp/IslamCopilot.MauiNativeApp.csproj — legacy Microsoft.Maui.Controls.Compatibility reference",
+        "detail": "Microsoft.Maui.Controls.Compatibility 10.0.90 is the legacy compatibility package, not part of the default .NET 8+ MAUI template, and no MAUI source file uses Compatibility APIs (grep confirmed).",
+        "fix": "Remove the PackageReference unless a Compatibility-based control is used.",
+        "severity": "low"
+      }
+    ]
+  },
+  {
+    "agent": "architect",
+    "findings": [
+      {
+        "title": "CLAUDE.md claims no test projects, but IslamCopilot.Tests exists",
+        "detail": "CLAUDE.md line 9 says 'There are no test projects, no README, and no CI config.' Complete App/IslamCopilot.Tests exists (untracked xunit suite: StrategySelectorTests, MmrFilterTests, CreditAndValidationTests, GoogleOAuthProviderTests, EmailTemplateServiceTests, RefreshTokenServiceTests, IdentityOptionsTests; references Server.DataServices + IslamCopilot.AI). 'No CI config' is half-true: .github/workflows/ exists but is empty.",
+        "fix": "Update CLAUDE.md to note the tests project (net10.0, xunit) and add a run command; treat the empty .github/workflows as 'no CI pipelines' rather than 'no CI config'.",
+        "file": "CLAUDE.md",
+        "line": "9",
+        "severity": "low",
+        "category": "docs-drift"
+      },
+      {
+        "title": "App DB is PostgreSQL, not SQL Server; AppDbContext/Product gone",
+        "detail": "CLAUDE.md line 33 says 'IslamCopilot (SQL Server) - app CRUD (AppDbContext: ApplicationUser, Product).' AppDbContext/Product/ProductType/ProductStatus were deleted (git status). App DB is PostgreSQL via IslamCopilotDbContext (IdentityDbContext<ApplicationUser>) registered UseNpgsql+UseVector (WebAPI/Program.cs:102-108); Server.Data.csproj uses Npgsql+Pgvector; no SqlServer package exists anywhere in the app.",
+        "fix": "Rewrite the 'Two databases, one app' section to describe a single Postgres schema; drop AppDbContext/Product/SQL Server references.",
+        "file": "CLAUDE.md",
+        "line": "33",
+        "severity": "low",
+        "category": "docs-drift"
+      },
+      {
+        "title": "'Two databases' is now one schema - cross-context coupling risk undocumented",
+        "detail": "Both engine IslamicDbContext and app IslamCopilotDbContext target Postgres IslamicChatBot; the app context maps content tables (ayah/hadith/embedding/surah/tafsir/translation) AND ~18 app tables in one schema. Two mapping/migration pipelines over one schema is an undocumented coupling risk.",
+        "fix": "Document the consolidation as an ADR; state who owns migrations for the shared content tables (Server.Data vs engine scaffold) to prevent drift.",
+        "file": "CLAUDE.md",
+        "line": "30",
+        "severity": "low",
+        "category": "docs-drift"
+      },
+      {
+        "title": "Committed NVIDIA API key claim stale; DB password still committed",
+        "detail": "CLAUDE.md line 28 says appsettings.json 'already contains a committed NVIDIA API key'. Key was removed (commit a692c26); NvidiaAI.ApiKey is now empty and Program.cs reads NvidiaAI__ApiKey env var. However a hardcoded DB password (Password=yourpassword) is still committed in appsettings.json and IslamicDbContext.OnConfiguring - the no-secrets-in-appsettings rule is still violated, just with a different secret.",
+        "fix": "Update CLAUDE.md to reflect env-var API key; flag and remove the committed DB password, or document it as dev-only with a hard failure in non-dev.",
+        "file": "CLAUDE.md",
+        "line": "28",
+        "severity": "info",
+        "category": "docs-drift"
+      },
+      {
+        "title": "Core duplication is worse than documented - three engine variants",
+        "detail": "CLAUDE.md line 62 says Core is 'duplicated (root and Complete App/).' Complete App/IslamCopilot.Core is referenced by no csproj (dead copy), while the live app-side engine is a THIRD project IslamCopilot.AI (IChatClient/IPlanner, DI-friendly, references Server.Data) consumed by WebAPI via AddIslamCopilotAi. Three variants, not two.",
+        "fix": "Delete Complete App/IslamCopilot.Core or wire it up; document that IslamCopilot.AI is the app-side engine and root Core serves the harness only.",
+        "file": "CLAUDE.md",
+        "line": "62",
+        "severity": "low",
+        "category": "docs-drift"
+      },
+      {
+        "title": "Products CRUD feature deleted; scaffolding docs describe a removed feature",
+        "detail": "CLAUDE.md line 58 describes the generated Products CRUD, but Products was deleted repo-wide (git status; no Products tables in the Npgsql migrations; none in WebPortal/MAUI). SliceFactory survives but PlacementGuidanceService.cs still has a stale 'Products' prefix branch.",
+        "fix": "Update CLAUDE.md to describe SliceFactory generically (a slice, not Products); remove the stale Products prefix branch from PlacementGuidanceService.",
+        "file": "CLAUDE.md",
+        "line": "58",
+        "severity": "low",
+        "category": "docs-drift"
+      },
+      {
+        "title": "Script/ data-source folder missing from repo",
+        "detail": "CLAUDE.md line 47 says data source is the Script/ folder. No Script/ folder exists (git ls-files has no script/ entries; no SQL/JSON dumps tracked). Stale or untracked data-source reference.",
+        "fix": "Remove or correct the Script/ reference in CLAUDE.md; if the dumps are local-only, note that.",
+        "file": "CLAUDE.md",
+        "line": "47",
+        "severity": "info",
+        "category": "docs-drift"
+      },
+      {
+        "title": "ADR omits key implementation decisions",
+        "detail": "docs/02-Architecture/Architecture Decisions.md is an 8-line bullet list (Postgres primary, SQLite offline, Hybrid first, Knowledge Graph postponed). Undocumented decisions global CLAUDE.md demands: app-DB consolidation onto Postgres (SQL Server removal), cosine threshold 0.5, >20-hit rerank trigger, MMR diversity, no-DI wiring, SliceFactory codegen, Core duplication.",
+        "fix": "Extend the ADR with the implementation-level decisions and their tradeoffs.",
+        "file": "docs/02-Architecture/Architecture Decisions.md",
+        "line": "1",
+        "severity": "low",
+        "category": "docs-gap"
+      },
+      {
+        "title": "pgvector threshold 0.5 and rerank >20 are undocumented magic numbers",
+        "detail": "RetirevalService.cs line 14 hardcodes const double threshold = 0.5 and Planner.cs line 315 triggers rerank at results.Count > 20; neither number's rationale appears in docs/11-RAG (Re-ranking.md, Quran Retrieval.md) or the ADR.",
+        "fix": "Document the cosine cutoff and rerank trigger with rationale (and ideally make them configurable) in the RAG docs.",
+        "file": "IslamCopilot.Core/Retrieval/RetirevalService.cs",
+        "line": "14",
+        "severity": "info",
+        "category": "docs-gap"
+      },
+      {
+        "title": "No-DI engine wiring undocumented and contradicts docs principle",
+        "detail": "System Architecture.md lists 'Dependency Injection' as a principle, but the engine is deliberately no-DI hand-wiring (ChatBot.Engine/Program.cs); the app-side IslamCopilot.AI uses DI. The divergence is undocumented - CLAUDE.md notes the fact, not the decision.",
+        "fix": "Add an ADR entry for the manual-wiring choice in the engine and note the DI divergence between engine and app.",
+        "file": "docs/02-Architecture/System Architecture.md",
+        "line": "7",
+        "severity": "info",
+        "category": "docs-gap"
+      },
+      {
+        "title": "docs/ tree unreferenced by CLAUDE.md",
+        "detail": "An extensive docs/ tree exists (16 folders: 00-Product, 02-Architecture, 11-RAG, 12-Database, 13-Security, 14-Deployment, etc.) but CLAUDE.md never references it, claims 'no README', and points nowhere for design docs - the SRS/ADR store is hidden from agents.",
+        "fix": "Add a 'Docs' section to CLAUDE.md pointing at docs/ and the ADR.",
+        "file": "CLAUDE.md",
+        "line": "11",
+        "severity": "info",
+        "category": "docs-gap"
+      },
+      {
+        "title": "DB password committed in two places; Secrets Management doc incomplete",
+        "detail": "IslamicDbContext.cs line 37 hardcodes a connection string with committed DB password (Password=yourpassword) in OnConfiguring, triggering the EF #warning; CLAUDE.md documents the hardcode but not the secret exposure, and docs/13-Security/Secrets Management.md covers JWT keys only.",
+        "fix": "Move the engine connection string to configuration/secrets; document the DB credential handling in Secrets Management.",
+        "file": "IslamCopilot.Core/Data/IslamicDbContext.cs",
+        "line": "37",
+        "severity": "info",
+        "category": "docs-gap"
+      }
+    ]
+  },
+  {
+    "agent": "ui-ux-reviewer",
+    "findings": [
+      {
+        "title": "HIGH: Chat autoscroll scrolls window, not the message container",
+        "detail": "PASS: STATIC (LIVE UNVERIFIED). ChatPage.razor:143 ScrollToBottom() calls window.scrollTo(0,999999) but messages live in an inner container (line 20: max-height:60vh; overflow-y:auto); the captured scrollContainer ElementReference is never used, so streamed tokens render off-screen and the box never autoscrolls.",
+        "fix": "Scroll the container ref: JS.InvokeVoidAsync(\"scrollContainer.scrollTop = scrollContainer.scrollHeight\") on each token, or element.scrollIntoView({block:'end'}).",
+        "line": "Complete App/IslamCopilot.WebPortal/IslamCopilot.WebPortal.Client/Pages/Chat/ChatPage.razor:143",
+        "severity": "high"
+      },
+      {
+        "title": "HIGH: Mobile nav is dead — hamburger unwired, sidebar can't open",
+        "detail": "PASS: STATIC (LIVE UNVERIFIED). MainLayout.razor:4-6 renders <Sidebar/> and <TopBar/> with no parameters, so TopBar.OnToggleMenu (TopBar.razor:4) is never set and Sidebar.Open (Sidebar.razor:1) stays false; below lg the off-canvas nav is permanently unreachable.",
+        "fix": "Hold open state in MainLayout, pass Open + OnToggleMenu to both components, add a scrim backdrop + Escape-to-close, toggle inert/aria-hidden when closed.",
+        "line": "Complete App/IslamCopilot.WebPortal/IslamCopilot.WebPortal.Client/Layout/MainLayout.razor:4",
+        "severity": "high"
+      },
+      {
+        "title": "HIGH: ChatComposer unconditional keydown preventDefault blocks typing",
+        "detail": "PASS: STATIC (LIVE UNVERIFIED, PLAUSIBLE). ChatComposer.razor:7 @onkeydown:preventDefault=\"true\" prevents browser default for every key, blocking printable-character insertion so @bind=\"Text\" never updates for normal typing; only the manual Shift+Enter path works.",
+        "fix": "Make it conditional: @onkeydown:preventDefault=\"@(e.Key == \"Enter\" && !e.ShiftKey)\". Confirm at runtime.",
+        "line": "Complete App/IslamCopilot.Platform/IslamCopilot.Razor/Components/Features/ChatComposer.razor:7",
+        "severity": "high"
+      },
+      {
+        "title": "HIGH: MAUI app is the unmodified stock template",
+        "detail": "PASS: STATIC (LIVE UNVERIFIED). MainPage.xaml:12/AboutPage.xaml/AppShellFlyout.xaml/AppShellTabs.xaml ship dotnet_bot.png ('Cute dot net bot waving hi to you!'), 'generated using the VanillaSlice framework', and a Home/About/Settings/Logout shell — no Quran/Hadith/Chat/library surface exists on mobile.",
+        "fix": "Build the real mobile surface (Quran, Hadith, AI chat, library shell) or remove the mobile target from ship scope.",
+        "line": "Complete App/IslamCopilot.MauiNativeApp/Views/MainPage.xaml:12",
+        "severity": "high"
+      },
+      {
+        "title": "MEDIUM: Gold #C9A84C Arabic text on white ≈2.3:1 contrast",
+        "detail": "PASS: STATIC (LIVE UNVERIFIED). QuranReader.razor:34 (primary ayah text) plus SurahCard.razor:7, HadithCard.razor:15, Dashboard.razor:62, Landing.razor:102 — .arabic-gold on white cards fails WCAG AA even for large text (20px regular is not exempt).",
+        "fix": "Darken gold for text on light surfaces (e.g. #8A6A1F) or render Arabic in text-indigo on white cards; keep gold for dark sections where it passes.",
+        "line": "Complete App/IslamCopilot.WebPortal/IslamCopilot.WebPortal.Client/Pages/Quran/QuranReader.razor:34",
+        "severity": "medium"
+      },
+      {
+        "title": "MEDIUM: CitationChip gold-on-gold ≈1.9:1 contrast",
+        "detail": "PASS: STATIC (LIVE UNVERIFIED). CitationChip.razor:2 — text-gold (#C9A84C) on bg-accent-light/40 (~#F6ECC8); citations are core chat output at text-xs font-mono.",
+        "fix": "Use dark text (e.g. text-indigo) on the light accent pill, or add a border, to reach 4.5:1.",
+        "line": "Complete App/IslamCopilot.Platform/IslamCopilot.Razor/Components/Features/CitationChip.razor:2",
+        "severity": "medium"
+      },
+      {
+        "title": "MEDIUM: Errors swallowed; empty vs error states conflated app-wide",
+        "detail": "PASS: STATIC (LIVE UNVERIFIED). QuranIndex.razor:46 + QuranReader/HadithIndex/HadithReader/Bookmarks/Favorites/Progress/Dashboard/Referral/Profile wrap loads in catch{} then render EmptyState/zeros, so a failed API call shows 'No surahs found — Try a different search'.",
+        "fix": "Track an error flag; on failure show a role=alert banner with Retry, distinct from the genuine empty state.",
+        "line": "Complete App/IslamCopilot.WebPortal/IslamCopilot.WebPortal.Client/Pages/Quran/QuranIndex.razor:46",
+        "severity": "medium"
+      },
+      {
+        "title": "MEDIUM: No skip-to-content link",
+        "detail": "PASS: STATIC (LIVE UNVERIFIED). MainLayout.razor:7 — main#main-content[tabindex=-1] exists but nothing links to it; keyboard/SR users tab through ~14 sidebar links on every page.",
+        "fix": "Add a first-tabstop 'Skip to content' anchor pointing to #main-content.",
+        "line": "Complete App/IslamCopilot.WebPortal/IslamCopilot.WebPortal.Client/Layout/MainLayout.razor:7",
+        "severity": "medium"
+      },
+      {
+        "title": "MEDIUM: Hidden off-canvas sidebar links remain keyboard-tabbable",
+        "detail": "PASS: STATIC (LIVE UNVERIFIED). Sidebar.razor:1 — when Open=false (-translate-x-full) below lg the aside stays in the DOM without inert/aria-hidden, so its links are invisible tab stops.",
+        "fix": "Toggle inert + aria-hidden (or visibility:hidden) with Open so hidden links are not focusable.",
+        "line": "Complete App/IslamCopilot.WebPortal/IslamCopilot.WebPortal.Client/Layout/Sidebar.razor:1",
+        "severity": "medium"
+      },
+      {
+        "title": "MEDIUM: Dark-mode toggle does nothing (zero dark: classes compiled)",
+        "detail": "PASS: STATIC (LIVE UNVERIFIED). Settings.razor:23-27 + tailwind.config.js:3 (darkMode:'class') — the Theme toggle adds .dark to <html> but no component uses dark: variants; the page is unchanged.",
+        "fix": "Implement dark: token variants across components, or remove the toggle so it does not appear broken.",
+        "line": "Complete App/IslamCopilot.WebPortal/IslamCopilot.WebPortal.Client/Pages/Account/Settings.razor:23",
+        "severity": "medium"
+      },
+      {
+        "title": "MEDIUM: ChatComposer textarea has no accessible name",
+        "detail": "PASS: STATIC (LIVE UNVERIFIED). ChatComposer.razor:2-8 — the textarea has only a placeholder; no label/aria-label/id, so SR users get an unnamed field.",
+        "fix": "Add aria-label=\"Message\" (keep placeholder as a hint).",
+        "line": "Complete App/IslamCopilot.Platform/IslamCopilot.Razor/Components/Features/ChatComposer.razor:2",
+        "severity": "medium"
+      },
+      {
+        "title": "MEDIUM: Feedback star-rating selection never announced",
+        "detail": "PASS: STATIC (LIVE UNVERIFIED). Feedback.razor:17-21 — star buttons have aria-label='@i star' but no aria-pressed or radiogroup semantics, so the selected rating is not conveyed to assistive tech.",
+        "fix": "Use role=radiogroup with aria-checked, or aria-pressed per button.",
+        "line": "Complete App/IslamCopilot.WebPortal/IslamCopilot.WebPortal.Client/Pages/Feedback.razor:19",
+        "severity": "medium"
+      },
+      {
+        "title": "MEDIUM: text-charcoal-light ≈3.4:1 on white for small body text",
+        "detail": "PASS: STATIC (LIVE UNVERIFIED). PlanCard.razor:24 ('not included' plan features) + SettingRow.razor:8 trailing hints use #8A8A9A on white, failing 4.5:1 AA for text-xs.",
+        "fix": "Use text-charcoal-mid for text; keep charcoal-light only for decorative icons.",
+        "line": "Complete App/IslamCopilot.Platform/IslamCopilot.Razor/Components/Features/PlanCard.razor:24",
+        "severity": "medium"
+      },
+      {
+        "title": "MEDIUM: Landing subscribe form is a dead no-op with unlabeled input",
+        "detail": "PASS: STATIC (LIVE UNVERIFIED). Landing.razor:233-237,284 — @onsubmit='Subscribe' maps to Task.CompletedTask; the email input has no label, only a placeholder.",
+        "fix": "Implement the subscribe handler or remove the form; add a <label> for the email input either way.",
+        "line": "Complete App/IslamCopilot.WebPortal/IslamCopilot.WebPortal.Client/Pages/Landing.razor:233",
+        "severity": "medium"
+      },
+      {
+        "title": "MEDIUM: Sidebar color tokens undefined → absent from compiled CSS",
+        "detail": "PASS: STATIC (LIVE UNVERIFIED). Sidebar.razor:13/20/26 + SidebarLink.razor:2 + tailwind.config.js — text-sidebar-label and text-sidebar-text are not defined in the config, so they are absent from app-tailwind.css and the nav renders flat inherited white, losing the muted hierarchy.",
+        "fix": "Add sidebar-text and sidebar-label color tokens to tailwind.config.js and rebuild.",
+        "line": "Complete App/IslamCopilot.WebPortal/IslamCopilot.WebPortal.Client/Layout/Sidebar.razor:13",
+        "severity": "medium"
+      },
+      {
+        "title": "MEDIUM: Dashboard Continue Reading shows hardcoded fabricated data",
+        "detail": "PASS: STATIC (LIVE UNVERIFIED). Dashboard.razor:104-110 — Arabic snippet 'اقرأ', Percent 35, 'Ayah N' are hardcoded rather than the real last-read ayah; the load errors are swallowed by catch{}.",
+        "fix": "Fetch the real last-read ayah text/position from the API, or drop the widget when progress is unavailable.",
+        "line": "Complete App/IslamCopilot.WebPortal/IslamCopilot.WebPortal.Client/Pages/Dashboard.razor:104",
+        "severity": "medium"
+      },
+      {
+        "title": "LOW: Nav toggle renders a home icon, not a menu glyph",
+        "detail": "PASS: STATIC (LIVE UNVERIFIED). TopBar.razor:6 — AppIcon Name=\"home\" (house) on the mobile nav-toggle button gives the wrong affordance.",
+        "fix": "Add a 'menu' icon to IconPaths and use it for the nav toggle.",
+        "line": "Complete App/IslamCopilot.WebPortal/IslamCopilot.WebPortal.Client/Layout/TopBar.razor:6",
+        "severity": "low"
+      },
+      {
+        "title": "LOW: Literal ✕ glyph used as 'not included' icon",
+        "detail": "PASS: STATIC (LIVE UNVERIFIED). PlanCard.razor:23 — a bare ✕ text glyph instead of the SVG icon set, violating the no-emoji-as-icons rule.",
+        "fix": "Replace with an SVG AppIcon (e.g. 'x' in a bordered circle).",
+        "line": "Complete App/IslamCopilot.Platform/IslamCopilot.Razor/Components/Features/PlanCard.razor:23",
+        "severity": "low"
+      },
+      {
+        "title": "LOW: Raw ex.Message surfaced to the chat user",
+        "detail": "PASS: STATIC (LIVE UNVERIFIED). ChatPage.razor:121 — error = ex.Message renders raw exception text in the role=alert banner.",
+        "fix": "Log the exception and show a friendly, provider-agnostic message.",
+        "line": "Complete App/IslamCopilot.WebPortal/IslamCopilot.WebPortal.Client/Pages/Chat/ChatPage.razor:121",
+        "severity": "low"
+      },
+      {
+        "title": "LOW: Leftover scaffolding and unused assets",
+        "detail": "PASS: STATIC (LIVE UNVERIFIED). NavMenu.razor (unused old-gray nav), Auth.razor (/auth template demo with a broken relative 'Account/Login' link), and 4 unlinked framework CSS files (bootstrap/fluentui/mudblazor/radzen) — only app-tailwind.css is linked.",
+        "fix": "Delete the unused pages and unlinked CSS assets.",
+        "line": "Complete App/IslamCopilot.WebPortal/IslamCopilot.WebPortal.Client/Layout/NavMenu.razor:1",
+        "severity": "low"
+      }
+    ]
+  },
+  {
+    "agent": "code-reviewer",
+    "agent_summary": "Cross-cutting bug/logic review of both solutions: rerank cap of 25 destroys Categorized/Structured strategy volume, QUE prompt advertises operations missing from the QueryOperation enum (silent fallback to generic search), hard Take(150) truncates full-surah explanations, MMR diversity pass is dead code in every copy, and there are three divergent IslamCopilot.Core copies (the Complete App/IslamCopilot.Core one is unreferenced).",
+    "findings": [
+      {
+        "severity": "high",
+        "title": "Rerank truncates results to <=25 before strategy assembly, so Categorized/Structured strategies never receive their selected volume",
+        "file": "IslamCopilot.Core/Retrieval/RerankerService.cs",
+        "line": "70",
+        "detail": "RerankAsync keeps only Math.Min(chunks.Count / 2, 25) passages, so SemanticSearchAsync always hands the strategy at most 25 hydrated items. A query estimated at 100-1000 (Categorized) or >1000 (Structured) hits therefore arrives as ~25 items: the strategy reports 'Total matches: 25' while the status preamble says thousands, and Categorized's grouping shows almost nothing. The strategy thresholds in StrategySelector are meaningless for semantic searches because the volume is destroyed earlier in the pipeline.",
+        "fix": "Cap/select results per the chosen strategy (e.g. pass the strategy's maxResults into SemanticSearchAsync and rerank/hydrate only that many), or have the strategy compute counts from the estimator rather than the truncated list."
+      },
+      {
+        "severity": "high",
+        "title": "QUE system prompt advertises operations that do not exist in the QueryOperation enum, silently degrading queries",
+        "file": "IslamCopilot.Core/ChatClients/QueryUnderstandingEngine.cs",
+        "line": "72",
+        "detail": "The prompt instructs the model to output 'Unknown | Greeting | ExplainSurah | ExplainAyah | ExplainHadith | SearchQuran | SearchHadith | CompareAyahs | CompareSurahs | CompareHadiths | MetadataLookup | TranslationLookup | TafsirLookup', but QueryOperation.cs only defines None, Greeting, ExplainAyah, ExplainSurah, SearchQuran, TranslationLookup, TafsirLookup, MetadataLookup, ExplainHadith, SearchHadith. When the model follows the prompt for 'Compare...' or 'Unknown', JsonStringEnumConverter throws, the JsonException is swallowed, and the query silently falls back to a generic SearchQuran. Compare queries never compare.",
+        "fix": "Add the missing enum members (Unknown, CompareAyahs, CompareSurahs, CompareHadiths) and wire them in the Planner, or remove them from the QUE prompt so the model only emits supported operations."
+      },
+      {
+        "severity": "high",
+        "title": "MaxCount=150 hard cap silently truncates long surah explanations",
+        "file": "IslamCopilot.Core/Data/Repository.cs",
+        "line": "166",
+        "detail": "GetAyahAsync applies .Take(MaxCount) (150). 'Explain Surah Al-Baqarah' is estimated at 286 ayahs and selects the Categorized strategy, but only 150 ayahs are ever retrieved, so 136 are silently dropped and the LLM summarizes a truncated surah as if it were complete. The cap contradicts the strategy boundaries (Direct<=30 / Ranked<=100 / Categorized<=1000 / Structured>1000).",
+        "fix": "Drop the hard Take(150) for reference operations and let the selected strategy control the volume, or at minimum page ayahs in chunks so Categorized/Structured receive the full surah."
+      },
+      {
+        "severity": "high",
+        "title": "Semantic search materializes ALL within-threshold vectors and POSTs them to the NVIDIA rerank API uncapped",
+        "file": "IslamCopilot.Core/Retrieval/RetirevalService.cs",
+        "line": "60",
+        "detail": "SemanticSearchAsync defaults maxResults to 0 (no Take), so a broad query matching thousands of embeddings within the 0.5 threshold returns every row; Planner then calls RerankAsync, which serializes ALL of them into a single HTTP POST to ai.api.nvidia.com (300s timeout) before discarding all but ~25. For the Structured strategy the code fetches and ships thousands of passages just to count them. Cost, latency, and payload-size risk.",
+        "fix": "Cap the vector query to a bounded top-K (e.g. 100-200) in SemanticSearchAsync and only rerank that subset, and derive aggregate counts from CountWithinThresholdAsync instead of materializing all hits."
+      },
+      {
+        "severity": "medium",
+        "title": "MMR diversity pass is dead code in every copy of the pipeline",
+        "file": "IslamCopilot.Core/Planner/Strategies/RankedStrategy.cs",
+        "line": "32",
+        "detail": "RankedStrategy filters .OfType<EmbeddingRetrievalContent>(), but hydration in Planner.SemanticSearchAsync already replaced embedding chunks with AyahContent/HadithContent, so the MMR branch never matches (and rerank already capped the list at <=25, so the >25 guard also never fires). The Complete App/IslamCopilot.AI copy moved MMR into SemanticSearchAsync but it is equally unreachable because the rerank cap of 25 precedes it. The documented diversity pass therefore never executes in any copy.",
+        "fix": "Run MMR on the hydrated DTO list before the rerank cap discards them (fix the ordering and threshold), or remove the dead MMR code and document that reranking alone provides diversity."
+      },
+      {
+        "severity": "medium",
+        "title": "Semantic queries embed the same elaborated query twice (estimate + execute), doubling embedding API cost",
+        "file": "IslamCopilot.Core/Planner/ResourceEstimator.cs",
+        "line": "107",
+        "detail": "Phase 1 EstimateSemanticAsync calls EmbedQueryAsync on the elaborated query, then Phase 3 SemanticSearchAsync calls EmbedQueryAsync on the identical string again (and CountWithinThresholdAsync embeds a third time when the estimator probes). Each call is a paid nv-embed API request with identical input.",
+        "fix": "Embed the query once in ExecutePlanAsync and pass the vector (or embed lazily and cache by elaborated query string) into the estimator and the retrieval service."
+      },
+      {
+        "severity": "medium",
+        "title": "Alias-resolution failure nulls out the user's book/topic/scholar filter, broadening results to all hadiths",
+        "file": "IslamCopilot.Core/Planner/Planner.cs",
+        "line": "292",
+        "detail": "ResolveAliasAsync returns null when no alias embedding is found, and ResolveAliasesAsync assigns entities.Book = null etc. A query like 'Show hadiths from Sahih Bukhari' whose alias cannot be resolved silently loses its filter, so GetHadithAsync returns hadiths from every book instead of none.",
+        "fix": "When alias resolution fails, keep the user's original value as the filter (return `value` instead of null) so the query at least attempts an exact match rather than widening to the whole corpus."
+      },
+      {
+        "severity": "medium",
+        "title": "MetadataLookup without a boundary filter dumps every Quran metadata row into the context",
+        "file": "IslamCopilot.Core/Data/Repository.cs",
+        "line": "341",
+        "detail": "GetBoundaryMetadataAsync only filters when Juz/Manzil/Ruku is set. For 'Which Juz is Surah Al-Baqarah verse 255 in?', none are set, so the query returns and ToDictionary's ALL Quranmetadata rows (~600 juz/manzil/ruku boundaries), which the Planner then merges into context as metadata for a 200-token MetadataLookup prompt.",
+        "fix": "Short-circuit to GetAyahMetadataAsync when only surah/ayah are present, or add a guard that limits GetBoundaryMetadataAsync to a single boundary type and skips the unfiltered dump."
+      },
+      {
+        "severity": "medium",
+        "title": "Credit debit is not idempotent and has a lost-update race on CreditsRemaining",
+        "file": "Complete App/IslamCopilot.Platform/IslamCopilot.Server.DataServices/Features/AI/Chat/CreditCalculator.cs",
+        "line": "60",
+        "detail": "DebitAsync checks CreditTransactions.AnyAsync(referenceId) and then read-modify-writes CreditsRemaining with no row lock; the referenceId is built from DateTime.UtcNow.Ticks in AiChatServerDataService (line 98), so a retried turn gets a new referenceId and debits twice, and two concurrent turns can both read the same balance and overwrite each other. The 'idempotent per turn' comment is not honored.",
+        "fix": "Derive referenceId from a stable request key (userId+sessionId+message hash) and make the balance update atomic (single UPDATE ... SET CreditsRemaining = CreditsRemaining - @c WHERE CreditsRemaining >= @c) instead of read-then-write."
+      },
+      {
+        "severity": "medium",
+        "title": "Project-rule violation: EF navigation properties used for joins instead of explicit LINQ joins",
+        "file": "IslamCopilot.Core/Data/Repository.cs",
+        "line": "28",
+        "detail": "Repository queries traverse navigation properties (h.Book.Bookname, h.Chapter.Titleenglish, a.Surah.Number, a.Translations, a.Tafsirs) rather than explicit joins, violating the CLAUDE.md rule 'No navigation properties on EF entities - ever. All joins are explicit LINQ joins, never .Include()'. The same pattern exists in the Complete App/IslamCopilot.AI Repository. Select() projections do respect the DTO boundary, but the joins are implicit nav-property traversal.",
+        "fix": "Rewrite the queries with explicit `join` clauses onto the flat entities (or remove navigation properties from the entities and filter/project via explicit joins)."
+      },
+      {
+        "severity": "medium",
+        "title": "Root IslamCopilot.Core injects DbContext directly, violating the IDbContextFactory rule",
+        "file": "IslamCopilot.Core/Data/Repository.cs",
+        "line": "13",
+        "detail": "Repository, RetirevalService, and IngestionService all take a shared IslamicDbContext (created once in ChatBot.Engine/Program.cs line 37) for the entire session, violating 'IDbContextFactory always, never inject DbContext directly'. The refactored Complete App/IslamCopilot.AI copy correctly uses IDbContextFactory, so the two copies also diverge on a mandated rule.",
+        "fix": "Route the engine's data access through IDbContextFactory<IslamicDbContext> (CreateDbContextAsync per operation) as the Complete App copy does, keeping context lifetimes short."
+      },
+      {
+        "severity": "medium",
+        "title": "IslamCopilot.Core exists in three divergent copies; Complete App/IslamCopilot.Core is an unreferenced dead duplicate",
+        "file": "Complete App/IslamCopilot.Core/IslamCopilot.Core.csproj",
+        "line": "9",
+        "detail": "No project in Complete App/IslamCopilot.sln references Complete App/IslamCopilot.Core; the app actually uses the third copy IslamCopilot.AI (referenced by IslamCopilot.Server.DataServices). The root Core copy still has the dead-MMR/broken-RankedStrategy logic that IslamCopilot.AI already refactored, and the two csproj copies have drifted package versions (EF 10.0.9 vs 10.0.10, Microsoft.Extensions.AI 10.7.0 vs 10.8.3). Fixes applied to one copy do not propagate.",
+        "fix": "Delete Complete App/IslamCopilot.Core (or make the app reference it), keep a single canonical pipeline project, and apply any bug fix to whichever copy is actually built."
+      },
+      {
+        "severity": "medium",
+        "title": "RerankingService hardcodes the NVIDIA rerank endpoint and uses its own HttpClient, breaking the LocalAI provider swap",
+        "file": "IslamCopilot.Core/Retrieval/RerankerService.cs",
+        "line": "10",
+        "detail": "The endpoint is hardcoded to https://ai.api.nvidia.com/v1/retrieval/nvidia/reranking and the auth header uses aIConfig.ApiKey from whichever section is loaded. Per CLAUDE.md the app should be switchable to LocalAI (Ollama) by swapping the config section, but reranking still calls NVIDIA and requires the NVIDIA key even in local mode. The HttpClient is also created per instance and never disposed.",
+        "fix": "Read the rerank endpoint/base URL from AIConfig.BaseUrl, inject an IHttpClientFactory, and skip reranking (or use a local model) when the provider is LocalAI."
+      },
+      {
+        "severity": "medium",
+        "title": "ChatSessionService context-cache and message-sequence updates race under concurrent turns in the same session",
+        "file": "Complete App/IslamCopilot.Platform/IslamCopilot.Server.DataServices/Features/AI/Chat/ChatSessionService.cs",
+        "line": "93",
+        "detail": "AppendMessageAsync computes nextSequence via MaxAsync without a lock, and AppendToContextCacheAsync does a read-modify-write on the MessagePack blob (load -> add -> save) so two turns in flight can both read the same blob and the last write silently drops the other turn's context. Sequence collisions can also throw or mis-order messages.",
+        "fix": "Serialize per-session writes (e.g. a per-session SemaphoreSlim or a single-row UPDATE ... returning) and/or store the cache append as a DB-side append rather than read-modify-write."
+      },
+      {
+        "severity": "low",
+        "title": "Assistant message is persisted before the unverified suffix is appended, so DB and streamed text diverge",
+        "file": "Complete App/IslamCopilot.Platform/IslamCopilot.Server.DataServices/Features/AI/Chat/AiChatServerDataService.cs",
+        "line": "78",
+        "detail": "AppendMessageAsync persists assistantContent, and only afterwards ResponseValidator.BuildUnverifiedSuffix() is appended to the in-memory builder and streamed. The stored ChatMessage therefore omits the '[Note: the answer could not be fully verified...]' marker that the client receives, so later context rebuilds disagree with what was shown.",
+        "fix": "Compute and append the unverified suffix (and citations) before persisting the assistant message, then stream the final text."
+      },
+      {
+        "severity": "low",
+        "title": "Ingestion progress/statistics undercount the final partial batch",
+        "file": "IslamCopilot.Core/Ingestion/IngestionService.cs",
+        "line": "453",
+        "detail": "EmbedAndBatchAsync only increments `flushed` when a full BatchSize flush occurs; the trailing partial batch flushed by the final FlushBatchAsync call after the loop is never added to `total`, so the printed 'N embedded' count and the `total % 500` progress lines are short by up to 99 rows per source.",
+        "fix": "Return the actual batch count on the final flush (or have FlushBatchAsync report how many rows it saved and sum that)."
+      },
+      {
+        "severity": "low",
+        "title": "Root ChatClient builds an unused responseText buffer and never disposes the StreamWriter",
+        "file": "IslamCopilot.Core/ChatClients/ChatClient.cs",
+        "line": "36",
+        "detail": "The responseText StringBuilder is appended to every token but never read after the loop (the method returns void), and the StreamWriter wrapping outputStream is never flushed on completion or disposed, leaving a live handle per streamed response. There is also no final FlushAsync after the last token (only per-write flushes).",
+        "fix": "Remove the unused responseText buffer and wrap the writer in a `using` (leaveOpen still true) or flush/dispose it after the streaming loop."
+      },
+      {
+        "severity": "low",
+        "title": "GetAyahMetadataAsync dereferences qe.Surah/qe.Ayah without null guards",
+        "file": "IslamCopilot.Core/Data/Repository.cs",
+        "line": "294",
+        "detail": "The WHERE compares a.Surah.Number == qe.Surah && a.Ayahnumber == qe.Ayah with nullable ints. When the QUE fails to extract an ayah (model instructed to use null), this translates to a comparison against NULL and silently returns no metadata, while the parallel GetAyahAsync still returns all ayahs of the surah. The Planner's MetadataLookup path guards with HasValue but the ExplainAyah path does not.",
+        "fix": "Guard GetAyahMetadataAsync to bail out (return empty) unless qe.Surah and qe.Ayah are both set, and skip the call in the ExplainAyah path when they are not."
+      },
+      {
+        "severity": "low",
+        "title": "QUE enforced truncation threshold (100 chars) disagrees with the prompt's stated penalty (50 chars)",
+        "file": "IslamCopilot.Core/ChatClients/QueryUnderstandingEngine.cs",
+        "line": "155",
+        "detail": "The system prompt tells the model an elaboratedQuery over 50 characters 'will be penalized', but the post-processing only truncates at >100 characters and rebuilds to 8 terms with ToLowerInvariant. Elaborated queries between 51-100 characters pass through despite violating the stated contract.",
+        "fix": "Align the code threshold with the prompt (50) or adjust the prompt wording, and consider trimming to the stated 3-8 terms consistently."
+      },
+      {
+        "severity": "low",
+        "title": "AiChatController has no error handling around the SSE stream, so mid-stream exceptions hang the client without a 'done' event",
+        "file": "Complete App/IslamCopilot.Platform/IslamCopilot.Server.DataServices/Controllers/AI/AiChatController.cs",
+        "line": "35",
+        "detail": "StreamChatAsync can throw after tokens have already been yielded (e.g. credit debit, DB save), and the foreach in the controller propagates the exception without writing an SSE 'done' or 'error' frame, leaving the client connection hanging and the client believing the answer is incomplete. WriteSse also ignores Response.Body cancellation.",
+        "fix": "Wrap the await foreach in try/catch and emit an SSE 'error'/'done' event on failure, passing HttpContext.RequestAborted to the body writes."
+      }
+    ]
+  },
+  {
+    "agent": "security-auditor",
+    "agent_summary": "Security audit (re-run with hardened guardrails, safety classifier offline but findings spot-verified): a LIVE NVIDIA API key sits in both Complete App appsettings.Development.json files (the engine copy was cleaned but the app copies were not) and in git history; JWT signing falls back to a well-known constant in Development; 2FA/reset tokens are logged in plaintext by the logging email transport; email confirmation is not enforced at registration/login; ErrorHandlerMiddleware leaks raw exception messages; PG credentials are hardcoded in OnConfiguring.",
+    "findings": [
+      {
+        "severity": "high",
+        "title": "Live NVIDIA API key hardcoded in Complete App appsettings.Development.json",
+        "file": "Complete App/IslamCopilot.WebAPI/appsettings.Development.json",
+        "line": "17",
+        "detail": "A real, live NVIDIA API key (nvapi-...) sits in the working tree of this tracked file and of Complete App/IslamCopilot.WebPortal/IslamCopilot.WebPortal/appsettings.Development.json (line 7), and is copied into the bin/Debug outputs that get deployed. Anyone with repo access or a deployed Development config can spend the account's credits on NVIDIA's paid API. The ChatBot.Engine copy was cleaned, but the Complete App copies were not. VERIFIED: key present in both files.",
+        "fix": "Delete the key from both appsettings.Development.json files, read NvidiaAI:ApiKey from env vars/user-secrets only, and rotate the key at the provider since it has been exposed in source and build output."
+      },
+      {
+        "severity": "medium",
+        "title": "Rotate committed NVIDIA API key — still in git history",
+        "file": "Complete App/IslamCopilot.WebAPI/appsettings.Development.json",
+        "line": "17",
+        "detail": "The same NVIDIA API key is present in historical commits under IslamCopilot.WebAPI/appsettings.json and appsettings.Development.json. Even after removing it from the working tree, anyone who clones the repo history can extract a valid billing key.",
+        "fix": "Rotate the key at the NVIDIA provider, then scrub history (git filter-repo/BFG) or accept the history exposure as a known risk."
+      },
+      {
+        "severity": "medium",
+        "title": "2FA codes and password-reset tokens written to application logs in plaintext",
+        "file": "Complete App/IslamCopilot.Platform/IslamCopilot.Server.DataServices/Services/Email/LoggingEmailSender.cs",
+        "line": "20",
+        "detail": "The email transport is a logging stub that writes the full rendered HTML body to the log (VERIFIED: LogInformation includes body: {Html}). The 2FA code from EmailTwoFactorTokenProvider, change-email tokens, and reset tokens therefore land in plaintext in the log stream; any party with log access can read a 10-minute 2FA code and bypass 2FA.",
+        "fix": "Wire a real email provider and remove the body from the log statement; never log message bodies, only addresses/status."
+      },
+      {
+        "severity": "medium",
+        "title": "Email-confirmation requirement is not enforced at registration or login",
+        "file": "Complete App/IslamCopilot.Platform/IslamCopilot.Server.DataServices/Features/Auth/AuthServerDataService.cs",
+        "line": "56",
+        "detail": "RequireConfirmedAccount=true is configured, but RegisterAsync immediately issues access+refresh tokens and LoginAsync checks only password and lockout state, never user.EmailConfirmed. Because LoggingEmailSender never sends real confirmation mail, any attacker can register with an arbitrary email and instantly obtain a fully working session plus the free 100-credit subscription before the legitimate owner can claim the address.",
+        "fix": "Gate token issuance on EmailConfirmed and implement a real confirmation email flow; reject login for unconfirmed accounts."
+      },
+      {
+        "severity": "medium",
+        "title": "Raw exception message returned to clients by ErrorHandlerMiddleware",
+        "file": "Complete App/IslamCopilot.Common/IslamCopilot.Server.Data/Services/ErrorHandlerMiddleware.cs",
+        "line": "43",
+        "detail": "On any unhandled exception the middleware writes exception.Message to the HTTP response body and returns HTTP 500. Database/EF exceptions can embed the connection string or SQL, and InvalidOperationExceptions leak internal state; the middleware runs before authorization, so the endpoint is unauthenticated-reachable.",
+        "fix": "Log the full exception server-side and return a generic error body; do not surface exception.Message to callers."
+      },
+      {
+        "severity": "medium",
+        "title": "JWT signing key falls back to a well-known constant in Development",
+        "file": "Complete App/IslamCopilot.WebAPI/Program.cs",
+        "line": "164",
+        "detail": "If Jwt:Key is unset and the environment is Development, the app signs tokens with the hardcoded, publicly known string 'dev-only-insecure-key-for-local-development-do-not-use-in-prod' and writes it back into configuration for issuance (VERIFIED at line 164). Any deployment running with ASPNETCORE_ENVIRONMENT=Development lets an attacker who knows this constant forge access tokens for any user, including the Admin role, yielding full privilege escalation.",
+        "fix": "Never fall back to a constant; require Jwt:Key from configuration/user-secrets in every environment and fail startup if missing."
+      },
+      {
+        "severity": "medium",
+        "title": "Hardcoded PostgreSQL connection string with credentials in IslamicDbContext.OnConfiguring",
+        "file": "Complete App/IslamCopilot.Core/Data/IslamicDbContext.cs",
+        "line": "37",
+        "detail": "OnConfiguring hardcodes 'Host=localhost;Port=5432;Database=IslamicChatBot;Username=bidengine;Password=yourpassword' (also duplicated in the root IslamCopilot.Core/Data/IslamicDbContext.cs and in both appsettings.Development.json files). This bakes DB credentials into source and silently overrides any configured connection string for the parameterless constructor, defeating environment-based configuration.",
+        "fix": "Remove the OnConfiguring override and supply the connection string via configuration only; keep credentials out of source."
+      }
+    ]
+  },
+  {
+    "agent": "qa-engineer",
+    "agent_summary": "Test coverage audit via pseudo-mutation: the root engine solution has ZERO tests for the entire RAG pipeline (QUE, Planner, strategies, retrieval, ingestion, TextChunker, context building). Existing IslamCopilot.Tests cover only the duplicated app AI copy, and several of those are weak. Pseudo-mutation shows MMR ordering, ingestion keyset pagination, the 0.5 cosine threshold, credit-debit idempotency, and the Google OAuth audience check are all unasserted. A 10-item prioritized test plan was proposed.",
+    "findings": [
+      {
+        "severity": "high",
+        "title": "Root engine solution has no test project — entire RAG pipeline untested",
+        "file": "Smart Islamic Chat Bot.slnx",
+        "line": "1",
+        "detail": "Smart Islamic Chat Bot.slnx contains only ChatBot.Engine + IslamCopilot.Core with no test project, so Planner, ResourceEstimator, strategies, retrieval, ingestion, QUE, and TextChunker in the root copy are 0% covered. The existing IslamCopilot.Tests targets the duplicated Complete App/IslamCopilot.AI copy, so the engine solution itself has no tests at all.",
+        "fix": "Add an IslamCopilot.Core.Tests xUnit project to the slnx referencing the root Core; port StrategySelector and add the pipeline tests so the engine solution covers its own copy."
+      },
+      {
+        "severity": "high",
+        "title": "MmrFilter diversity ordering is effectively unasserted",
+        "file": "Complete App/IslamCopilot.Tests/Planner/MmrFilterTests.cs",
+        "line": "26",
+        "detail": "Apply_KeepsTopRelevantFirst builds 3 items with maxResults 3, so the while loop returns all 3 regardless of ordering — a mutation to the MMR score (flipping '+' to '-', ignoring diversity, always picking remaining[0]) still passes all three tests. The <= pass-through boundary is also untested (3 vs 10, never count == maxResults).",
+        "fix": "Add a case with results.Count > maxResults where the diversity pick is observable (e.g. 3 items, max 2, items 2 and 3 near-duplicates — assert the dissimilar item is selected second), and assert the count == maxResults boundary hits the pass-through branch."
+      },
+      {
+        "severity": "high",
+        "title": "Ingestion keyset pagination has zero tests — infinite-loop and truncation mutations survive",
+        "file": "IslamCopilot.Core/Ingestion/IngestionService.cs",
+        "line": "83",
+        "detail": "Ayah/Hadith loops use Id > lastId, Take(PageSize=50), and break on page.Count < PageSize. Flipping > to >= makes lastId stop advancing on exact-50 pages (infinite loop); flipping < to <= truncates at the first full page (silent data loss). No test exists, so every one of these mutations survives.",
+        "fix": "Add an integration test seeding 120 source rows into the IslamicChatBot DB and asserting exactly 120 embeddings are created and a re-run creates 0 new rows; include a case where the total is an exact multiple of the page size."
+      },
+      {
+        "severity": "high",
+        "title": "Chain-reference hadith filter (IsChainReferenceOnly) untested — content quality gate",
+        "file": "IslamCopilot.Core/Planner/Planner.cs",
+        "line": "369",
+        "detail": "20+ magic substring patterns plus a translation.Length > 120 keep-guard decide which hadiths are dropped from semantic results; the method is private and untested. Removing a pattern or flipping the 120 guard re-admits 'A similar hadith has been narrated by...' rows into vector results.",
+        "fix": "Extract the filter to an internal static (or test via reflection) and assert: a 40-char translation containing 'similar hadith' is filtered out, a 200-char translation containing the same phrase is kept, and a normal translation is always kept."
+      },
+      {
+        "severity": "high",
+        "title": "Semantic retrieval threshold 0.5 and rerank trigger (>20) untested",
+        "file": "IslamCopilot.Core/Retrieval/RetirevalService.cs",
+        "line": "14",
+        "detail": "The cosine-distance threshold 0.5 (used by FindAliasesAsync, SemanticSearchAsync, CountWithinThresholdAsync) and Planner's results.Count > 20 rerank trigger are bare constants with no boundary test. A sign flip to >= threshold would return the farthest-matching verses; a >20 -> >=20 change silently alters when reranking runs.",
+        "fix": "Add tests at the distance boundaries (0.49/0.50/0.51) asserting inclusion/exclusion, and assert via a mocked retrieval service that reranking runs at 21 results and is skipped at 20."
+      },
+      {
+        "severity": "high",
+        "title": "CreditCalculator.DebitAsync idempotency untested — double-debit bug would pass",
+        "file": "Complete App/IslamCopilot.Platform/IslamCopilot.Server.DataServices/Features/AI/Chat/CreditCalculator.cs",
+        "line": "51",
+        "detail": "Only the pure CalculateCredits method has tests; DebitAsync's ReferenceId idempotency guard and GetRemainingCreditsAsync's no-subscription->0 path are untested. Removing the idempotency check doubles the user's debit on retry and no existing test fails.",
+        "fix": "Add an integration test that debits twice with the same ReferenceId and asserts exactly one CreditTransaction row and a single decrement of CreditsRemaining."
+      },
+      {
+        "severity": "medium",
+        "title": "TextChunker has the trickiest pure logic and zero tests",
+        "file": "IslamCopilot.Core/Utilities/TextChunker.cs",
+        "line": "5",
+        "detail": "The pass-through tolerance (maxLength+200), sentence-break fallback, and overlap-advance guard exist precisely because the old code infinite-looped (Math.Max(0, end-overlap)); nothing pins this behavior. A regression reintroducing the bad advance would hang ingestion with no test failure.",
+        "fix": "Add TextChunkerTests asserting: <=3200 chars yields exactly 1 chunk; a 3500-char text with no punctuation yields 2 non-empty chunks whose concatenation covers the text; and a case where the overlap would go backward still terminates and advances."
+      },
+      {
+        "severity": "medium",
+        "title": "Categorized/Structured strategies untested — token-safety and truncation off-by-one",
+        "file": "Complete App/IslamCopilot.AI/Planner/Strategies/StructuredStrategy.cs",
+        "line": "18",
+        "detail": "StructuredStrategy must never dump individual results (used for 1000+ matches) and CategorizedStrategy truncates to FullDetailCount=10 and MaxGroups=8; neither has a test. An off-by-one in the top-10 cut, or StructuredStrategy leaking per-result text, would blow the LLM context window.",
+        "fix": "Assert StructuredStrategy output for 1500 contents contains 'Total matches: ~1500' and 'Top Surahs' but no per-item detail; assert CategorizedStrategy output for 25 ayahs contains 'Showing the 10' and groups the remainder by surah with counts."
+      },
+      {
+        "severity": "medium",
+        "title": "Planner.ExecutePlanAsync wiring untested (strategy dictionary, status message, rerank path)",
+        "file": "IslamCopilot.Core/Planner/Planner.cs",
+        "line": "47",
+        "detail": "No test drives the 4-phase flow end to end; a missing strategy in the _strategies dictionary (KeyNotFoundException), a wrong operation branch, or a broken BuildStatusMessage would all go unnoticed. The AI copy exposes IRepository/IRetrievalService/IRerankingService/IContextBuilder, so it is mockable.",
+        "fix": "Add PlannerTests with fakes: assert ExplainAyah returns snapshot.StrategyName 'Direct', context contains the ayah text, StatusMessage == 'Looking up Ayah 255 of Surah 2...', and that a 21-result search invokes the reranker while a 20-result one does not."
+      },
+      {
+        "severity": "medium",
+        "title": "ResourceEstimator per-operation branches untested",
+        "file": "IslamCopilot.Core/Planner/ResourceEstimator.cs",
+        "line": "24",
+        "detail": "The switch hardcodes MetadataLookup->1, Greeting->0, unhandled ops->5, and proxies Search ops to CountWithinThresholdAsync; none of it is asserted. Flipping the fallback 5 to 0 would silently select Direct instead of Ranked for Tafsir/Translation lookups.",
+        "fix": "Add ResourceEstimatorTests with a mocked IRetrievalService: assert Greeting returns EstimatedCount 0/IsExact, MetadataLookup returns 1, an unhandled operation returns 5, and SearchHadith returns the mock count with SourceLabel 'hadiths'."
+      },
+      {
+        "severity": "medium",
+        "title": "IdentityOptions password test asserts a re-implementation, not the registered policy",
+        "file": "Complete App/IslamCopilot.Tests/Auth/IdentityOptionsTests.cs",
+        "line": "51",
+        "detail": "PasswordPolicy_RejectsWeak_AcceptsStrong re-implements the password rules inline in an IsValid lambda and mirrors the options it just set, so it would pass even if the DI-registered IdentityOptions diverged from what Program.cs actually configures.",
+        "fix": "Delete the inline IsValid copy and instead exercise the actual PasswordValidator (or the real registered IdentityOptions instance) asserting 'weak' is rejected and a strong password is accepted."
+      },
+      {
+        "severity": "medium",
+        "title": "GoogleOAuthProvider audience enforcement untested",
+        "file": "Complete App/IslamCopilot.Platform/IslamCopilot.Server.DataServices/Features/Auth/OAuth/GoogleOAuthProvider.cs",
+        "line": "22",
+        "detail": "Only the constructor is tested; ValidateIdTokenAsync — the security boundary that pins the Google audience to our ClientId — has no test. Dropping the Audience check would accept ID tokens minted for any other application.",
+        "fix": "Test ValidateIdTokenAsync with a token signed for a different audience asserting rejection and one for the configured ClientId asserting the mapped ExternalUserInfo."
+      },
+      {
+        "severity": "medium",
+        "title": "QUE elaboratedQuery cap (8 terms / 100 chars) untested",
+        "file": "IslamCopilot.Core/ChatClients/QueryUnderstandingEngine.cs",
+        "line": "154",
+        "detail": "Post-processing enforces ElaboratedQuery.Length > 100 -> TruncateQuery, and the fallback SanitizeQuery strips stop words and caps at 8 terms; both private statics are untested. A regression letting a keyword-stuffed 500-char elaboratedQuery through would degrade and slow vector search.",
+        "fix": "Test via a fake IChatClient returning an oversized elaboratedQuery and assert the result is re-truncated to <=100 chars and <=8 unique terms; test SanitizeQuery/TruncateQuery via reflection."
+      },
+      {
+        "severity": "medium",
+        "title": "ModelRouter and CitationEngine (pure tier/citation logic) untested",
+        "file": "Complete App/IslamCopilot.Platform/IslamCopilot.Server.DataServices/Features/AI/Chat/ModelRouter.cs",
+        "line": "11",
+        "detail": "ModelRouter picks cheap/premium/standard tiers and CitationEngine formats citations; neither has a test. A wrong tier is a direct cost regression and a broken citation format degrades the answer's trustworthiness.",
+        "fix": "Add a pure unit test asserting Greeting/MetadataLookup map to 'cheap', SearchQuran/SearchHadith/ExplainSurah to 'premium', ExplainAyah to 'standard'; assert CitationEngine emits 'Quran' + 'Surah {name} {n}:{v}' and 'Hadith' + '{book} · {number}' + grade."
+      },
+      {
+        "severity": "low",
+        "title": "RefreshTokenServiceTests require a live PostgreSQL and fail hard when it is absent",
+        "file": "Complete App/IslamCopilot.Tests/Auth/RefreshTokenServiceTests.cs",
+        "line": "18",
+        "detail": "These are otherwise the strongest tests (real revocation, family theft, expiry coverage), but they hit a hardcoded localhost connection string and throw in InitializeAsync when the DB is unreachable, so dotnet test fails on any machine without the local IslamicChatBot database.",
+        "fix": "Gate the DB-dependent tests behind a Skip.If marker (or a CI-provided connection string) so they skip cleanly when the database is not available."
+      }
+    ]
+  },
+  {
+    "agent": "perf-analyzer",
+    "agent_summary": "Performance audit: NO pgvector index exists (every cosine query is a full sequential scan over ~100K chunk rows — blocker); the estimate phase and execute phase each run the full scan and each embed the query (work duplicated); alias ingestion does one DB round trip per alias (N+1); chain-reference cleanup materializes all IDs then runs ~40 DELETEs; ingestion runs fire-and-forget on a scoped service; the async listing branch is dead code (sync ToList on the request thread); chunk embedding is strictly sequential. All findings were spot-checked against source.",
+    "findings": [
+      {
+        "severity": "blocker",
+        "title": "No pgvector index — every cosine query is a full sequential scan",
+        "file": "IslamCopilot.Core/Retrieval/RetirevalService.cs",
+        "line": "50",
+        "detail": "SemanticSearchAsync, CountWithinThresholdAsync, and FindAliasesAsync all filter on x.Vector.CosineDistance(vector) <= threshold, but neither IslamicDbContext nor the Complete App's IslamCopilotDbContext defines an HNSW/IVFFlat index on the vector column — only a btree ix_embedding_source. With 40K+ hadiths split into chunks (~100K rows), every search AND every estimate probe scans every vector; latency grows linearly and will dominate query time. VERIFIED: OnModelCreating defines only ix_embedding_source, no vector index.",
+        "fix": "Add CREATE INDEX ON embedding USING hnsw (vector vector_cosine_ops) and mirror it in both OnModelCreating methods so EF migrations keep it."
+      },
+      {
+        "severity": "high",
+        "title": "Semantic query runs the full vector scan twice and embeds the query twice",
+        "file": "IslamCopilot.Core/Planner/ResourceEstimator.cs",
+        "line": "107",
+        "detail": "The estimate phase (EstimateSemanticAsync -> CountWithinThresholdAsync) performs one full cosine scan + one EmbedQueryAsync HTTP call, then ExecuteOperationAsync -> SemanticSearchAsync repeats the same scan + a second embedding call. The 'lightweight probe' is actually as expensive as the real fetch.",
+        "fix": "Fetch the top-N within threshold once and derive the estimate count from that set in memory; memoize the query embedding per request so it is computed a single time."
+      },
+      {
+        "severity": "high",
+        "title": "Alias ingestion does one AnyAsync DB round trip per alias (N+1)",
+        "file": "IslamCopilot.Core/Ingestion/IngestionService.cs",
+        "line": "256",
+        "detail": "IngestSurahAliasesAsync (line 256) and IngestHadithBookAliasesAsync (line 323) issue _context.Embeddings.AnyAsync(...) once per alias — ~114 surahs x 6 aliases plus ~9 books x 7 aliases, hundreds of sequential round trips.",
+        "fix": "Batch-fetch the existing (Sourcetype, Sourceid, Content) tuples for the whole pass in one query (as the Ayah/Hadith paths already do with pageIds.Contains) and filter duplicates in memory."
+      },
+      {
+        "severity": "high",
+        "title": "Chain-reference cleanup materializes all IDs then runs ~40 separate DELETEs",
+        "file": "IslamCopilot.Core/Ingestion/IngestionService.cs",
+        "line": "551",
+        "detail": "CleanupChainReferenceEmbeddingsAsync loads every chain-ref hadith ID and every matching embedding ID into List<int> (potentially tens of thousands), builds giant Contains(...) IN clauses, and loops ExecuteDelete in 1000-row batches. The LIKE '%pattern%' matcher also forces a full scan of all 40K hadiths.",
+        "fix": "Replace the loop with one ExecuteDelete whose predicate is a subquery (e.g. e.Sourceid == h.Id && h.Textenglish.Contains(pattern)) so the delete happens entirely in SQL."
+      },
+      {
+        "severity": "high",
+        "title": "Fire-and-forget Task.Run keeps a scoped ingestion service alive past the request scope",
+        "file": "Complete App/IslamCopilot.Platform/IslamCopilot.Server.DataServices/Features/Admin/Ingestion/IngestionServerDataService.cs",
+        "line": "28",
+        "detail": "IIngestionService is registered scoped and resolved into the request scope; Task.Run continues after the scope (and its DbContext) is disposed, so the background work can throw ObjectDisposedException, and exceptions are only logged. Concurrent triggers are also unbounded.",
+        "fix": "Run ingestion via an IHostedService/BackgroundService that creates its own scope with IServiceScopeFactory (or resolve the service from a dedicated scope), and serialize triggers with a semaphore."
+      },
+      {
+        "severity": "high",
+        "title": "ListingServerDataService always calls sync ToList — async branch is dead code",
+        "file": "Complete App/IslamCopilot.Common/IslamCopilot.Server.Data/Services/ListingServerDataService.cs",
+        "line": "37",
+        "detail": "query is IAsyncEnumerable<TListingModel> is always false for an IQueryable, so every listing page runs the blocking query.ToList() on the request thread; the default GetTotalRows() == -1 also forces a second full query.Count(). No AsNoTracking is applied.",
+        "fix": "Delete the sync branch, use await query.ToListAsync(ct) with AsNoTracking, and pass the cancellation token through from the controller."
+      },
+      {
+        "severity": "medium",
+        "title": "SemanticSearchAsync materializes the whole candidate set then dedupes client-side",
+        "file": "IslamCopilot.Core/Retrieval/RetirevalService.cs",
+        "line": "63",
+        "detail": "ToListAsync pulls Content + Distance for every row under the 0.5 threshold (broad queries like 'patience' can return thousands of chunks), then GroupBy/MinBy runs in LINQ-to-objects, materializing far more than the ~25 results ultimately used.",
+        "fix": "Push the per-SourceId dedup into SQL (group by sourceid in the projection) and apply a Take ceiling before materializing, so the client only receives the bounded set."
+      },
+      {
+        "severity": "medium",
+        "title": "Rerank receives an unbounded candidate list",
+        "file": "IslamCopilot.Core/Planner/Planner.cs",
+        "line": "310",
+        "detail": "Planner calls SemanticSearchAsync with maxResults=0 (no limit), so every threshold match — potentially hundreds of chunks — is serialized into a single NVIDIA rerank POST and the rerank keeps min(chunks/2, 25).",
+        "fix": "Cap the candidate list (e.g. 50-100) before calling RerankAsync; the reranker already trims to 25, so pre-limiting costs nothing in result quality."
+      },
+      {
+        "severity": "medium",
+        "title": "MmrFilter recomputes word sets O(selected x remaining) per apply",
+        "file": "IslamCopilot.Core/Retrieval/MmrFilter.cs",
+        "line": "40",
+        "detail": "MinDiversity calls GetWordSet (HashSet + Split + ToLower allocations) on the candidate for every selected item and re-derives each selected set every outer iteration — thousands of allocations per Apply. Note the filter is effectively unreachable today because RankedStrategy caps at 25 results.",
+        "fix": "Precompute each item's word set once into an array before the MMR loop and index into it; also raise MaxRankedResults or lower the rerank trim if the diversity pass is meant to run."
+      },
+      {
+        "severity": "medium",
+        "title": "Engine manual wiring shares one long-lived DbContext across query + ingestion",
+        "file": "ChatBot.Engine/Program.cs",
+        "line": "37",
+        "detail": "A single IslamicDbContext is constructed at startup and injected into Repository, RetirevalService, and IngestionService for the whole process; ingestion's ChangeTracker.Clear() interacts with the query path's context state and any future concurrency would throw, and there is no IDbContextFactory anywhere.",
+        "fix": "Register IDbContextFactory<IslamicDbContext> (AddDbContextFactory + UseNpgsql(dataSource)) and create a short-lived context per operation, matching the pattern the Complete App services already use."
+      },
+      {
+        "severity": "medium",
+        "title": "Ingestion embeds chunks strictly sequentially — one HTTP round trip at a time",
+        "file": "IslamCopilot.Core/Ingestion/IngestionService.cs",
+        "line": "437",
+        "detail": "EmbedAndBatchAsync awaits EmbedPassageAsync per chunk in a foreach, so embedding API latency dominates ingestion wall-clock over 40K+ hadiths with multiple chunks each.",
+        "fix": "Parallelize chunk embedding with bounded concurrency (e.g. Parallel.ForEachAsync with a degree-of-parallelism) while preserving the batch and ChangeTracker.Clear() flush semantics."
+      },
+      {
+        "severity": "medium",
+        "title": "RerankingService owns a raw HttpClient with a 300s timeout",
+        "file": "IslamCopilot.Core/Retrieval/RerankerService.cs",
+        "line": "12",
+        "detail": "A manually created new HttpClient() (default handler, sockets only released on Dispose) with a 300s timeout is safe only because the engine builds a single instance; if ever registered scoped/transient or recreated, it leaks sockets and long-running requests hang the caller.",
+        "fix": "Inject a named HttpClient via IHttpClientFactory (configured in DI) instead of constructing one in the field initializer."
+      },
+      {
+        "severity": "low",
+        "title": "GetHadithsAsync loads an entire book with no pagination",
+        "file": "Complete App/IslamCopilot.Platform/IslamCopilot.Server.DataServices/Features/Knowledge/KnowledgeServerDataService.cs",
+        "line": "203",
+        "detail": "A book like Sahih al-Bukhari has ~7,000 hadiths; this projects Arabic plus 3 narrator variants and 3 text variants for all of them and returns everything in one response (large JSON payload, slow query).",
+        "fix": "Add Skip/Take pagination (or a Take cap) and project only the requested language's translation/narrator columns."
+      },
+      {
+        "severity": "low",
+        "title": "Chat turn persistence does ~6 sequential DB round trips",
+        "file": "Complete App/IslamCopilot.Platform/IslamCopilot.Server.DataServices/Features/AI/Chat/AiChatServerDataService.cs",
+        "line": "74",
+        "detail": "Each turn opens a fresh context for GetOrCreateSession, GetConversationContext, AppendMessage (MaxAsync + insert), two separate AppendToContextCache read-modify-writes, and the credits debit — all serial on the request path.",
+        "fix": "Reuse one DbContext for the turn's persistence and combine the user+assistant context-cache appends into a single update."
+      },
+      {
+        "severity": "low",
+        "title": "Reference operations run the same filtered query twice (exact COUNT then fetch)",
+        "file": "IslamCopilot.Core/Planner/ResourceEstimator.cs",
+        "line": "78",
+        "detail": "EstimateAyahReferenceAsync/EstimateHadithReferenceAsync issue a CountAsync with the same WHERE that ExecuteOperationAsync re-runs moments later in GetAyahAsync/GetHadithAsync to fetch <=150 rows.",
+        "fix": "For reference lookups skip the estimate COUNT (the fetch is already bounded by MaxCount), or derive the count from the fetched row set."
+      }
+    ]
+  }
+]

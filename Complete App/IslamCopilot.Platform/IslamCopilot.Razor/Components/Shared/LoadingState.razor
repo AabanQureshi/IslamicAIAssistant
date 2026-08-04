@@ -1,0 +1,13 @@
+<div class="space-y-3" aria-busy="true" aria-label="Loading">
+    @for (var i = 0; i < Rows; i++)
+    {
+        <div class="bg-white rounded-xl border border-borderlight p-5">
+            <div class="animate-pulse h-4 bg-sand rounded mb-2 w-2/5"></div>
+            <div class="animate-pulse h-3 bg-sand rounded w-3/4"></div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public int Rows { get; set; } = 3;
+}

@@ -1,0 +1,217 @@
+using IslamCopilot.Server.Data.EF;
+using IslamCopilot.ServiceContracts.Features.UserContent;
+using Microsoft.EntityFrameworkCore;
+
+namespace IslamCopilot.Server.DataServices.Features.UserContent;
+
+/// <summary>
+/// User-scoped CRUD for bookmarks, favorites, reading progress and feedback.
+/// Everything is scoped by userId passed from the authenticated principal.
+/// </summary>
+public class UserContentServerDataService : IUserContentDataService
+{
+    private readonly IDbContextFactory<IslamCopilot.Server.Data.Data.IslamCopilotDbContext> _factory;
+
+    public UserContentServerDataService(IDbContextFactory<IslamCopilot.Server.Data.Data.IslamCopilotDbContext> factory)
+    {
+        _factory = factory;
+    }
+
+    // ── Bookmarks ──
+    public async Task<IReadOnlyList<BookmarkModel>> GetBookmarksAsync(string userId, CancellationToken ct)
+    {
+        await using var db = await _factory.CreateDbContextAsync(ct);
+        return await db.Bookmarks
+            .Where(b => b.UserId == userId && !b.IsDeleted)
+            .OrderByDescending(b => b.CreatedAt)
+            .Select(b => new BookmarkModel
+            {
+                Id = b.Id,
+                ContentType = b.ContentType,
+                SourceId = b.SourceId,
+                Reference = b.Reference,
+                CreatedAt = b.CreatedAt
+            })
+            .AsNoTracking()
+            .ToListAsync(ct);
+    }
+
+    public async Task<BookmarkModel> AddBookmarkAsync(string userId, BookmarkRequest request, CancellationToken ct)
+    {
+        await using var db = await _factory.CreateDbContextAsync(ct);
+
+        var bookmark = new Bookmark
+        {
+            UserId = userId,
+            ContentType = request.ContentType,
+            SourceId = request.SourceId,
+            Reference = request.Reference,
+            CreatedBy = userId
+        };
+        db.Bookmarks.Add(bookmark);
+        await db.SaveChangesAsync(ct);
+
+        return new BookmarkModel
+        {
+            Id = bookmark.Id,
+            ContentType = bookmark.ContentType,
+            SourceId = bookmark.SourceId,
+            Reference = bookmark.Reference,
+            CreatedAt = bookmark.CreatedAt
+        };
+    }
+
+    public async Task DeleteBookmarkAsync(string userId, string id, CancellationToken ct)
+    {
+        await using var db = await _factory.CreateDbContextAsync(ct);
+        var entity = await db.Bookmarks
+            .FirstOrDefaultAsync(b => b.Id == id && b.UserId == userId && !b.IsDeleted, ct);
+        if (entity is null) return;
+        entity.IsDeleted = true;
+        entity.UpdatedAt = DateTime.UtcNow;
+        entity.UpdatedBy = userId;
+        await db.SaveChangesAsync(ct);
+    }
+
+    // ── Favorites ──
+    public async Task<IReadOnlyList<FavoriteModel>> GetFavoritesAsync(string userId, CancellationToken ct)
+    {
+        await using var db = await _factory.CreateDbContextAsync(ct);
+        return await db.Favorites
+            .Where(f => f.UserId == userId && !f.IsDeleted)
+            .OrderByDescending(f => f.CreatedAt)
+            .Select(f => new FavoriteModel
+            {
+                Id = f.Id,
+                ContentType = f.ContentType,
+                SourceId = f.SourceId,
+                CreatedAt = f.CreatedAt
+            })
+            .AsNoTracking()
+            .ToListAsync(ct);
+    }
+
+    public async Task<FavoriteModel> AddFavoriteAsync(string userId, FavoriteRequest request, CancellationToken ct)
+    {
+        await using var db = await _factory.CreateDbContextAsync(ct);
+
+        var favorite = new Favorite
+        {
+            UserId = userId,
+            ContentType = request.ContentType,
+            SourceId = request.SourceId,
+            CreatedBy = userId
+        };
+        db.Favorites.Add(favorite);
+        await db.SaveChangesAsync(ct);
+
+        return new FavoriteModel
+        {
+            Id = favorite.Id,
+            ContentType = favorite.ContentType,
+            SourceId = favorite.SourceId,
+            CreatedAt = favorite.CreatedAt
+        };
+    }
+
+    public async Task DeleteFavoriteAsync(string userId, string id, CancellationToken ct)
+    {
+        await using var db = await _factory.CreateDbContextAsync(ct);
+        var entity = await db.Favorites
+            .FirstOrDefaultAsync(f => f.Id == id && f.UserId == userId && !f.IsDeleted, ct);
+        if (entity is null) return;
+        entity.IsDeleted = true;
+        entity.UpdatedAt = DateTime.UtcNow;
+        entity.UpdatedBy = userId;
+        await db.SaveChangesAsync(ct);
+    }
+
+    // ── Reading progress ──
+    public async Task<IReadOnlyList<ReadingProgressModel>> GetReadingProgressAsync(string userId, CancellationToken ct)
+    {
+        await using var db = await _factory.CreateDbContextAsync(ct);
+        return await db.ReadingProgress
+            .Where(r => r.UserId == userId && !r.IsDeleted)
+            .OrderByDescending(r => r.UpdatedAt)
+            .Select(r => new ReadingProgressModel
+            {
+                Id = r.Id,
+                SurahNumber = r.SurahNumber,
+                AyahNumber = r.AyahNumber,
+                JuzNumber = r.JuzNumber,
+                Position = r.Position,
+                IsCompleted = r.IsCompleted,
+                StreakDays = r.StreakDays,
+                UpdatedAt = r.UpdatedAt
+            })
+            .AsNoTracking()
+            .ToListAsync(ct);
+    }
+
+    public async Task<ReadingProgressModel> UpsertReadingProgressAsync(string userId, ReadingProgressRequest request, CancellationToken ct)
+    {
+        await using var db = await _factory.CreateDbContextAsync(ct);
+
+        var entity = await db.ReadingProgress
+            .FirstOrDefaultAsync(r =>
+                r.UserId == userId &&
+                r.SurahNumber == request.SurahNumber &&
+                r.AyahNumber == request.AyahNumber &&
+                !r.IsDeleted, ct);
+
+        if (entity is null)
+        {
+            entity = new ReadingProgress
+            {
+                UserId = userId,
+                SurahNumber = request.SurahNumber,
+                AyahNumber = request.AyahNumber,
+                JuzNumber = request.JuzNumber,
+                Position = request.Position,
+                IsCompleted = request.IsCompleted,
+                CreatedBy = userId
+            };
+            db.ReadingProgress.Add(entity);
+        }
+        else
+        {
+            entity.Position = request.Position;
+            entity.IsCompleted = request.IsCompleted;
+            entity.UpdatedAt = DateTime.UtcNow;
+            entity.UpdatedBy = userId;
+            if (request.IsCompleted)
+                entity.StreakDays += 1;
+        }
+
+        await db.SaveChangesAsync(ct);
+
+        return new ReadingProgressModel
+        {
+            Id = entity.Id,
+            SurahNumber = entity.SurahNumber,
+            AyahNumber = entity.AyahNumber,
+            JuzNumber = entity.JuzNumber,
+            Position = entity.Position,
+            IsCompleted = entity.IsCompleted,
+            StreakDays = entity.StreakDays,
+            UpdatedAt = entity.UpdatedAt
+        };
+    }
+
+    // ── Feedback ──
+    public async Task SubmitFeedbackAsync(string userId, FeedbackRequest request, CancellationToken ct)
+    {
+        await using var db = await _factory.CreateDbContextAsync(ct);
+
+        db.Feedback.Add(new Feedback
+        {
+            UserId = userId,
+            FeedbackType = request.FeedbackType,
+            ReferenceId = request.ReferenceId,
+            Rating = request.Rating,
+            Comment = request.Comment,
+            CreatedBy = userId
+        });
+        await db.SaveChangesAsync(ct);
+    }
+}

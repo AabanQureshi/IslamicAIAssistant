@@ -1,0 +1,72 @@
+- generic [ref=f11e2]:
+  - complementary [ref=f11e3]:
+    - link "IslamCopilot" [ref=f11e5] [cursor=pointer]:
+      - /url: /app
+    - navigation "Primary" [ref=f11e9]:
+      - generic [ref=f11e10]: Main
+      - link "Dashboard" [ref=f11e11] [cursor=pointer]:
+        - /url: /app
+      - link "Quran" [ref=f11e16] [cursor=pointer]:
+        - /url: /app/quran
+      - link "Hadith" [ref=f11e21] [cursor=pointer]:
+        - /url: /app/hadith
+      - link "AI Chat" [ref=f11e27] [cursor=pointer]:
+        - /url: /app/chat
+      - generic [ref=f11e32]: Library
+      - link "Bookmarks" [ref=f11e33] [cursor=pointer]:
+        - /url: /app/library/bookmarks
+      - link "Favorites" [ref=f11e37] [cursor=pointer]:
+        - /url: /app/library/favorites
+      - link "Progress" [ref=f11e41] [cursor=pointer]:
+        - /url: /app/library/progress
+      - generic [ref=f11e46]: Account
+      - link "Profile" [ref=f11e47] [cursor=pointer]:
+        - /url: /app/account
+      - link "Settings" [ref=f11e52] [cursor=pointer]:
+        - /url: /app/account/settings
+      - link "Subscription" [ref=f11e57] [cursor=pointer]:
+        - /url: /app/account/subscription
+      - link "Referral" [ref=f11e62] [cursor=pointer]:
+        - /url: /app/account/referral
+      - link "Feedback" [ref=f11e69] [cursor=pointer]:
+        - /url: /app/feedback
+  - generic [ref=f11e74]:
+    - banner [ref=f11e75]:
+      - searchbox "Search Quran, Hadith, topics..." [ref=f11e81]
+      - generic [ref=f11e82]:
+        - button "Notifications" [ref=f11e83] [cursor=pointer]
+        - button "Rewards" [ref=f11e88] [cursor=pointer]
+        - link "User avatar initials" [ref=f11e94] [cursor=pointer]:
+          - /url: /app/account
+          - generic "User avatar initials" [ref=f11e95]: AR
+    - main [ref=f11e96]:
+      - heading "Log in" [level=1] [ref=f11e97]
+      - generic [ref=f11e98]:
+        - generic [ref=f11e101]:
+          - heading "Use a local account to log in." [level=2] [ref=f11e102]
+          - separator [ref=f11e103]
+          - generic [ref=f11e104]:
+            - textbox "Email" [ref=f11e105]:
+              - /placeholder: name@example.com
+            - generic [ref=f11e106]: Email
+          - generic [ref=f11e107]:
+            - textbox "Password" [ref=f11e108]:
+              - /placeholder: password
+            - generic [ref=f11e109]: Password
+          - generic [ref=f11e111]:
+            - checkbox "Remember me" [ref=f11e112]
+            - text: Remember me
+          - button "Log in" [ref=f11e114] [cursor=pointer]
+          - generic [ref=f11e115]:
+            - paragraph [ref=f11e116]:
+              - link "Forgot your password?" [ref=f11e117] [cursor=pointer]:
+                - /url: Account/ForgotPassword
+            - paragraph [ref=f11e118]:
+              - link "Register as a new user" [ref=f11e119] [cursor=pointer]:
+                - /url: Account/Register?ReturnUrl=%2Fapp
+            - paragraph [ref=f11e120]:
+              - link "Resend email confirmation" [ref=f11e121] [cursor=pointer]:
+                - /url: Account/ResendEmailConfirmation
+        - generic [ref=f11e123]:
+          - heading "Use another service to log in." [level=3] [ref=f11e124]
+          - separator [ref=f11e125]

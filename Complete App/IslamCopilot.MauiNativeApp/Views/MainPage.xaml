@@ -29,13 +29,6 @@
                 HorizontalTextAlignment="Center" />
 
             <Button
-                x:Name="ProductsBtn"
-                Text="View Products"
-                FontAttributes="Bold"
-                Command="{Binding GoToProductsCommand}"
-                HorizontalOptions="Center" />
-
-            <Button
                 x:Name="AboutBtn"
                 Text="About"
                 FontAttributes="Bold"

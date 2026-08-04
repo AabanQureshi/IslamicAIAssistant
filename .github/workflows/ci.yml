@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master, dev]
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    env:
+      ISLAMICDB_CONN: "" # unset -> DB-dependent integration tests skip
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore engine solution
+        run: dotnet restore "Smart Islamic Chat Bot.slnx"
+
+      - name: Build engine solution
+        run: dotnet build "Smart Islamic Chat Bot.slnx" --no-restore -c Release
+
+      - name: Test engine solution
+        run: dotnet test "Smart Islamic Chat Bot.slnx" --no-build -c Release --filter "Category!=Integration"
+
+      - name: Restore app solution
+        run: dotnet restore "Complete App/IslamCopilot.sln"
+
+      - name: Build app solution
+        run: dotnet build "Complete App/IslamCopilot.sln" --no-restore -c Release
+
+      - name: Test app solution
+        run: dotnet test "Complete App/IslamCopilot.sln" --no-build -c Release

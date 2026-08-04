@@ -1,18 +1,186 @@
-﻿using Microsoft.AspNetCore.Mvc.ApplicationParts;
+using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.IdentityModel.Tokens;
+using StackExchange.Redis;
+using System.Text;
+using System.Threading.RateLimiting;
+using IslamCopilot.AI.Configuration;
 using IslamCopilot.Server.Data;
+using IslamCopilot.Server.Data.Data;
 using IslamCopilot.Server.DataServices.Extensions;
+using IslamCopilot.Server.DataServices.Services;
+using IslamCopilot.WebAPI.Health;
+using IslamCopilot.WebAPI.Infrastructure;
+using Microsoft.AspNetCore.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 
+// ── Redis: distributed cache + rate-limit counters ──
+// Start local Redis for dev: docker run -d -p 6379:6379 redis
+var redisConnection = builder.Configuration.GetConnectionString("Redis")
+    ?? throw new InvalidOperationException("Connection string 'Redis' not found (see README for local setup).");
+var redis = ConnectionMultiplexer.Connect(redisConnection);
+builder.Services.AddSingleton<IConnectionMultiplexer>(redis);
+builder.Services.AddStackExchangeRedisCache(o => o.Configuration = redisConnection);
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(connectionString));
+// ── CORS: config-driven allowlist ──
+builder.Services.AddCors(options =>
+{
+    var origins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+    if (origins.Length > 0)
+    {
+        options.AddPolicy("client-origins", policy => policy
+            .WithOrigins(origins)
+            .AllowAnyHeader()
+            .AllowAnyMethod());
+    }
+});
 
+// ── Response compression for text/json/SSE ──
+builder.Services.AddResponseCompression(o =>
+{
+    o.EnableForHttps = true;
+    o.MimeTypes = ["text/plain", "text/html", "text/css", "application/json", "text/event-stream"];
+});
+
+// ── Request body size cap (~1MB) ──
+builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 1_048_576);
+
+// ── Distributed rate limiting: Redis sliding-window tiers ──
+static string PartitionKey(HttpContext http) =>
+    http.User.Identity?.IsAuthenticated == true
+        ? "u:" + (http.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "anon")
+        : "ip:" + (http.Connection.RemoteIpAddress?.ToString() ?? "anon");
+
+RateLimitPartition<string> RedisLimiter(string key, int permitLimit)
+    => RateLimitPartition.Get(key, _ =>
+        new RedisSlidingWindowRateLimiter(redis, key, TimeSpan.FromMinutes(1), permitLimit));
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, ct) =>
+    {
+        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        await context.HttpContext.Response.WriteAsJsonAsync(new
+        {
+            error = "Too many requests. Please slow down.",
+            retryAfterSeconds = 60
+        }, ct);
+    };
+
+    options.AddPolicy("auth", http => RedisLimiter(PartitionKey(http), 5));
+    options.AddPolicy("ai", http => RedisLimiter(PartitionKey(http), 15));
+    options.AddPolicy("admin", http => RedisLimiter(PartitionKey(http), 240));
+
+    // Unannotated controllers fall back to this default tier.
+    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(http =>
+        RedisLimiter(PartitionKey(http), 120));
+});
+
+// ── Health checks: DB + Redis + AI providers ──
+builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseHealthCheck>("database")
+    .AddCheck("redis", () =>
+        redis.IsConnected
+            ? Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Healthy()
+            : Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Unhealthy("Redis not connected"))
+    .AddCheck("ai-config", () =>
+    {
+        var cfg = builder.Configuration;
+        return string.IsNullOrWhiteSpace(cfg["NvidiaAI:BaseUrl"])
+            ? Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Degraded("AI provider not configured")
+            : Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Healthy();
+    });
+
+
+var connectionString = builder.Configuration.GetConnectionString("IslamicDb") ?? throw new InvalidOperationException("Connection string 'IslamicDb' not found.");
+// Scoped context (Identity needs it) + scoped factory, so the factory can consume the
+// scoped DbContextOptions instead of a singleton factory failing to resolve them.
+builder.Services.AddDbContext<IslamCopilotDbContext>(options =>
+    options.UseNpgsql(connectionString, x => x.UseVector()));
+builder.Services.AddDbContextFactory<IslamCopilotDbContext>(options =>
+    options.UseNpgsql(connectionString, x => x.UseVector()), ServiceLifetime.Scoped);
+
+builder.Services.AddIslamCopilotAi(builder.Configuration);
 builder.Services.AddServerSideFeatureServices();
+
+// ── Email: real SMTP transport; creds via the "Smtp" section (env/user-secrets) ──
+builder.Services.AddSingleton(builder.Configuration
+    .GetSection("Smtp")
+    .Get<IslamCopilot.Server.DataServices.Services.Email.SmtpOptions>()
+    ?? new IslamCopilot.Server.DataServices.Services.Email.SmtpOptions());
+builder.Services.AddSingleton<IslamCopilot.Server.DataServices.Services.Email.IEmailSender,
+    IslamCopilot.Server.DataServices.Services.Email.SmtpEmailSender>();
+builder.Services.AddSingleton<IslamCopilot.Server.DataServices.Services.Email.EmailTemplateService>();
+builder.Services.AddSingleton<Microsoft.AspNetCore.Identity.IEmailSender<ApplicationUser>,
+    IslamCopilot.Server.DataServices.Services.Email.IdentityEmailSenderAdapter>();
+
+// OAuth providers are registered only when configured, so the API boots without them.
+if (!string.IsNullOrWhiteSpace(builder.Configuration["Authentication:Google:ClientId"]))
+{
+    builder.Services.AddSingleton<IslamCopilot.Server.DataServices.Features.Auth.OAuth.IOAuthProvider,
+        IslamCopilot.Server.DataServices.Features.Auth.OAuth.GoogleOAuthProvider>();
+}
+builder.Services.AddSingleton<IslamCopilot.Server.DataServices.Features.Auth.OAuth.OAuthProviderRegistry>();
+
+// ── Identity + JWT ──
+builder.Services.AddIdentityCore<ApplicationUser>(options =>
+    {
+        options.SignIn.RequireConfirmedAccount = true;
+        options.User.RequireUniqueEmail = true;
+        options.Password.RequiredLength = 8;
+        options.Password.RequireDigit = true;
+        options.Password.RequireUppercase = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireNonAlphanumeric = false;
+        options.Lockout.MaxFailedAccessAttempts = 5;
+        options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+        options.Lockout.AllowedForNewUsers = true;
+    })
+    .AddRoles<IdentityRole>()
+    .AddEntityFrameworkStores<IslamCopilotDbContext>()
+    .AddDefaultTokenProviders()
+    .AddTokenProvider<IslamCopilot.Server.DataServices.Features.Auth.EmailTwoFactorTokenProvider>("Email2FA");
+
+// Options for the 2FA token provider (10-min lifespan via DataProtectorTokenProvider).
+builder.Services.AddDataProtection();
+builder.Services.Configure<IslamCopilot.Server.DataServices.Features.Auth.EmailTwoFactorTokenProviderOptions>(_ => { });
+
+builder.Services.AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+        options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+    })
+    .AddJwtBearer(options =>
+    {
+        var jwtKey = builder.Configuration["Jwt:Key"]
+            ?? throw new InvalidOperationException(
+                "JWT signing key 'Jwt:Key' is not configured. Set it via environment variable, appsettings, or user-secrets (e.g. dotnet user-secrets set \"Jwt:Key\" \"<key>\").");
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? "IslamCopilot",
+            ValidAudience = builder.Configuration["Jwt:Audience"] ?? "IslamCopilot",
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+        };
+    });
+builder.Services.AddScoped<IAuthorizationHandler, PremiumRequirementHandler>();
+builder.Services.AddHostedService<StartupSeeder>();
+builder.Services.AddHostedService<PromoCampaignWorker>();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("Admin", policy => policy.RequireRole("Admin"));
+    options.AddPolicy("Premium", policy => policy.Requirements.Add(new PremiumRequirement()));
+});
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -32,6 +200,18 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseResponseCompression();
+app.UseCors("client-origins");
+app.UseMiddleware<CorrelationIdMiddleware>();
+app.UseMiddleware<SecurityHeadersMiddleware>();
+app.UseMiddleware<AuditMiddleware>();
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
+
+// /health with full DB + AI checks (ready), /alive already maps liveness via ServiceDefaults.
+app.MapHealthChecks("/health");
 
 app.MapControllers();
 

@@ -1,0 +1,11 @@
+<button type="button"
+        class="inline-flex items-center gap-1 bg-accent-light/40 text-gold font-mono text-xs font-semibold px-2.5 py-1 rounded-full hover:bg-accent-light transition-colors"
+        @onclick="OnClick">
+    @Reference
+</button>
+
+@code {
+    [Parameter] public string Reference { get; set; } = "";
+    [Parameter] public string? Grade { get; set; }
+    [Parameter] public EventCallback OnClick { get; set; }
+}

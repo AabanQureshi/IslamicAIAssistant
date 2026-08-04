@@ -58,3 +58,7 @@ nunit-*.xml
 /.vs
 /ChatBot.Engine/appsettings.json
 /Complete App/.vs/IslamCopilot
+
+# Machine-specific user files + local node_modules
+*.csproj.user
+**/node_modules/

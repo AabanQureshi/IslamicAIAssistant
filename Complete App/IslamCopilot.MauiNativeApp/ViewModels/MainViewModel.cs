@@ -11,12 +11,6 @@ public partial class MainViewModel : BaseViewModel
     }
 
     [RelayCommand]
-    async Task GoToProducts()
-    {
-        await Shell.Current.GoToAsync("//ProductListPage");
-    }
-
-    [RelayCommand]
     async Task GoToAbout()
     {
         await Shell.Current.GoToAsync("//AboutPage");

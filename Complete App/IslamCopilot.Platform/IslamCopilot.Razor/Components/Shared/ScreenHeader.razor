@@ -1,0 +1,23 @@
+<div class="flex items-center gap-3 mb-5">
+    @if (ShowBack)
+    {
+        <button class="inline-flex items-center gap-2 text-sm font-medium text-charcoal-mid hover:text-teal transition-colors"
+                @onclick="OnBack" aria-label="Go back">
+            <AppIcon Name="arrow-left" Size="16" />
+        </button>
+    }
+    <div>
+        <h1 class="text-2xl font-bold text-indigo">@Title</h1>
+        @if (!string.IsNullOrEmpty(Subtitle))
+        {
+            <p class="text-sm text-charcoal-mid">@Subtitle</p>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public bool ShowBack { get; set; }
+    [Parameter] public EventCallback OnBack { get; set; }
+}

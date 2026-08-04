@@ -1,0 +1,17 @@
+<span class="@BadgeClass" @attributes="AdditionalAttributes">@Text</span>
+
+@code {
+    public enum BadgeVariant { Dot, Numeric, Pill, Success }
+
+    [Parameter] public string? Text { get; set; }
+    [Parameter] public BadgeVariant Variant { get; set; } = BadgeVariant.Pill;
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string BadgeClass => Variant switch
+    {
+        BadgeVariant.Dot => "inline-block w-2 h-2 rounded-full bg-danger",
+        BadgeVariant.Numeric => "inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-danger text-white text-[10px] font-bold",
+        BadgeVariant.Success => "inline-flex items-center px-2.5 py-0.5 rounded-full bg-success text-white text-[11px] font-bold",
+        _ => "inline-flex items-center px-2.5 py-0.5 rounded-full bg-accent text-indigo text-[11px] font-bold"
+    };
+}
