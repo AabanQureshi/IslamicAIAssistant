@@ -25,4 +25,12 @@ public interface IRepository
 
     // Aliases
     Task<string> GetAliasesAsync(long id, EmbeddingSourceType sourceType, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Detects a hadith-book name mentioned in a free-text query (e.g. "sahih muslim",
+    /// "Bukhari") by substring-matching against the small hadith-books table. Returns the
+    /// canonical book name, or null. Deterministic fallback so book-scoping still works when
+    /// the LLM query-understanding step fails to populate the Book entity.
+    /// </summary>
+    Task<string?> DetectBookNameAsync(string query, CancellationToken cancellationToken = default);
 }
