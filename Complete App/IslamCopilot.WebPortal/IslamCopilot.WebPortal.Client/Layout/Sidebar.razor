@@ -1,4 +1,4 @@
-<aside class="fixed top-0 left-0 bottom-0 w-[260px] bg-indigo text-white flex flex-col z-30 transition-transform -translate-x-full lg:translate-x-0 @(Open ? "translate-x-0" : "")">
+<aside class="fixed top-0 left-0 bottom-0 w-[260px] bg-indigo text-white flex flex-col z-30 transition-transform @(Open ? "translate-x-0" : "-translate-x-full") lg:translate-x-0">
     <div class="px-5 py-6 border-b border-white/10">
         <NavLink href="/app" class="flex items-center gap-2.5 font-display text-xl font-bold text-white">
             <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
@@ -43,11 +43,35 @@
                         <NavLink href="/app/account" class="text-xs text-sidebar-text hover:text-white">Profile</NavLink>
                     </div>
                 </div>
+                @* Logout: identity pages are static SSR, so post a real form to /Account/Logout
+                   (root path — not /app) with an anti-forgery token. *@
+                <form action="/Account/Logout" method="post" class="mt-3">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="ReturnUrl" value="/Account/Login" />
+                    <button type="submit"
+                            class="flex items-center gap-2 w-full text-sm text-sidebar-text hover:text-white transition-colors rounded-lg px-2 py-1.5 hover:bg-white/10">
+                        <AppIcon Name="logout" Size="16" />
+                        Logout
+                    </button>
+                </form>
             </Authorized>
+            <NotAuthorized>
+                <div class="space-y-2">
+                    <div class="text-xs text-sidebar-label mb-2">Account</div>
+                    <a href="/Account/Login" class="flex items-center justify-center gap-2 w-full px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-semibold text-white transition-colors">
+                        Log in
+                    </a>
+                    <a href="/Account/Register" class="flex items-center justify-center gap-2 w-full px-3 py-2 rounded-lg text-sm font-medium text-sidebar-text hover:text-white transition-colors">
+                        Register
+                    </a>
+                </div>
+            </NotAuthorized>
         </AuthorizeView>
     </div>
 </aside>
 
 @code {
     [Parameter] public bool Open { get; set; }
+
+    [Parameter] public EventCallback OnClose { get; set; }
 }

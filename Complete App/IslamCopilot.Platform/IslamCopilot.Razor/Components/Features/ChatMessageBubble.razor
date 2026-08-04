@@ -11,7 +11,22 @@ else
     <div class="flex justify-start mb-2">
         <div class="max-w-[88%] px-4 py-3 text-sm text-charcoal bg-white border border-borderlight rounded-2xl rounded-bl-md border-l-4 border-l-gold"
              role="@(IsStreaming ? "log" : null)" aria-live="@(IsStreaming ? "polite" : null)">
-            <div class="font-semibold text-indigo mb-1">IslamCopilot</div>
+            <div class="flex items-center justify-between mb-1">
+                <div class="font-semibold text-indigo">IslamCopilot</div>
+                @if (!IsStreaming && !string.IsNullOrEmpty(Text))
+                {
+                    <div class="flex items-center gap-1">
+                        @if (Timestamp is not null)
+                        {
+                            <span class="text-[10px] text-charcoal-light" title="@Timestamp.Value.ToString("g")">@FormatTimestamp(Timestamp.Value)</span>
+                        }
+                        <button type="button" class="p-1 text-charcoal-light hover:text-indigo rounded" aria-label="Copy answer"
+                                @onclick="CopyAsync" disabled="@copied">
+                            @(copied ? "Copied!" : "Copy")
+                        </button>
+                    </div>
+                }
+            </div>
             <div class="whitespace-pre-wrap">@Text</div>
             @if (Citations is not null && Citations.Any())
             {
@@ -44,9 +59,41 @@ else
     [Parameter] public string Text { get; set; } = "";
     [Parameter] public bool IsStreaming { get; set; }
     [Parameter] public bool Failed { get; set; }
+    [Parameter] public DateTimeOffset? Timestamp { get; set; }
     [Parameter] public IReadOnlyList<CitationItem>? Citations { get; set; }
     [Parameter] public EventCallback<CitationItem> OnCitationClick { get; set; }
     [Parameter] public EventCallback OnRetry { get; set; }
+
+    private bool copied;
+
+    private async Task CopyAsync()
+    {
+        try
+        {
+            var ok = await JS.InvokeAsync<bool>("islamCopilotCopyText", [Text]);
+            if (ok)
+            {
+                copied = true;
+                await InvokeAsync(StateHasChanged);
+                await Task.Delay(2000);
+                copied = false;
+                await InvokeAsync(StateHasChanged);
+            }
+        }
+        catch { }
+    }
+
+    private static string FormatTimestamp(DateTimeOffset t)
+    {
+        var local = t.ToLocalTime();
+        var now = DateTimeOffset.Now;
+        var diff = now - local;
+        if (diff.TotalMinutes < 1) return "just now";
+        if (diff.TotalMinutes < 60) return $"{(int)diff.TotalMinutes}m ago";
+        return local.ToString("h:mm tt");
+    }
+
+    [Inject] private Microsoft.JSInterop.IJSRuntime JS { get; set; } = default!;
 
     public sealed record CitationItem(string Reference, string? Grade, string? Source = null);
 }

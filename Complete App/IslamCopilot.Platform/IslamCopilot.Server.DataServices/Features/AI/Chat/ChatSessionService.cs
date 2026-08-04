@@ -54,6 +54,26 @@ public class ChatSessionService
     /// Rebuilds the conversation context for the LLM: prior turns from the binary cache
     /// (or rebuilt from rows when the cache is missing), each formatted as role: content.
     /// </summary>
+    /// <summary>
+    /// Returns the persisted messages for a session in chronological order (oldest first),
+    /// used to restore the UI thread on page revisit.
+    /// </summary>
+    public async Task<IReadOnlyList<(string Role, string Content, string? CitationsJson)>> GetMessagesAsync(
+        string sessionId,
+        CancellationToken ct)
+    {
+        await using var db = await _factory.CreateDbContextAsync(ct);
+
+        var rows = await db.ChatMessages
+            .Where(m => m.SessionId == sessionId)
+            .OrderBy(m => m.Sequence)
+            .Select(m => new { m.Role, m.Content, m.CitationsJson })
+            .AsNoTracking()
+            .ToListAsync(ct);
+
+        return rows.Select(m => (m.Role, m.Content, m.CitationsJson)).ToList();
+    }
+
     public async Task<string> GetConversationContextAsync(string sessionId, CancellationToken ct)
     {
         await using var db = await _factory.CreateDbContextAsync(ct);

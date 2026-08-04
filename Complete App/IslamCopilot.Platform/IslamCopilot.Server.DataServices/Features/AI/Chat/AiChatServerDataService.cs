@@ -105,4 +105,13 @@ public class AiChatServerDataService : IAiChatDataService
     }
 
     private static int EstimateTokens(int charCount) => charCount / 4;
+
+    public async Task<IReadOnlyList<AiChatMessageModel>> GetSessionMessagesAsync(
+        string sessionId,
+        string userId,
+        CancellationToken cancellationToken)
+    {
+        var rows = await _sessions.GetMessagesAsync(sessionId, cancellationToken);
+        return rows.Select(m => new AiChatMessageModel(m.Role, m.Content, m.CitationsJson)).ToList();
+    }
 }

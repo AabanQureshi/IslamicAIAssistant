@@ -23,3 +23,6 @@ public sealed record AiChatTokenEvent(string Text) : AiChatEvent;
 
 /// <summary>Emitted last — credits debited and citations backing the answer.</summary>
 public sealed record AiChatDoneEvent(int CreditsDebited, IReadOnlyList<AiCitation> Citations) : AiChatEvent;
+
+/// <summary>One persisted message in a session, used to reload the chat thread on revisit.</summary>
+public sealed record AiChatMessageModel(string Role, string Content, string? CitationsJson);
