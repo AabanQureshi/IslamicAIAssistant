@@ -37,6 +37,7 @@
     private async Task CopyCode()
     {
         if (code is null) return;
-        await JS.InvokeVoidAsync("navigator.clipboard.writeText", code.Code);
+        // The safe wrapper falls back gracefully on non-secure contexts where the raw API throws.
+        await JS.InvokeVoidAsync("islamCopilotCopyText", code.Code);
     }
 }

@@ -40,6 +40,7 @@
                 if (saved === 'dark') document.documentElement.classList.add('dark');
                 else if (saved === 'light') document.documentElement.classList.remove('dark');
             };
+            window.islamCopilotGetTheme = () => document.documentElement.classList.contains('dark');
             window.islamCopilotGetArabicScale = () => {
                 try {
                     const v = parseFloat(localStorage.getItem('ic-arabic-scale'));
@@ -68,14 +69,6 @@
 
                     // Call it immediately in case the error UI was already shown
                     window.islamCopilotHideErrorUi();
-
-                    // Also suppress it with a MutationObserver to catch any late-appearing error UIs
-                    document.addEventListener('DOMContentLoaded', () => {
-                        const observer = new MutationObserver(() => {
-                            window.islamCopilotHideErrorUi();
-                        });
-                        observer.observe(document.body, { childList: true, subtree: true });
-                    });
     </script>
 </body>
 

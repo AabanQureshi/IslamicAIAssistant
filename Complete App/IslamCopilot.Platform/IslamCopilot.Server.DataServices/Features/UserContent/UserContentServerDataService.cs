@@ -40,15 +40,35 @@ public class UserContentServerDataService : IUserContentDataService
     {
         await using var db = await _factory.CreateDbContextAsync(ct);
 
-        var bookmark = new Bookmark
+        // Idempotent add. The (UserId, ContentType, SourceId) unique index is unfiltered and
+        // deletes are soft, so a re-add after a remove would violate the key and throw
+        // DbUpdateException. Resurrect the prior row (deleted or not) instead of inserting.
+        var bookmark = await db.Bookmarks
+            .FirstOrDefaultAsync(b =>
+                b.UserId == userId &&
+                b.ContentType == request.ContentType &&
+                b.SourceId == request.SourceId, ct);
+
+        if (bookmark is null)
         {
-            UserId = userId,
-            ContentType = request.ContentType,
-            SourceId = request.SourceId,
-            Reference = request.Reference,
-            CreatedBy = userId
-        };
-        db.Bookmarks.Add(bookmark);
+            bookmark = new Bookmark
+            {
+                UserId = userId,
+                ContentType = request.ContentType,
+                SourceId = request.SourceId,
+                Reference = request.Reference,
+                CreatedBy = userId
+            };
+            db.Bookmarks.Add(bookmark);
+        }
+        else
+        {
+            bookmark.IsDeleted = false;
+            bookmark.Reference = request.Reference;
+            bookmark.UpdatedAt = DateTime.UtcNow;
+            bookmark.UpdatedBy = userId;
+        }
+
         await db.SaveChangesAsync(ct);
 
         return new BookmarkModel
@@ -95,14 +115,32 @@ public class UserContentServerDataService : IUserContentDataService
     {
         await using var db = await _factory.CreateDbContextAsync(ct);
 
-        var favorite = new Favorite
+        // Idempotent add — see AddBookmarkAsync: the unfiltered unique index + soft delete
+        // would otherwise throw DbUpdateException on a re-add after a remove.
+        var favorite = await db.Favorites
+            .FirstOrDefaultAsync(f =>
+                f.UserId == userId &&
+                f.ContentType == request.ContentType &&
+                f.SourceId == request.SourceId, ct);
+
+        if (favorite is null)
         {
-            UserId = userId,
-            ContentType = request.ContentType,
-            SourceId = request.SourceId,
-            CreatedBy = userId
-        };
-        db.Favorites.Add(favorite);
+            favorite = new Favorite
+            {
+                UserId = userId,
+                ContentType = request.ContentType,
+                SourceId = request.SourceId,
+                CreatedBy = userId
+            };
+            db.Favorites.Add(favorite);
+        }
+        else
+        {
+            favorite.IsDeleted = false;
+            favorite.UpdatedAt = DateTime.UtcNow;
+            favorite.UpdatedBy = userId;
+        }
+
         await db.SaveChangesAsync(ct);
 
         return new FavoriteModel

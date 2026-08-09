@@ -2,10 +2,12 @@
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
 @rendermode InteractiveServer
 @using IslamCopilot.ServiceContracts.Features.UserContent
+@using IslamCopilot.Common.Enums
 @using Microsoft.AspNetCore.Components.Authorization
 @using System.Security.Claims
 @inject IUserContentDataService UserContent
 @inject AuthenticationStateProvider AuthState
+@inject NavigationManager Nav
 
 <div>
     <ScreenHeader Title="Bookmarks" Subtitle="Saved verses, hadith, and chats" ShowBack="false" />
@@ -30,14 +32,15 @@
     else
     {
         <div class="space-y-3">
-            @foreach (var b in bookmarks)
+            @foreach (var b in bookmarks.Where(b => MatchesTab(b.ContentType)))
             {
-                <div class="bg-white rounded-xl border border-borderlight p-4 flex items-center justify-between gap-4">
+                <div class="bg-white rounded-xl border border-borderlight p-4 flex items-center justify-between gap-4 cursor-pointer hover:border-indigo/40 transition-colors"
+                     @onclick="@(() => Open(b.ContentType, b.SourceId))">
                     <div>
-                        <div class="text-sm font-semibold text-indigo">@b.Reference ?? @b.SourceId</div>
+                        <div class="text-sm font-semibold text-indigo">@(b.Reference ?? b.SourceId)</div>
                         <div class="text-xs text-charcoal-mid">@b.ContentType · @b.CreatedAt.ToString("MMM d, yyyy")</div>
                     </div>
-                    <button class="text-charcoal-light hover:text-danger" @onclick="@(() => Delete(b.Id))" aria-label="Remove bookmark">
+                    <button class="text-charcoal-light hover:text-danger" @onclick="@(() => Delete(b.Id))" @onclick:stopPropagation="true" aria-label="Remove bookmark">
                         <AppIcon Name="x" Size="16" />
                     </button>
                 </div>
@@ -74,10 +77,24 @@
 
     private void SetTab(string key) { activeTab = key; _ = LoadAsync(); }
 
+    // The tabs filter client-side — the service returns all of the user's bookmarks.
+    private bool MatchesTab(ContentType type) => activeTab switch
+    {
+        "Hadith" => type == ContentType.Hadith,
+        "Chats" => type == ContentType.Conversation,
+        _ => type == ContentType.Quran
+    };
+
     private async Task Delete(string id)
     {
         var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
         await UserContent.DeleteBookmarkAsync(userId, id, CancellationToken.None);
         bookmarks.RemoveAll(b => b.Id == id);
+    }
+
+    private void Open(ContentType type, string sourceId)
+    {
+        var target = LibraryNavigation.Target(type, sourceId);
+        if (target is not null) Nav.NavigateTo(target);
     }
 }
