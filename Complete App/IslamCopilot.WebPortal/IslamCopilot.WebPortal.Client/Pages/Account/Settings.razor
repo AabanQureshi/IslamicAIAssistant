@@ -3,9 +3,9 @@
 @rendermode InteractiveServer
 
 <div>
-    <ScreenHeader Title="Settings" Subtitle="Language, theme, notifications, and more" ShowBack="false" />
+    <ScreenHeader Title="Settings" Subtitle="Language, theme, and onboarding" ShowBack="false" />
 
-    <SettingRow Title="Language" Subtitle="English, Arabic" />
+    <SettingRow Title="Language" Subtitle="Choose your app language" OnClick="@(() => Nav.NavigateTo("/app/account/preferences"))" />
     <div class="flex items-center justify-between px-5 py-4 bg-white border border-borderlight rounded-xl mb-3">
         <div>
             <div class="font-semibold text-indigo">Theme</div>
@@ -16,9 +16,6 @@
             <span class="tgl-slider"></span>
         </label>
     </div>
-    <SettingRow Title="AI Preferences" Subtitle="Model, tafsir preference" />
-    <SettingRow Title="Notifications" Subtitle="Learning reminders, rewards" />
-    <SettingRow Title="Privacy" Subtitle="Data management" />
     <SettingRow Title="Onboarding" Subtitle="Language, interests, knowledge level" OnClick="@(() => Nav.NavigateTo("/app/account/preferences"))" />
 </div>
 
@@ -26,6 +23,12 @@
     [Inject] private NavigationManager Nav { get; set; } = default!;
     [Inject] private Microsoft.JSInterop.IJSRuntime JS { get; set; } = default!;
     private bool themeDark;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Seed the toggle from the persisted theme so it doesn't always read "Light".
+        themeDark = await JS.InvokeAsync<bool>("islamCopilotGetTheme");
+    }
 
     private async Task OnThemeChanged()
     {

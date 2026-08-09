@@ -32,8 +32,12 @@
 
         <div class="flex flex-wrap gap-3">
             <AppButton Href="/app/account/subscription" Size="AppButton.ButtonSize.Sm">Manage Subscription</AppButton>
-            <AppButton Href="/identity/account/manage" Size="AppButton.ButtonSize.Sm" Variant="AppButton.ButtonVariant.Outline">Account Settings</AppButton>
+            <AppButton Href="/app/account/settings" Size="AppButton.ButtonSize.Sm" Variant="AppButton.ButtonVariant.Outline">Settings</AppButton>
         </div>
+    }
+    else
+    {
+        <EmptyState Title="Profile unavailable" Description="We couldn't load your profile. Please try again." />
     }
 </div>
 

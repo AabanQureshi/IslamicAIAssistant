@@ -30,6 +30,10 @@
         {
             <p class="mt-3 text-sm text-teal" role="status">Thank you for your feedback.</p>
         }
+        else if (!string.IsNullOrEmpty(error))
+        {
+            <p class="mt-3 text-sm text-danger" role="alert">@error</p>
+        }
     </div>
 </div>
 
@@ -37,12 +41,21 @@
     private int rating;
     private string comment = "";
     private bool submitted;
+    private string error = "";
 
     private async Task Submit()
     {
         if (rating == 0) return;
-        var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
-        await UserContent.SubmitFeedbackAsync(userId, new FeedbackRequest { FeedbackType = FeedbackType.Application, Rating = rating, Comment = comment }, CancellationToken.None);
-        submitted = true;
+        error = "";
+        try
+        {
+            var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+            await UserContent.SubmitFeedbackAsync(userId, new FeedbackRequest { FeedbackType = FeedbackType.Application, Rating = rating, Comment = comment }, CancellationToken.None);
+            submitted = true;
+        }
+        catch
+        {
+            error = "We couldn't submit your feedback right now. Please try again.";
+        }
     }
 }

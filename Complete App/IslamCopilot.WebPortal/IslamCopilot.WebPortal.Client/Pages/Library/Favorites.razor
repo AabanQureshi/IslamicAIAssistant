@@ -2,10 +2,12 @@
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
 @rendermode InteractiveServer
 @using IslamCopilot.ServiceContracts.Features.UserContent
+@using IslamCopilot.Common.Enums
 @using Microsoft.AspNetCore.Components.Authorization
 @using System.Security.Claims
 @inject IUserContentDataService UserContent
 @inject AuthenticationStateProvider AuthState
+@inject NavigationManager Nav
 
 <div>
     <ScreenHeader Title="Favorites" Subtitle="Your favorite Surahs and collections" ShowBack="false" />
@@ -25,7 +27,8 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             @foreach (var f in favorites)
             {
-                <div class="bg-white rounded-xl border border-borderlight p-4 flex items-center justify-between">
+                <div class="bg-white rounded-xl border border-borderlight p-4 flex items-center justify-between cursor-pointer hover:border-indigo/40 transition-colors"
+                     @onclick="@(() => Open(f.ContentType, f.SourceId))">
                     <div class="flex items-center gap-3">
                         <span class="text-gold"><AppIcon Name="star" Size="18" /></span>
                         <div>
@@ -33,7 +36,7 @@
                             <div class="text-xs text-charcoal-mid">@f.ContentType</div>
                         </div>
                     </div>
-                    <button class="text-charcoal-light hover:text-danger" @onclick="@(() => Delete(f.Id))" aria-label="Remove favorite">
+                    <button class="text-charcoal-light hover:text-danger" @onclick="@(() => Delete(f.Id))" @onclick:stopPropagation="true" aria-label="Remove favorite">
                         <AppIcon Name="x" Size="16" />
                     </button>
                 </div>
@@ -64,5 +67,11 @@
         var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
         await UserContent.DeleteFavoriteAsync(userId, id, CancellationToken.None);
         favorites.RemoveAll(f => f.Id == id);
+    }
+
+    private void Open(ContentType type, string sourceId)
+    {
+        var target = LibraryNavigation.Target(type, sourceId);
+        if (target is not null) Nav.NavigateTo(target);
     }
 }
