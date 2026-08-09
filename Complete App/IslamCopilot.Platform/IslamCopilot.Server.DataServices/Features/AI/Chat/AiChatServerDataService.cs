@@ -53,14 +53,16 @@ public class AiChatServerDataService : IAiChatDataService
             yield break;
         }
 
-        var sessionId = await _sessions.GetOrCreateSessionAsync(userId, request.SessionId, cancellationToken);
-        var priorContext = await _sessions.GetConversationContextAsync(sessionId, userId, cancellationToken);
-
         // ── QUE: understand the query ──
         var understanding = await _que.UnderstandQueryAsync(request.Message, cancellationToken);
 
         // ── Planner: estimate → strategy → retrieve → assemble ──
         var plan = await _planner.ExecutePlanAsync(understanding, cancellationToken);
+
+        // Session is created only after QUE/planner succeeded — a provider failure on the
+        // first turn no longer leaves an orphan "New conversation" session in the rail.
+        var sessionId = await _sessions.GetOrCreateSessionAsync(userId, request.SessionId, cancellationToken);
+        var priorContext = await _sessions.GetConversationContextAsync(sessionId, userId, cancellationToken);
 
         yield return new AiChatStatusEvent(sessionId, plan.StatusMessage, understanding.Operation.ToString());
 

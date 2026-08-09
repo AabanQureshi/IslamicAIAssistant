@@ -77,6 +77,8 @@ public class ChatSessionService
                 return; // already titled — never overwrite
 
             session.Title = ToTitle(firstUserMessage);
+            session.UpdatedAt = DateTime.UtcNow;
+            session.UpdatedBy = userId;
             await db.SaveChangesAsync(ct);
         }
         finally
@@ -186,8 +188,14 @@ public class ChatSessionService
         {
             await using var db = await _factory.CreateDbContextAsync(ct);
 
-            if (!await SessionOwnedByAsync(db, sessionId, userId, ct))
+            // Load the session with the ownership filter baked in (single round trip,
+            // replaces the separate SessionOwnedByAsync check) so we can bump UpdatedAt.
+            var session = await db.ChatSessions
+                .FirstOrDefaultAsync(s => s.Id == sessionId && s.UserId == userId, ct);
+            if (session is null)
                 return; // not the caller's session — refuse the write
+            session.UpdatedAt = DateTime.UtcNow;
+            session.UpdatedBy = userId;
 
             int nextSequence = await db.ChatMessages
                 .Where(m => m.SessionId == sessionId)

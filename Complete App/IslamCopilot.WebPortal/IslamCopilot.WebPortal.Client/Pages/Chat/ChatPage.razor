@@ -103,6 +103,7 @@
     private bool isStreaming;
     private string error = "";
     private ElementReference scrollContainer;
+    private bool _pendingScroll;
 
     /// <summary>In-flight turn. Cancelled when the user switches chats / starts new /
     /// sends another, so a stale turn can't append into a cleared message list.</summary>
@@ -260,7 +261,9 @@
     private static bool IsGatewayErrorFragments(string text)
     {
         var t = text.Trim();
-        if (t.Length == 0) return false;
+        // Gateway messages are short one-liners; a long answer is never a gateway error,
+        // even if it happens to contain a word like "capacity" or "still loading".
+        if (t.Length == 0 || t.Length > 200) return false;
         return GatewayErrorFragments.Any(f => t.Contains(f, StringComparison.OrdinalIgnoreCase));
     }
 
@@ -289,6 +292,10 @@
     /// </summary>
     private async Task Retry(ChatEntry failedMsg)
     {
+        // Re-entry guard: a double-click must not launch two concurrent turns (the first's
+        // finally would clear isStreaming under the second, letting a third turn in).
+        if (isStreaming) return;
+
         var idx = messages.IndexOf(failedMsg);
         if (idx <= 0) return;
 
@@ -361,6 +368,16 @@
         }
         catch (OperationCanceledException)
         {
+            // Either the 90s timeout fired or the user cancelled (New Chat / switched session).
+            // A turn that is no longer the active turn is a benign cancel — CancelActiveTurn
+            // nulled _activeTurn before cancelling — so don't surface a failure into whatever
+            // view the user moved to.
+            if (!ReferenceEquals(_activeTurn, cts))
+            {
+                aiMsg.IsStreaming = false;
+                return;
+            }
+
             Logger.LogWarning("Chat request timed out after {Timeout}s", RequestTimeout.TotalSeconds);
             aiMsg.IsStreaming = false;
             // A silent timeout is a real failure; an answer that already started is kept
@@ -393,14 +410,26 @@
             if (ReferenceEquals(_activeTurn, cts)) _activeTurn = null;
             await InvokeAsync(StateHasChanged);
             await ScrollToBottom();
+            // Refresh the rail so a new session + its auto-title appear without a reload.
+            await RefreshSessionsAsync();
         }
     }
 
-    private async Task ScrollToBottom()
-        => await InvokeAsync(async () =>
-        {
-            try { await JS.InvokeVoidAsync("islamCopilotScrollToBottom", scrollContainer); } catch { }
-        });
+    /// <summary>Scroll happens in OnAfterRenderAsync, after the render batch has been
+    /// applied to the DOM — reading scrollHeight before that lands the view short.</summary>
+    private Task ScrollToBottom()
+    {
+        _pendingScroll = true;
+        return Task.CompletedTask;
+    }
+
+    private async Task RefreshSessionsAsync()
+    {
+        sessions.Clear();
+        sessionPageNumber = 0;
+        hasMoreSessions = false;
+        await LoadSessionsPageAsync();
+    }
 
     [Inject] private Microsoft.JSInterop.IJSRuntime JS { get; set; } = default!;
     [Inject] private NavigationManager Nav { get; set; } = default!;
@@ -412,6 +441,14 @@
     /// </summary>
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        // Deferred scroll: runs after the render batch is applied, so the new content is
+        // actually in the DOM and scrollHeight is final.
+        if (_pendingScroll)
+        {
+            _pendingScroll = false;
+            try { await JS.InvokeVoidAsync("islamCopilotScrollToBottom", scrollContainer); } catch { }
+        }
+
         if (firstRender && !string.IsNullOrWhiteSpace(Q))
         {
             var query = Q;
