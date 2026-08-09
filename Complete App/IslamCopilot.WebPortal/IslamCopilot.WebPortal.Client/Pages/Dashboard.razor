@@ -4,12 +4,14 @@
 @using IslamCopilot.ServiceContracts.Features.Account
 @using IslamCopilot.ServiceContracts.Features.UserContent
 @using IslamCopilot.ServiceContracts.Features.Subscription
+@using IslamCopilot.ServiceContracts.Features.Knowledge
 @using Microsoft.AspNetCore.Components.Authorization
 @using System.Security.Claims
 @inject AuthenticationStateProvider AuthState
 @inject IAccountDataService Account
 @inject IUserContentDataService UserContent
 @inject ISubscriptionDataService Subscription
+@inject IKnowledgeDataService Knowledge
 
 <div>
     <div class="flex flex-wrap justify-between items-start gap-4 mb-8">
@@ -59,7 +61,7 @@
             <div class="bg-white rounded-xl border-l-4 border-l-gold p-5 mb-6 flex flex-wrap justify-between items-center gap-4">
                 <div>
                     <div class="text-xs text-charcoal-mid">@continueReading.Value.SurahName (@continueReading.Value.SurahNumber)</div>
-                    <div class="arabic text-xl arabic-gold my-2" lang="ar" dir="rtl">@continueReading.Value.ArabicSnippet</div>
+                    <div class="text-xl my-2"><div class="arabic arabic-gold" lang="ar" dir="rtl">@continueReading.Value.ArabicSnippet</div></div>
                     <div class="text-sm text-charcoal-mid">@continueReading.Value.Position</div>
                 </div>
                 <div class="min-w-[200px]">
@@ -98,16 +100,26 @@
 
             var progress = await UserContent.GetReadingProgressAsync(userId, CancellationToken.None);
             CompletedSurahs = progress.Count(p => p.IsCompleted);
-            var latest = progress.FirstOrDefault();
-            if (latest is not null && latest.SurahNumber.HasValue)
+            StreakDays = ComputeStreak(progress);
+
+            // Latest ayah-level read position — never fabricate, hide the card when absent.
+            var latest = progress.FirstOrDefault(p => p.SurahNumber.HasValue && p.AyahNumber.HasValue);
+            if (latest is not null)
             {
-                continueReading = (
-                    "Surah",
-                    latest.SurahNumber.Value,
-                    "اقرأ",
-                    $"Ayah {latest.AyahNumber ?? 1}",
-                    35
-                );
+                var surahNumber = latest.SurahNumber!.Value;
+                var ayahNumber = latest.AyahNumber!.Value;
+                var surah = await Knowledge.GetSurahByNumberAsync(surahNumber, CancellationToken.None);
+                if (surah is not null && surah.TotalAyahs > 0)
+                {
+                    var ayah = await Knowledge.GetAyahAsync(surahNumber, ayahNumber, "en", CancellationToken.None);
+                    continueReading = (
+                        surah.NameTransliteration,
+                        surahNumber,
+                        ayah?.TextArabic ?? "",
+                        $"Ayah {ayahNumber} of {surah.TotalAyahs}",
+                        Math.Min(100, ayahNumber * 100.0 / surah.TotalAyahs)
+                    );
+                }
             }
         }
         catch { /* non-critical */ }
@@ -121,5 +133,32 @@
     {
         var state = await AuthState.GetAuthenticationStateAsync();
         return state.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "anonymous";
+    }
+
+    // Consecutive completed-read days ending today (or yesterday, so the streak survives a skipped day
+    // at the boundary). No data or a broken chain => 0.
+    private static int ComputeStreak(IReadOnlyList<ReadingProgressModel> progress)
+    {
+        if (progress.Count == 0) return 0;
+
+        var days = progress
+            .Where(p => p.IsCompleted)
+            .Select(p => DateOnly.FromDateTime(p.UpdatedAt.ToLocalTime()))
+            .Distinct()
+            .ToHashSet();
+
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        var cursor = days.Contains(today) ? today
+            : days.Contains(today.AddDays(-1)) ? today.AddDays(-1)
+            : (DateOnly?)null;
+        if (cursor is null) return 0;
+
+        var streak = 0;
+        while (days.Contains(cursor.Value))
+        {
+            streak++;
+            cursor = cursor.Value.AddDays(-1);
+        }
+        return streak;
     }
 }

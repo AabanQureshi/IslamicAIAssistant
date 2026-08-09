@@ -1,0 +1,333 @@
+@using IslamCopilot.ServiceContracts.Features.Knowledge
+@inject IKnowledgeDataService Knowledge
+@inject NavigationManager Nav
+@implements IDisposable
+
+@* Whole-corpus search with a results dropdown and an AI-chat fallback.
+    Debounces on keystroke, searches Quran + Hadith in parallel, and routes
+    directly to a result (or to /app/chat?q=... when nothing matches). *@
+
+<div class="relative">
+    <div class="flex items-center gap-2 bg-sand rounded-lg px-3 py-2 focus-within:ring-2 focus-within:ring-teal-light transition-shadow">
+        <AppIcon Name="search" Size="16" Class="text-charcoal-light flex-shrink-0" />
+        <input class="bg-transparent border-none outline-none w-full text-sm placeholder-charcoal-light"
+               type="text" placeholder="@Placeholder" value="@_term"
+               @oninput="OnInputAsync" @onkeydown="OnKeyDown" @onblur="OnBlur"
+               role="combobox" aria-expanded="@_isOpen" aria-autocomplete="list"
+               aria-label="@Placeholder" autocomplete="off" />
+        @if (!string.IsNullOrEmpty(_term))
+        {
+            <button type="button" class="text-charcoal-light hover:text-charcoal-mid flex-shrink-0" @onclick="Clear" aria-label="Clear search">
+                <AppIcon Name="x" Size="14" />
+            </button>
+        }
+    </div>
+
+    @if (_isOpen)
+    {
+        <div class="absolute z-30 mt-2 w-full bg-white rounded-xl border border-borderlight shadow-lg overflow-hidden"
+             @onmousedown:preventDefault="true">
+            <div class="max-h-80 overflow-y-auto">
+                @if (_isSearching)
+                {
+                    <div class="px-3 py-2 text-xs text-charcoal-light">Searching…</div>
+                }
+                else if (_ayahs is { Count: > 0 })
+                {
+                    <div class="px-3 pt-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-teal">Quran</div>
+                    @foreach (var a in _ayahs)
+                    {
+                        <a href="@AyahHref(a)" @onclick="() => OpenAyah(a)" @onclick:preventDefault="true"
+                           class="block px-3 py-2 hover:bg-sand cursor-pointer transition-colors">
+                            <div class="text-sm font-semibold text-indigo">Surah @a.SurahName @a.SurahNumber:@a.AyahNumber</div>
+                            @if (!string.IsNullOrEmpty(a.Snippet))
+                            {
+                                <div class="text-xs text-charcoal-mid truncate">@a.Snippet</div>
+                            }
+                        </a>
+                    }
+                }
+
+                @if (!_isSearching && _hadiths is { Count: > 0 })
+                {
+                    <div class="px-3 pt-2.5 pb-1 text-[10px] font-bold uppercase tracking-wider text-gold">Hadith</div>
+                    @foreach (var h in _hadiths)
+                    {
+                        <a href="@HadithHref(h)" @onclick="() => OpenHadith(h)" @onclick:preventDefault="true"
+                           class="block px-3 py-2 hover:bg-sand cursor-pointer transition-colors">
+                            <div class="text-sm font-semibold text-charcoal">@h.Book · @h.HadithNumber</div>
+                            @if (!string.IsNullOrEmpty(h.Snippet))
+                            {
+                                <div class="text-xs text-charcoal-mid truncate">@h.Snippet</div>
+                            }
+                        </a>
+                    }
+                }
+            </div>
+
+            @if (!_isSearching && _ayahs is { Count: 0 } && _hadiths is { Count: 0 })
+            {
+                <button type="button" @onclick="AskChat"
+                        class="w-full flex items-center gap-2 px-3 py-2.5 border-t border-borderlight bg-accent-light/40 hover:bg-accent-light text-gold text-sm font-semibold transition-colors text-left">
+                    <AppIcon Name="sparkle" Size="15" Class="flex-shrink-0" />
+                    <span class="truncate">Ask AI about “@TermPreview”</span>
+                </button>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>Placeholder text shown in the search field.</summary>
+    [Parameter] public string Placeholder { get; set; } = "Search the Quran & Hadith…";
+
+    private const int DebounceMs = 300;
+    private const int CloseDelayMs = 150;
+    private const int MaxResults = 6;
+    private const int MinChars = 3;
+
+    private string _term = "";
+    private string _termSearched = "";
+    private IReadOnlyList<AyahSearchResult>? _ayahs;
+    private IReadOnlyList<HadithSearchResult>? _hadiths;
+    private bool _isOpen;
+    private bool _isSearching;
+    private CancellationTokenSource? _cts;
+    private CancellationTokenSource? _closeCts;
+
+    private string TermPreview
+    {
+        get
+        {
+            var t = _term.Trim();
+            return t.Length <= 28 ? t : t[..28] + "…";
+        }
+    }
+
+    private async Task OnInputAsync(Microsoft.AspNetCore.Components.ChangeEventArgs e)
+    {
+        _term = e.Value?.ToString() ?? "";
+        await SearchAsync();
+    }
+
+    private async Task SearchAsync()
+    {
+        var term = _term.Trim();
+        if (term.Length < MinChars)
+        {
+            ResetResults();
+            return;
+        }
+
+        _cts?.Cancel();
+        var cts = _cts = new CancellationTokenSource();
+        try
+        {
+            await Task.Delay(DebounceMs, cts.Token);
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+
+        await SearchNowAsync(_term.Trim());
+    }
+
+    private async Task SearchNowAsync(string term)
+    {
+        _cts?.Cancel();
+        var cts = _cts = new CancellationTokenSource();
+        _isOpen = true;
+        _isSearching = true;
+
+        try
+        {
+            var ayahTask = Knowledge.SearchAyahsAsync(term, "en", MaxResults, cts.Token);
+            var hadithTask = Knowledge.SearchHadithsAsync(term, "en", MaxResults, cts.Token);
+            await Task.WhenAll(ayahTask, hadithTask);
+
+            if (cts.IsCancellationRequested)
+            {
+                return;
+            }
+
+            _ayahs = await ayahTask;
+            _hadiths = await hadithTask;
+            _termSearched = term;
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+        catch (Exception)
+        {
+            _ayahs ??= [];
+            _hadiths ??= [];
+            _termSearched = term;
+        }
+        finally
+        {
+            if (!cts.IsCancellationRequested)
+            {
+                _isSearching = false;
+            }
+        }
+    }
+
+    private void ResetResults()
+    {
+        _cts?.Cancel();
+        _ayahs = null;
+        _hadiths = null;
+        _termSearched = "";
+        _isSearching = false;
+        _isOpen = false;
+    }
+
+    private async Task OnKeyDown(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await SubmitAsync();
+        }
+        else if (e.Key == "Escape")
+        {
+            Close();
+        }
+    }
+
+    private async Task SubmitAsync()
+    {
+        var term = _term.Trim();
+        if (term.Length < MinChars)
+        {
+            return;
+        }
+
+        _closeCts?.Cancel();
+
+        // Enter with stale/in-flight results would land on the wrong term —
+        // refresh first so the decision below matches what is on screen.
+        if (!string.Equals(_termSearched, term, StringComparison.Ordinal))
+        {
+            await SearchNowAsync(term);
+            if (_cts?.IsCancellationRequested == true)
+            {
+                return;
+            }
+        }
+
+        var ayah = _ayahs?.FirstOrDefault();
+        if (ayah is not null)
+        {
+            Close();
+            Nav.NavigateTo(AyahHref(ayah));
+            return;
+        }
+
+        var hadith = _hadiths?.FirstOrDefault();
+        if (hadith is not null)
+        {
+            Close();
+            NavigateHadith(hadith, term);
+            return;
+        }
+
+        // Nothing matched — send the user to the AI chat so it can answer with citations.
+        Close();
+        Nav.NavigateTo(ChatFallback(term));
+    }
+
+    private void OpenAyah(AyahSearchResult a)
+    {
+        _closeCts?.Cancel();
+        Close();
+        Nav.NavigateTo(AyahHref(a));
+    }
+
+    private void OpenHadith(HadithSearchResult h)
+    {
+        _closeCts?.Cancel();
+        Close();
+        NavigateHadith(h, _term.Trim());
+    }
+
+    private void NavigateHadith(HadithSearchResult h, string term)
+    {
+        if (h.ChapterId is { } chapterId)
+        {
+            Nav.NavigateTo($"/app/hadith/{h.BookId}/{chapterId}/{h.HadithNumber}");
+        }
+        else
+        {
+            // No chapter context for a deep link — graceful fallback to the AI chat.
+            Nav.NavigateTo(ChatFallback(term.Length == 0 ? h.Snippet : term));
+        }
+    }
+
+    private void AskChat()
+    {
+        var term = _term.Trim();
+        if (term.Length == 0)
+        {
+            return;
+        }
+
+        Close();
+        Nav.NavigateTo(ChatFallback(term));
+    }
+
+    private static string ChatFallback(string term)
+        => $"/app/chat?q={Uri.EscapeDataString(term)}";
+
+    private static string AyahHref(AyahSearchResult a)
+        => $"/app/quran/{a.SurahNumber}/{a.AyahNumber}";
+
+    private string HadithHref(HadithSearchResult h)
+        => h.ChapterId is { } c
+            ? $"/app/hadith/{h.BookId}/{c}/{h.HadithNumber}"
+            : ChatFallback(_term.Trim());
+
+    private void OnBlur()
+    {
+        // Keep the dropdown alive briefly so a click on a result still lands
+        // before the dropdown unmounts.
+        _closeCts?.Cancel();
+        var cts = _closeCts = new CancellationTokenSource();
+        _ = CloseAfterDelayAsync(cts.Token);
+    }
+
+    private async Task CloseAfterDelayAsync(CancellationToken ct)
+    {
+        try
+        {
+            await Task.Delay(CloseDelayMs, ct);
+            if (!ct.IsCancellationRequested)
+            {
+                _isOpen = false;
+            }
+        }
+        catch (TaskCanceledException)
+        {
+        }
+    }
+
+    private void Close()
+    {
+        _closeCts?.Cancel();
+        _isOpen = false;
+    }
+
+    private void Clear()
+    {
+        ResetResults();
+    }
+
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+        _closeCts?.Cancel();
+        _closeCts?.Dispose();
+    }
+}

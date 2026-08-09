@@ -35,7 +35,7 @@ IRetrievalService retrievalService = new RetrievalService(dbFactory, embeddingGe
 IRerankingService rerankingService = new RerankingService(aiConfig, loggerFactory.CreateLogger<RerankingService>());
 AliasCache aliasCache = new();
 IContextBuilder contextBuilder = new ContextBuilder();
-ResourceEstimator estimator = new(repository, retrievalService);
+ResourceEstimator estimator = new(repository, retrievalService, aliasCache);
 StrategySelector strategySelector = new();
 
 var strategies = new Dictionary<ProcessingStrategy, IProcessingStrategy>
@@ -81,7 +81,7 @@ List<string> sampleQueries =
 [
     //"Explain Surah Al-Fatiha.",
     //"Explain Surah Al-Baqarah verse 255.",
-    "Roza ke bare mein authentic hadith batao.",
+    "Roza ke bare mein authentic hadith batao. sahih muslim sa",
     //"What does the Quran say about patience?",
     //"What does Islam teach about honesty?",
     //"Show me verses about charity.",

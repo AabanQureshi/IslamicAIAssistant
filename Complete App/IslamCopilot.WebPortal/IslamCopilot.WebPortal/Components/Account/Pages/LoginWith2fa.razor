@@ -8,37 +8,44 @@
 @inject SignInManager<ApplicationUser> SignInManager
 @inject IdentityRedirectManager RedirectManager
 
-<PageTitle>Two-factor authentication</PageTitle>
+<PageTitle>Two-Factor Authentication</PageTitle>
 
-<h1>Two-factor authentication</h1>
-<hr />
-<p>Your login is protected with an authenticator app. Enter your authenticator code below.</p>
-<StatusMessage Message="@errorMessage" />
-<div class="col-md-4">
-    <EditForm Model="Input" method="post" OnValidSubmit="OnValidSubmitAsync" FormName="loginWith2fa">
-        <DataAnnotationsValidator />
-        <ValidationSummary class="text-danger" role="alert" />
-        <div class="form-floating mb-3">
-            <InputText @bind-Value="Input.TwoFactorCode" id="Input.TwoFactorCode" class="form-control" autocomplete="one-time-code" aria-required="true" placeholder="Code" />
-            <label for="Input.TwoFactorCode" class="form-label">Authenticator code</label>
-            <ValidationMessage For="() => Input.TwoFactorCode" class="text-danger" />
-        </div>
-        <div>
-            <div class="checkbox">
-                <label class="form-label">
-                    <InputCheckbox @bind-Value="Input.RememberTwoFactorClient" class="form-check-input" />
-                    Remember this machine
-                </label>
-            </div>
-        </div>
-        <div>
-            <button type="submit" class="w-100 btn btn-lg btn-primary">Log in</button>
-        </div>
-    </EditForm>
+<div class="text-center mb-7">
+    <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-gold/10">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="1.8" aria-hidden="true">
+            <path d="M12 3 5 6v5c0 4.5 3 8.4 7 10 4-1.6 7-5.5 7-10V6l-7-3Z" />
+            <path d="m9 12 2 2 4-4" />
+        </svg>
+    </div>
+    <h1 class="text-[28px] font-semibold text-charcoal mb-1">Two-Factor Authentication</h1>
+    <p class="text-sm text-charcoal-light">Enter the code from your authenticator app</p>
 </div>
-<p>
-    Don't have access to your authenticator? You can
-    <a href="Account/LoginWithRecoveryCode">log in with a recovery code</a>.
+
+<StatusMessage Message="@errorMessage" />
+
+<EditForm Model="Input" method="post" OnValidSubmit="OnValidSubmitAsync" FormName="loginWith2fa">
+    <DataAnnotationsValidator />
+
+    <div class="mb-4">
+        <label for="2fa-code" class="block text-[13px] font-medium text-charcoal mb-2">6-Digit Code</label>
+        <div class="relative">
+            <TwoFactorInput Id="2fa-code" @bind-Value="Input.TwoFactorCode" />
+        </div>
+        <ValidationMessage For="() => Input.TwoFactorCode" class="mt-1.5 block text-xs text-danger" />
+    </div>
+
+    <label class="flex items-center gap-2.5 mb-5 cursor-pointer select-none">
+        <InputCheckbox @bind-Value="Input.RememberTwoFactorClient"
+               class="h-4 w-4 rounded border-borderlight text-indigo focus:ring-indigo focus:ring-2" />
+        <span class="text-sm text-charcoal">Trust this device for 30 days</span>
+    </label>
+
+    <button type="submit" class="btn-auth">Verify</button>
+</EditForm>
+
+<p class="mt-6 text-center text-xs text-charcoal-light">
+    Lost access to your authenticator?
+    <a href="Account/LoginWithRecoveryCode" class="text-primary hover:text-primary-dark font-medium hover:underline underline-offset-2">Use recovery code instead</a>
 </p>
 
 @code {

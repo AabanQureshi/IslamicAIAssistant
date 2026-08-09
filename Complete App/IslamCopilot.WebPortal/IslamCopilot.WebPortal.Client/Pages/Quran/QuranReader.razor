@@ -1,51 +1,129 @@
 @page "/app/quran/{Number:int}"
+@page "/app/quran/{Number:int}/{Ayah:int}"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
 @rendermode InteractiveServer
 @using IslamCopilot.ServiceContracts.Features.Knowledge
+@using IslamCopilot.ServiceContracts.Features.UserContent
+@using IslamCopilot.Common.Enums
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
 @inject IKnowledgeDataService Knowledge
+@inject IUserContentDataService UserContent
+@inject AuthenticationStateProvider AuthState
 
 <div>
-    <div class="flex items-center gap-3 mb-5">
-        <button class="inline-flex items-center gap-2 text-sm text-charcoal-mid hover:text-teal" @onclick="GoBack">
-            <AppIcon Name="arrow-left" Size="16" /> Back
-        </button>
-    </div>
+    <ScreenHeader Title="@HeaderTitle" Subtitle="@HeaderSubtitle" ShowBack="true" OnBack="GoBack" />
+
+    
+    @{
+        RenderFragment NavRow = @<div class="flex items-center justify-between gap-3 mb-4">
+            <button type="button"
+                    class="flex items-center justify-center w-10 h-10 rounded-full bg-white border border-borderlight text-charcoal-mid hover:text-teal hover:border-teal transition-colors disabled:opacity-40 disabled:pointer-events-none"
+                    disabled="@(currentIndex == 0)"
+                    @onclick="GoPrev"
+                    aria-label="Previous ayah">
+                <AppIcon Name="chevron" Size="18" Class="rotate-180" />
+            </button>
+
+            <div class="flex items-center gap-3">
+                <select class="bg-sand border border-borderlight rounded-lg px-3 py-1.5 text-sm text-charcoal-mid tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-light"
+                        value="@(CurrentAyah?.AyahNumber ?? 1)"
+                        @onchange="OnJump"
+                        aria-label="Jump to ayah">
+                    @for (var i = 1; i <= ayahs.Count; i++)
+                    {
+                        <option value="@i">@i</option>
+                    }
+                </select>
+                <span class="text-sm text-charcoal-mid tabular-nums whitespace-nowrap">Ayah @(CurrentAyah?.AyahNumber ?? 0) of @ayahs.Count</span>
+            </div>
+
+            <button type="button"
+                    class="flex items-center justify-center w-10 h-10 rounded-full bg-white border border-borderlight text-charcoal-mid hover:text-teal hover:border-teal transition-colors disabled:opacity-40 disabled:pointer-events-none"
+                    disabled="@(currentIndex == ayahs.Count - 1)"
+                    @onclick="GoNext"
+                    aria-label="Next ayah">
+                <AppIcon Name="chevron" Size="18" />
+            </button>
+        </div>;
+    }
 
     @if (loading)
     {
-        <LoadingState Rows="4" />
+        <LoadingState Rows="2" />
     }
     else if (ayahs.Count == 0)
     {
-        <EmptyState Title="No ayahs found" />
+        <EmptyState Title="No ayahs found" Description="This surah could not be loaded.">
+            <Action><AppButton Href="/app/quran" Size="AppButton.ButtonSize.Sm">Browse Surahs</AppButton></Action>
+        </EmptyState>
     }
     else
     {
-        <h1 class="text-3xl font-display font-bold text-indigo mb-1">@surahName</h1>
-        <p class="text-sm text-charcoal-mid mb-6">@surahName · @ayahs.Count ayahs</p>
+        <div class="max-w-3xl mx-auto">
+            @NavRow
 
-        <div class="space-y-4">
-            @foreach (var a in ayahs)
+            <div class="flex items-center justify-end mb-3">
+                <ArabicFontScale />
+            </div>
+
+            <QuranAyahCard SurahNumber="Number"
+                           SurahName="surahName"
+                           AyahNumber="CurrentAyah!.AyahNumber"
+                           TextArabic="CurrentAyah!.TextArabic"
+                           Translation="CurrentAyah!.Translation"
+                           Juz="CurrentAyah!.Juz"
+                           Sajda="CurrentAyah!.Sajda"
+                           IsFavorite="favoriteSourceIds.Contains(CurrentSourceId)"
+                           IsBookmarked="bookmarkSourceIds.Contains(CurrentSourceId)"
+                           OnTafsir="OpenTafsir"
+                           OnToggleFavorite="ToggleFavorite"
+                           OnToggleBookmark="ToggleBookmark" />
+
+            <QuranContextPanel Juz="CurrentAyah!.Juz"
+                               Ruku="CurrentAyah!.Ruku"
+                               Manzil="CurrentAyah!.Manzil"
+                               HizbQuarter="CurrentAyah!.HizbQuarter"
+                               Sajda="CurrentAyah!.Sajda"
+                               SajdaType="CurrentAyah!.SajdaType" />
+
+            @NavRow
+
+            @if (currentIndex == 0 || currentIndex == ayahs.Count - 1)
             {
-                <div class="bg-white rounded-xl border border-borderlight p-5" id="ayah-@a.AyahNumber">
-                    <div class="flex items-start gap-3">
-                        <span class="w-8 h-8 rounded-lg bg-indigo/5 text-indigo text-xs font-bold flex items-center justify-center tabular-nums flex-shrink-0">@a.AyahNumber</span>
-                        <div class="flex-1">
-                            <div class="arabic text-xl arabic-gold mb-2" lang="ar" dir="rtl">@a.TextArabic</div>
-                            @if (!string.IsNullOrEmpty(a.Translation))
-                            {
-                                <p class="text-sm text-charcoal leading-relaxed">@a.Translation</p>
-                            }
-                            @if (!string.IsNullOrEmpty(a.Tafsir))
-                            {
-                                <details class="mt-3">
-                                    <summary class="text-xs font-semibold text-teal cursor-pointer">Tafsir</summary>
-                                    <p class="mt-2 text-sm text-charcoal-mid leading-relaxed">@a.Tafsir</p>
-                                </details>
-                            }
-                        </div>
-                    </div>
+                <div class="flex items-center justify-between mt-4 text-sm">
+                    @if (currentIndex == 0 && Number > 1)
+                    {
+                        <a href="@($"/app/quran/{Number - 1}")" class="inline-flex items-center gap-1.5 font-semibold text-teal hover:underline">
+                            <AppIcon Name="arrow-left" Size="16" /> Surah @(Number - 1)
+                        </a>
+                    }
+                    else
+                    {
+                        <span></span>
+                    }
+                    @if (currentIndex == ayahs.Count - 1 && Number < 114)
+                    {
+                        <a href="@($"/app/quran/{Number + 1}")" class="inline-flex items-center gap-1.5 font-semibold text-teal hover:underline">
+                            Surah @(Number + 1) <AppIcon Name="chevron" Size="16" />
+                        </a>
+                    }
                 </div>
+            }
+
+            @if (tafsirVisible)
+            {
+                <AppModal Visible="true" Title="Tafsir" OnClose="CloseTafsir">
+                    <div class="mb-3 text-xs font-semibold text-teal">@surahName · Ayah @(CurrentAyah!.AyahNumber)</div>
+                    @if (tafsirLoading)
+                    {
+                        <LoadingState Rows="2" />
+                    }
+                    else
+                    {
+                        <p class="text-sm text-charcoal leading-relaxed whitespace-pre-wrap">@tafsirText</p>
+                    }
+                </AppModal>
             }
         </div>
     }
@@ -53,25 +131,207 @@
 
 @code {
     [Parameter] public int Number { get; set; }
-    [Inject] private NavigationManager Nav { get; set; } = default!;
+    [Parameter] public int Ayah { get; set; }
 
-    private void GoBack() => Nav.NavigateTo("/app/quran");
+    [Inject] private NavigationManager Nav { get; set; } = default!;
 
     private readonly List<AyahModel> ayahs = [];
     private string surahName = "";
+    private int currentIndex = -1;
     private bool loading = true;
+
+    // user content (favorites / bookmarks) — keyed by Quran "Number:Ayah" source id
+    private string userId = "";
+    private readonly HashSet<string> favoriteSourceIds = [];
+    private readonly HashSet<string> bookmarkSourceIds = [];
+    private readonly Dictionary<string, string> favoriteIdBySource = [];
+    private readonly Dictionary<string, string> bookmarkIdBySource = [];
+
+    // tafsir modal
+    private bool tafsirVisible;
+    private bool tafsirLoading;
+    private string tafsirText = "";
+    private readonly Dictionary<int, string> tafsirCache = [];
+
+    private int loadedNumber;
+    private string? pendingRedirect;
+
+    private AyahModel? CurrentAyah => currentIndex >= 0 && currentIndex < ayahs.Count ? ayahs[currentIndex] : null;
+    private string CurrentSourceId => $"{Number}:{CurrentAyah?.AyahNumber}";
+    private string HeaderTitle => loading || ayahs.Count == 0 ? "Quran" : surahName;
+    private string HeaderSubtitle => loading
+        ? "Loading surah…"
+        : ayahs.Count == 0
+            ? ""
+            : $"Surah {Number} · {ayahs.Count} ayahs";
 
     protected override async Task OnParametersSetAsync()
     {
-        loading = true;
-        ayahs.Clear();
-        try
+        // Legacy route /app/quran/{Number} → land on ayah 1.
+        if (Ayah < 1)
         {
-            var surah = await Knowledge.GetSurahByNumberAsync(Number, CancellationToken.None);
-            surahName = surah?.NameTransliteration ?? $"Surah {Number}";
-            ayahs.AddRange(await Knowledge.GetAyahsAsync(Number, "en", CancellationToken.None));
+            pendingRedirect = $"/app/quran/{Number}/1";
+            return;
         }
-        catch { }
-        finally { loading = false; }
+
+        // Refetch the surah list only when the surah changes; ayah-only navigation
+        // just moves the index (instant prev/next).
+        if (Number != loadedNumber)
+        {
+            loading = true;
+            try
+            {
+                var surah = await Knowledge.GetSurahByNumberAsync(Number, CancellationToken.None);
+                surahName = surah?.NameTransliteration ?? $"Surah {Number}";
+                ayahs.Clear();
+                ayahs.AddRange(await Knowledge.GetAyahsAsync(Number, "en", CancellationToken.None));
+                await LoadUserContentAsync();
+            }
+            catch { }
+            finally { loading = false; }
+            loadedNumber = Number;
+        }
+
+        MoveToAyah(Ayah);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (pendingRedirect is not null)
+        {
+            var url = pendingRedirect;
+            pendingRedirect = null;
+            Nav.NavigateTo(url);
+        }
+        await Task.CompletedTask;
+    }
+
+    private void MoveToAyah(int ayahNumber)
+    {
+        var idx = ayahs.FindIndex(a => a.AyahNumber == ayahNumber);
+        if (idx < 0)
+        {
+            currentIndex = 0;
+            if (ayahs.Count > 0)
+                pendingRedirect ??= $"/app/quran/{Number}/{ayahs[0].AyahNumber}";
+        }
+        else
+        {
+            currentIndex = idx;
+        }
+        tafsirVisible = false;
+    }
+
+    private void GoBack() => Nav.NavigateTo("/app/quran");
+
+    private void GoPrev()
+    {
+        if (currentIndex > 0)
+            Nav.NavigateTo($"/app/quran/{Number}/{ayahs[currentIndex - 1].AyahNumber}");
+    }
+
+    private void GoNext()
+    {
+        if (currentIndex < ayahs.Count - 1)
+            Nav.NavigateTo($"/app/quran/{Number}/{ayahs[currentIndex + 1].AyahNumber}");
+    }
+
+    private async Task OnJump(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var ayah) && ayah != CurrentAyah?.AyahNumber)
+            Nav.NavigateTo($"/app/quran/{Number}/{ayah}");
+        await Task.CompletedTask;
+    }
+
+    private async Task LoadUserContentAsync()
+    {
+        userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+        favoriteSourceIds.Clear();
+        bookmarkSourceIds.Clear();
+        favoriteIdBySource.Clear();
+        bookmarkIdBySource.Clear();
+
+        var favorites = await UserContent.GetFavoritesAsync(userId, CancellationToken.None);
+        foreach (var f in favorites.Where(f => f.ContentType == ContentType.Quran))
+        {
+            favoriteSourceIds.Add(f.SourceId);
+            favoriteIdBySource[f.SourceId] = f.Id;
+        }
+
+        var bookmarks = await UserContent.GetBookmarksAsync(userId, CancellationToken.None);
+        foreach (var b in bookmarks.Where(b => b.ContentType == ContentType.Quran))
+        {
+            bookmarkSourceIds.Add(b.SourceId);
+            bookmarkIdBySource[b.SourceId] = b.Id;
+        }
+    }
+
+    private async Task OpenTafsir()
+    {
+        if (CurrentAyah is null) return;
+        if (tafsirCache.TryGetValue(CurrentAyah.AyahNumber, out var cached))
+        {
+            tafsirText = cached;
+        }
+        else
+        {
+            tafsirLoading = true;
+            try
+            {
+                var ayah = await Knowledge.GetAyahAsync(Number, CurrentAyah.AyahNumber, "en", CancellationToken.None);
+                tafsirText = ayah?.Tafsir ?? "No tafsir available for this ayah.";
+                tafsirCache[CurrentAyah.AyahNumber] = tafsirText;
+            }
+            catch { tafsirText = "Tafsir could not be loaded."; }
+            finally { tafsirLoading = false; }
+        }
+        tafsirVisible = true;
+    }
+
+    private void CloseTafsir() => tafsirVisible = false;
+
+    private async Task ToggleFavorite()
+    {
+        if (CurrentAyah is null) return;
+        var sourceId = CurrentSourceId;
+        if (favoriteSourceIds.Remove(sourceId))
+        {
+            if (favoriteIdBySource.TryGetValue(sourceId, out var id))
+                await UserContent.DeleteFavoriteAsync(userId, id, CancellationToken.None);
+            favoriteIdBySource.Remove(sourceId);
+        }
+        else
+        {
+            var created = await UserContent.AddFavoriteAsync(userId, new FavoriteRequest
+            {
+                ContentType = ContentType.Quran,
+                SourceId = sourceId
+            }, CancellationToken.None);
+            favoriteSourceIds.Add(sourceId);
+            favoriteIdBySource[sourceId] = created.Id;
+        }
+    }
+
+    private async Task ToggleBookmark()
+    {
+        if (CurrentAyah is null) return;
+        var sourceId = CurrentSourceId;
+        if (bookmarkSourceIds.Remove(sourceId))
+        {
+            if (bookmarkIdBySource.TryGetValue(sourceId, out var id))
+                await UserContent.DeleteBookmarkAsync(userId, id, CancellationToken.None);
+            bookmarkIdBySource.Remove(sourceId);
+        }
+        else
+        {
+            var created = await UserContent.AddBookmarkAsync(userId, new BookmarkRequest
+            {
+                ContentType = ContentType.Quran,
+                SourceId = sourceId,
+                Reference = $"Surah {surahName} {Number}:{CurrentAyah.AyahNumber}"
+            }, CancellationToken.None);
+            bookmarkSourceIds.Add(sourceId);
+            bookmarkIdBySource[sourceId] = created.Id;
+        }
     }
 }

@@ -1,21 +1,54 @@
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Authorization
+@inject AuthenticationStateProvider AuthState
+
 <header class="sticky top-0 z-20 flex items-center justify-between gap-4 px-4 sm:px-8 py-4 bg-white border-b border-borderlight">
     <div class="flex items-center gap-4 flex-1 min-w-0">
         <button class="lg:hidden w-9 h-9 rounded-lg bg-sand flex items-center justify-center text-charcoal-mid"
                 @onclick="OnToggleMenu" aria-label="Toggle navigation">
             <AppIcon Name="home" Size="18" />
         </button>
-        <SearchInput Placeholder="Search Quran, Hadith, topics..." OnSearch="OnGlobalSearch" />
+        <SearchWithSuggestions Placeholder="Search Quran, Hadith, topics..." />
     </div>
     <div class="flex items-center gap-4">
-        <IconButton Label="Notifications" IconName="bell" HasBadge="true" />
+        <IconButton Label="Notifications" IconName="bell" />
         <IconButton Label="Rewards" IconName="gift" />
         <NavLink href="/app/account">
-            <Avatar Initials="AR" Size="Avatar.AvatarSize.Md" />
+            <Avatar Initials="@Initials" Size="Avatar.AvatarSize.Md" />
         </NavLink>
     </div>
 </header>
 
 @code {
     [Parameter] public EventCallback OnToggleMenu { get; set; }
-    [Parameter] public EventCallback<string> OnGlobalSearch { get; set; }
+
+    private string Initials { get; set; } = "U";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var state = await AuthState.GetAuthenticationStateAsync();
+            var user = state.User;
+            var email = user.FindFirst(ClaimTypes.Email)?.Value
+                ?? user.FindFirst(ClaimTypes.Name)?.Value;
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                Initials = "U";
+                return;
+            }
+
+            var letters = email.Split('@')[0]
+                .Split(['.', '_', ' '], StringSplitOptions.RemoveEmptyEntries)
+                .Where(p => p.Length > 0)
+                .Select(p => p[0])
+                .Take(2)
+                .ToArray();
+            Initials = letters.Length > 0 ? new string(letters).ToUpperInvariant() : "U";
+        }
+        catch
+        {
+            Initials = "U";
+        }
+    }
 }

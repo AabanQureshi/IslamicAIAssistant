@@ -10,10 +10,22 @@ namespace IslamCopilot.AI.ChatClients;
 /// </summary>
 public abstract class AIClient
 {
-    protected OpenAIClient openAIClient;
+    protected OpenAIClient? openAIClient;
+
+    /// <summary>False when the AI provider (API key/base URL) is not configured. Derived
+    /// callers should surface a friendly "AI not configured" state instead of throwing —
+    /// ApiKeyCredential("") throws in the ctor, which was crashing page render at DI time.</summary>
+    public bool IsConfigured { get; }
 
     protected AIClient(AIConfig configuration)
     {
+        IsConfigured = !string.IsNullOrWhiteSpace(configuration.ApiKey)
+                       && !string.IsNullOrWhiteSpace(configuration.BaseUrl);
+        if (!IsConfigured)
+        {
+            return; // openAIClient stays null; callers check IsConfigured
+        }
+
         openAIClient = new OpenAIClient(
             new ApiKeyCredential(configuration.ApiKey),
             new OpenAIClientOptions

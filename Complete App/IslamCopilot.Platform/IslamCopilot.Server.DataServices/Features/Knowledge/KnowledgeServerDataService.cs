@@ -95,7 +95,13 @@ public class KnowledgeServerDataService : IKnowledgeDataService
                     .Where(t => t.Language == language)
                     .Select(t => t.Text)
                     .FirstOrDefault(),
-                TranslationLanguage = language
+                TranslationLanguage = language,
+                Juz = a.Juznumber,
+                Manzil = a.Manzil,
+                Ruku = a.Rukunumber,
+                HizbQuarter = a.Hizbquarter,
+                Sajda = a.Sajda,
+                SajdaType = a.Sajdatype
             })
             .AsNoTracking()
             .ToListAsync(ct);
@@ -117,16 +123,22 @@ public class KnowledgeServerDataService : IKnowledgeDataService
                 SurahNumber = a.Surah.Number,
                 SurahName = a.Surah.Nametransliteration,
                 AyahNumber = a.Ayahnumber,
-                TextArabic = a.Textarabic,
+                TextArabic = a.Textarabic ?? string.Empty,
                 Translation = a.Translations
                     .Where(t => t.Language == language)
                     .Select(t => t.Text)
-                    .FirstOrDefault(),
+                    .FirstOrDefault() ?? string.Empty,
                 Tafsir = a.Tafsirs
                     .Where(t => t.Language == language)
                     .Select(t => t.Text)
-                    .FirstOrDefault(),
-                TranslationLanguage = language
+                    .FirstOrDefault() ?? string.Empty,
+                TranslationLanguage = language,
+                Juz = a.Juznumber,
+                Manzil = a.Manzil,
+                Ruku = a.Rukunumber,
+                HizbQuarter = a.Hizbquarter,
+                Sajda = a.Sajda,
+                SajdaType = a.Sajdatype
             })
             .AsNoTracking()
             .FirstOrDefaultAsync(ct);
@@ -219,6 +231,8 @@ public class KnowledgeServerDataService : IKnowledgeDataService
                 Author = h.Book.Writername,
                 ChapterTitle = h.Chapter.Titleenglish,
                 HadithNumber = h.Hadithnumber,
+                BookId = h.Bookid,
+                ChapterId = h.Chapterid,
                 Narrator = language == "ur" ? h.Narratorurdu
                          : language == "ar" ? h.Narratorarabic
                          : h.Narratorenglish,
@@ -250,6 +264,8 @@ public class KnowledgeServerDataService : IKnowledgeDataService
                 Author = h.Book.Writername,
                 ChapterTitle = h.Chapter.Titleenglish,
                 HadithNumber = h.Hadithnumber,
+                BookId = h.Bookid,
+                ChapterId = h.Chapterid,
                 Narrator = language == "ur" ? h.Narratorurdu
                          : language == "ar" ? h.Narratorarabic
                          : h.Narratorenglish,
@@ -266,6 +282,65 @@ public class KnowledgeServerDataService : IKnowledgeDataService
         if (result is not null)
             await SetAsync(key, result, TimeSpan.FromHours(24), ct);
         return result;
+    }
+
+    public async Task<IReadOnlyList<AyahSearchResult>> SearchAyahsAsync(string term, string language, int limit, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(term))
+            return Array.Empty<AyahSearchResult>();
+
+        await using var db = await _factory.CreateDbContextAsync(ct);
+
+        return await db.Ayahs
+            .Where(a => a.Textarabic.Contains(term)
+                     || a.Translations.Any(t => t.Language == language && t.Text.Contains(term)))
+            .OrderBy(a => a.Surah.Number)
+            .ThenBy(a => a.Ayahnumber)
+            .Take(limit)
+            .Select(a => new AyahSearchResult
+            {
+                SurahNumber = a.Surah.Number,
+                AyahNumber = a.Ayahnumber,
+                SurahName = a.Surah.Nametransliteration,
+                Snippet = a.Translations
+                    .Where(t => t.Language == language)
+                    .Select(t => t.Text)
+                    .FirstOrDefault() ?? a.Textarabic,
+                Language = language
+            })
+            .AsNoTracking()
+            .ToListAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<HadithSearchResult>> SearchHadithsAsync(string term, string language, int limit, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(term))
+            return Array.Empty<HadithSearchResult>();
+
+        await using var db = await _factory.CreateDbContextAsync(ct);
+
+        return await db.Hadiths
+            .Where(h => (h.Textarabic != null && h.Textarabic.Contains(term))
+                     || (language == "ur"
+                         ? h.Texturdu != null && h.Texturdu.Contains(term)
+                         : language == "ar"
+                             ? h.Textarabic != null && h.Textarabic.Contains(term)
+                             : h.Textenglish != null && h.Textenglish.Contains(term)))
+            .OrderBy(h => h.Bookid)
+            .ThenBy(h => h.Id)
+            .Take(limit)
+            .Select(h => new HadithSearchResult
+            {
+                BookId = h.Bookid,
+                ChapterId = h.Chapterid,
+                Book = h.Book.Bookname,
+                HadithNumber = h.Hadithnumber,
+                Snippet = (language == "ur" ? h.Texturdu
+                            : language == "ar" ? h.Textarabic
+                            : h.Textenglish) ?? string.Empty
+            })
+            .AsNoTracking()
+            .ToListAsync(ct);
     }
 
     private async Task<T?> GetAsync<T>(string key, CancellationToken ct)

@@ -7,7 +7,7 @@ public class EmbeddingGenerator : AIClient, IEmbeddingGenerator
 {
     public string? Model { get; }
 
-    private readonly IEmbeddingGenerator<string, Embedding<float>> embeddingGenerator;
+    private readonly IEmbeddingGenerator<string, Embedding<float>>? embeddingGenerator;
     private readonly EmbeddingGenerationOptions _passageOptions = new()
     {
         AdditionalProperties = new()
@@ -28,10 +28,16 @@ public class EmbeddingGenerator : AIClient, IEmbeddingGenerator
     public EmbeddingGenerator(AIConfig configuration) : base(configuration)
     {
         Model = configuration.EmbeddingModel;
-        embeddingGenerator = openAIClient
-                            .GetEmbeddingClient(Model)
-                            .AsIEmbeddingGenerator();
+        embeddingGenerator = IsConfigured
+            ? openAIClient!.GetEmbeddingClient(Model).AsIEmbeddingGenerator()
+            : null;
     }
+
+    // Reached when the AI provider is unconfigured but an embedding is still requested.
+    // The chat pipeline short-circuits on IsConfigured before reaching here; this is a
+    // defensive error for any independent retrieval/ad-hoc call that skips that guard.
+    private static InvalidOperationException NotConfigured() =>
+        new("AI embedding is not configured (missing API key/base URL) — enable NvidiaAI or LocalAI in appsettings to use semantic retrieval.");
 
     // nemotron-3-embed-1b outputs 2048 dims — over the HNSW cap (2000) on pgvector < 0.7.
     // The model explicitly supports retaining the first 1024 dims (sliced vectors must be
@@ -54,24 +60,28 @@ public class EmbeddingGenerator : AIClient, IEmbeddingGenerator
 
     public async Task<float[]> EmbedPassageAsync(string text, CancellationToken cancellationToken = default)
     {
+        if (embeddingGenerator is null) throw NotConfigured();
         var embedding = await embeddingGenerator.GenerateAsync(text, _passageOptions, cancellationToken);
         return TruncateAndNormalize(embedding.Vector.ToArray());
     }
 
     public async Task<IEnumerable<float[]>> EmbedPassageAsync(List<string> texts, CancellationToken cancellationToken = default)
     {
+        if (embeddingGenerator is null) throw NotConfigured();
         var result = await embeddingGenerator.GenerateAsync(texts, _passageOptions, cancellationToken);
         return result.Select(e => TruncateAndNormalize(e.Vector.ToArray()));
     }
 
     public async Task<float[]> EmbedQueryAsync(string text, CancellationToken cancellationToken = default)
     {
+        if (embeddingGenerator is null) throw NotConfigured();
         var embedding = await embeddingGenerator.GenerateAsync(text, _queryOptions, cancellationToken);
         return TruncateAndNormalize(embedding.Vector.ToArray());
     }
 
     public async Task<IEnumerable<float[]>> EmbedQueryAsync(List<string> texts, CancellationToken cancellationToken = default)
     {
+        if (embeddingGenerator is null) throw NotConfigured();
         var result = await embeddingGenerator.GenerateAsync(texts, _queryOptions, cancellationToken);
         return result.Select(e => TruncateAndNormalize(e.Vector.ToArray()));
     }

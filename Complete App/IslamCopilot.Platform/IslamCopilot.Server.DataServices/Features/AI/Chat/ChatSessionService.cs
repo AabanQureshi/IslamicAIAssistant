@@ -1,4 +1,5 @@
 using IslamCopilot.Server.Data.EF;
+using IslamCopilot.ServiceContracts.Features.AI.Chat;
 using Microsoft.EntityFrameworkCore;
 using MessagePack;
 
@@ -56,13 +57,18 @@ public class ChatSessionService
     /// </summary>
     /// <summary>
     /// Returns the persisted messages for a session in chronological order (oldest first),
-    /// used to restore the UI thread on page revisit.
+    /// used to restore the UI thread on page revisit. Empty when the session does not
+    /// belong to the caller.
     /// </summary>
     public async Task<IReadOnlyList<(string Role, string Content, string? CitationsJson)>> GetMessagesAsync(
         string sessionId,
+        string userId,
         CancellationToken ct)
     {
         await using var db = await _factory.CreateDbContextAsync(ct);
+
+        if (!await SessionOwnedByAsync(db, sessionId, userId, ct))
+            return []; // not the caller's session — nothing to leak
 
         var rows = await db.ChatMessages
             .Where(m => m.SessionId == sessionId)
@@ -74,9 +80,30 @@ public class ChatSessionService
         return rows.Select(m => (m.Role, m.Content, m.CitationsJson)).ToList();
     }
 
-    public async Task<string> GetConversationContextAsync(string sessionId, CancellationToken ct)
+    /// <summary>
+    /// Returns the caller's chat sessions, most-recently-updated first, paginated.
+    /// Ownership is implicit in the filter — a user only ever sees their own sessions.
+    /// </summary>
+    public async Task<IReadOnlyList<AiChatSessionSummary>> ListSessionsAsync(
+        string userId, int pageNumber, int pageSize, CancellationToken ct)
     {
         await using var db = await _factory.CreateDbContextAsync(ct);
+        return await db.ChatSessions
+            .AsNoTracking()
+            .Where(s => s.UserId == userId)
+            .OrderByDescending(s => s.UpdatedAt)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .Select(s => new AiChatSessionSummary(s.Id, s.Title, s.UpdatedAt))
+            .ToListAsync(ct);
+    }
+
+    public async Task<string> GetConversationContextAsync(string sessionId, string userId, CancellationToken ct)
+    {
+        await using var db = await _factory.CreateDbContextAsync(ct);
+
+        if (!await SessionOwnedByAsync(db, sessionId, userId, ct))
+            return string.Empty; // not the caller's session — nothing to read or rebuild
 
         var cache = await db.SessionContextCaches
             .AsNoTracking()
@@ -99,7 +126,7 @@ public class ChatSessionService
             .ToListAsync(ct);
 
         var rebuilt = messages.Select(m => new CachedTurn(m.Role, m.Content)).ToList();
-        await SaveContextCacheAsync(sessionId, rebuilt, ct);
+        await SaveContextCacheAsync(sessionId, userId, rebuilt, ct);
         return FormatTurns(rebuilt);
     }
 
@@ -118,6 +145,9 @@ public class ChatSessionService
         try
         {
             await using var db = await _factory.CreateDbContextAsync(ct);
+
+            if (!await SessionOwnedByAsync(db, sessionId, userId, ct))
+                return; // not the caller's session — refuse the write
 
             int nextSequence = await db.ChatMessages
                 .Where(m => m.SessionId == sessionId)
@@ -147,15 +177,17 @@ public class ChatSessionService
     /// <summary>
     /// Appends this turn to the binary context cache and persists it.
     /// </summary>
-    public Task AppendToContextCacheAsync(string sessionId, CachedTurn turn, CancellationToken ct)
-        => AppendToContextCacheAsync(sessionId, [turn], ct);
+    public Task AppendToContextCacheAsync(string sessionId, string userId, CachedTurn turn, CancellationToken ct)
+        => AppendToContextCacheAsync(sessionId, userId, [turn], ct);
 
     /// <summary>
     /// Appends one or more turns to the binary context cache and persists them in a single
     /// locked read-modify-write, so concurrent turns cannot clobber each other's cache.
+    /// Refuses to mutate a session the caller does not own.
     /// </summary>
     public async Task AppendToContextCacheAsync(
         string sessionId,
+        string userId,
         IEnumerable<CachedTurn> turns,
         CancellationToken ct)
     {
@@ -164,6 +196,9 @@ public class ChatSessionService
         try
         {
             await using var db = await _factory.CreateDbContextAsync(ct);
+
+            if (!await SessionOwnedByAsync(db, sessionId, userId, ct))
+                return; // not the caller's session — refuse the cache write
 
             var cache = await db.SessionContextCaches
                 .FirstOrDefaultAsync(c => c.SessionId == sessionId, ct);
@@ -189,7 +224,7 @@ public class ChatSessionService
             if (all.Count > MaxCachedTurns)
                 all = all[^MaxCachedTurns..];
 
-            await SaveContextCacheAsync(sessionId, all, ct);
+            await SaveContextCacheAsync(sessionId, userId, all, ct);
         }
         finally
         {
@@ -197,9 +232,12 @@ public class ChatSessionService
         }
     }
 
-    private async Task SaveContextCacheAsync(string sessionId, List<CachedTurn> turns, CancellationToken ct)
+    private async Task SaveContextCacheAsync(string sessionId, string userId, List<CachedTurn> turns, CancellationToken ct)
     {
         await using var db = await _factory.CreateDbContextAsync(ct);
+
+        if (!await SessionOwnedByAsync(db, sessionId, userId, ct))
+            return; // not the caller's session — refuse to mutate the cache
 
         var blob = MessagePackSerializer.Serialize(turns);
         var cache = await db.SessionContextCaches
@@ -224,6 +262,15 @@ public class ChatSessionService
 
         await db.SaveChangesAsync(ct);
     }
+
+    // Ownership check for session-scoped reads/writes — a session may only be read or
+    // mutated by its owner. Runs server-side via Any(), never pulls sessions to memory.
+    private static Task<bool> SessionOwnedByAsync(
+        IslamCopilot.Server.Data.Data.IslamCopilotDbContext db,
+        string sessionId,
+        string userId,
+        CancellationToken ct)
+        => db.ChatSessions.AsNoTracking().AnyAsync(s => s.Id == sessionId && s.UserId == userId, ct);
 
     private static string FormatTurns(List<CachedTurn> turns)
         => string.Join("\n\n", turns.Select(t => $"{t.Role}: {t.Content}"));

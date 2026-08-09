@@ -70,29 +70,33 @@ public class AiSearchServerDataService : IAiSearchDataService
         var ids = matches.Select(m => m.SourceId).ToList();
         if (ids.Count == 0) return [];
 
+        // Real relevance score from retrieval (1 - cosine distance); matches are
+        // unique by SourceId (RetrievalService dedups), so a straight lookup is safe.
+        var scoreBySourceId = matches.ToDictionary(m => m.SourceId, m => m.Score);
+
         if (sourceType == EmbeddingSourceType.Ayah)
         {
             var hydrated = await _repository.HydrateAyahsAsync(ids, langCode, ct);
-            return hydrated.Values.Select(a => new AiSearchResult
+            return hydrated.Select(kvp => new AiSearchResult
             {
                 Type = "Quran",
-                Reference = $"Surah {a.SurahName} {a.SurahNumber}:{a.AyahNumber}",
-                Arabic = a.Arabic,
-                Translation = a.Translation,
-                Score = 0.5 // placeholder; score requires vector distance plumbing
+                Reference = $"Surah {kvp.Value.SurahName} {kvp.Value.SurahNumber}:{kvp.Value.AyahNumber}",
+                Arabic = kvp.Value.Arabic,
+                Translation = kvp.Value.Translation,
+                Score = scoreBySourceId.TryGetValue(kvp.Key, out var score) ? score : 0.0
             }).ToList();
         }
         else
         {
             var hydrated = await _repository.HydrateHadithsAsync(ids, langCode, ct);
-            return hydrated.Values.Select(h => new AiSearchResult
+            return hydrated.Select(kvp => new AiSearchResult
             {
                 Type = "Hadith",
-                Reference = $"{h.Book} · {h.HadithNumber}",
-                Arabic = h.Arabic,
-                Translation = h.Translation,
-                Grade = h.Grade,
-                Score = 0.5
+                Reference = $"{kvp.Value.Book} · {kvp.Value.HadithNumber}",
+                Arabic = kvp.Value.Arabic,
+                Translation = kvp.Value.Translation,
+                Grade = kvp.Value.Grade,
+                Score = scoreBySourceId.TryGetValue(kvp.Key, out var score) ? score : 0.0
             }).ToList();
         }
     }

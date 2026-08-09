@@ -46,9 +46,12 @@ public class CreditCalculator
 
     /// <summary>
     /// Writes a credit transaction and decrements the user's balance.
-    /// ReferenceId makes the debit idempotent (one debit per chat turn).
+    /// Returns true when the debit was applied; false when the balance is insufficient
+    /// (in which case no ledger row is persisted). ReferenceId keeps the debit
+    /// idempotent (one debit per chat turn). Premium-tier users are not metered —
+    /// AI chat is effectively unlimited, so no debit is applied for them.
     /// </summary>
-    public async Task DebitAsync(
+    public async Task<bool> DebitAsync(
         string userId,
         int credits,
         int? contextTokens,
@@ -57,10 +60,22 @@ public class CreditCalculator
     {
         await using var db = await _factory.CreateDbContextAsync(ct);
 
+        // Premium tier: chat is unlimited — skip the per-message debit entirely.
+        var isPremium = await (
+            from s in db.Subscriptions
+            join p in db.Plans on s.PlanId equals p.Id
+            where s.UserId == userId
+                && s.Status == IslamCopilot.Common.Enums.SubscriptionStatus.Active
+                && !s.IsDeleted
+                && p.Tier == "premium"
+            select s.Id).AnyAsync(ct);
+        if (isPremium)
+            return true;
+
         var existing = await db.CreditTransactions
             .AnyAsync(t => t.ReferenceId == referenceId, ct);
         if (existing)
-            return; // already debited this turn
+            return true; // already debited this turn
 
         db.CreditTransactions.Add(new CreditTransaction
         {
@@ -74,7 +89,7 @@ public class CreditCalculator
 
         // Atomic decrement guarded by the balance — concurrent turns cannot lose an
         // update (the read-modify-write race) and the balance never goes below zero.
-        await db.Subscriptions
+        int updated = await db.Subscriptions
             .Where(s =>
                 s.UserId == userId &&
                 s.Status == IslamCopilot.Common.Enums.SubscriptionStatus.Active &&
@@ -84,6 +99,10 @@ public class CreditCalculator
                 s => s.SetProperty(x => x.CreditsRemaining, x => x.CreditsRemaining - credits),
                 ct);
 
+        if (updated == 0)
+            return false; // insufficient credits — discard the pending ledger row
+
         await db.SaveChangesAsync(ct);
+        return true;
     }
 }

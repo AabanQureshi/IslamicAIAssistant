@@ -41,6 +41,7 @@ public class ReadingProgressModel
     public int? Position { get; set; }
     public bool IsCompleted { get; set; }
     public int StreakDays { get; set; }
+    public DateTime? LastCompletedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 }
 
@@ -51,6 +52,7 @@ public class ReadingProgressRequest
     public int? JuzNumber { get; set; }
     public int? Position { get; set; }
     public bool IsCompleted { get; set; }
+    public DateTime? LastCompletedAt { get; set; }
 }
 
 public class FeedbackRequest

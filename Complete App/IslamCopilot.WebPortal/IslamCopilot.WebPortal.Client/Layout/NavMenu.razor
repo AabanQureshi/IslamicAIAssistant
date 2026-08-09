@@ -18,9 +18,9 @@
 
     <!-- Main Navigation -->
     <nav class="space-y-1">
-        <a href="/" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 @(IsActive("") ? "bg-black text-white" : "text-gray-700 hover:text-black hover:bg-gray-100")">
-            <div class="flex items-center justify-center w-8 h-8 rounded-md @(IsActive("") ? "bg-white/20" : "bg-gray-100 group-hover:bg-gray-200") mr-3 transition-colors duration-200">
-                <svg class="w-4 h-4 @(IsActive("") ? "text-white" : "text-gray-500 group-hover:text-gray-700")" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <a href="/app" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 @(IsActive("/app") ? "bg-black text-white" : "text-gray-700 hover:text-black hover:bg-gray-100")">
+            <div class="flex items-center justify-center w-8 h-8 rounded-md @(IsActive("/app") ? "bg-white/20" : "bg-gray-100 group-hover:bg-gray-200") mr-3 transition-colors duration-200">
+                <svg class="w-4 h-4 @(IsActive("/app") ? "text-white" : "text-gray-500 group-hover:text-gray-700")" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
                 </svg>
             </div>
@@ -28,7 +28,23 @@
                 <p class="font-medium">Home</p>
                 <p class="text-xs opacity-75">Dashboard overview</p>
             </div>
-            @if (IsActive(""))
+            @if (IsActive("/app"))
+            {
+                <div class="w-1.5 h-1.5 bg-white rounded-full"></div>
+            }
+        </a>
+
+        <a href="/app/chat" class="group flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-all duration-200 @(IsActive("/app/chat") ? "bg-black text-white" : "text-gray-700 hover:text-black hover:bg-gray-100")">
+            <div class="flex items-center justify-center w-8 h-8 rounded-md @(IsActive("/app/chat") ? "bg-white/20" : "bg-gray-100 group-hover:bg-gray-200") mr-3 transition-colors duration-200">
+                <svg class="w-4 h-4 @(IsActive("/app/chat") ? "text-white" : "text-gray-500 group-hover:text-gray-700")" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                </svg>
+            </div>
+            <div class="flex-1">
+                <p class="font-medium">AI Chat</p>
+                <p class="text-xs opacity-75">Ask Islamic questions</p>
+            </div>
+            @if (IsActive("/app/chat"))
             {
                 <div class="w-1.5 h-1.5 bg-white rounded-full"></div>
             }

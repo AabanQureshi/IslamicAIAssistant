@@ -12,11 +12,33 @@
     }
     @if (!string.IsNullOrEmpty(TextArabic))
     {
-        <div class="arabic text-lg arabic-gold mb-2" lang="ar" dir="rtl">@TextArabic</div>
+        <div class="text-lg mb-2">
+            <div class="arabic arabic-ink" lang="ar" dir="rtl">@TextArabic</div>
+        </div>
     }
     @if (!string.IsNullOrEmpty(Translation))
     {
         <div class="text-sm text-charcoal leading-relaxed">@Translation</div>
+    }
+    @if (ShowActions)
+    {
+        <div class="mt-4 pt-3 border-t border-borderlight flex items-center gap-1">
+            <button type="button"
+                    class="p-2 rounded-full transition-colors @(IsFavorite ? "text-gold" : "text-charcoal-light hover:text-gold hover:bg-sand")"
+                    aria-label="Toggle favorite" aria-pressed="@(IsFavorite ? "true" : "false")" @onclick="OnFavorite">
+                <AppIcon Name="star" Size="18" />
+            </button>
+            <button type="button"
+                    class="p-2 rounded-full transition-colors @(IsBookmarked ? "text-teal" : "text-charcoal-light hover:text-teal hover:bg-sand")"
+                    aria-label="Toggle bookmark" aria-pressed="@(IsBookmarked ? "true" : "false")" @onclick="OnBookmark">
+                <AppIcon Name="bookmark" Size="18" />
+            </button>
+            <span class="flex-1"></span>
+            <button type="button" class="text-xs font-semibold text-charcoal-mid hover:text-teal transition-colors px-2 py-1.5"
+                    aria-label="Copy hadith text" @onclick="OnCopy">
+                Copy
+            </button>
+        </div>
     }
 </div>
 
@@ -27,6 +49,14 @@
     [Parameter] public string? TextArabic { get; set; }
     [Parameter] public string? Translation { get; set; }
     [Parameter] public string? Grade { get; set; }
+
+    // Optional action row — when unset the card renders exactly as before.
+    [Parameter] public bool ShowActions { get; set; }
+    [Parameter] public bool IsFavorite { get; set; }
+    [Parameter] public bool IsBookmarked { get; set; }
+    [Parameter] public EventCallback OnFavorite { get; set; }
+    [Parameter] public EventCallback OnBookmark { get; set; }
+    [Parameter] public EventCallback OnCopy { get; set; }
 
     private string GradeClass => (Grade ?? "").ToLowerInvariant() switch
     {

@@ -205,18 +205,12 @@ public sealed class Planner : IPlanner
                     // A query naming a book (e.g. "Roza ke bare mein hadith, sahih muslim sa")
                     // must be scoped to that book — otherwise the book name becomes vector noise
                     // and the whole corpus matches, forcing the aggregate-only Structured strategy.
-                    string? originalBook = entities.Book;
-                    await ResolveAliasesAsync(entities, ct).ConfigureAwait(false);
-
-                    // Alias resolution may return null when the QUE already gave the canonical
-                    // book name — never drop a scope we already had. If we still have nothing,
-                    // fall back to deterministic book-name detection from the raw query so the
-                    // scope works even when the LLM understanding step misses the book slot.
-                    string? book = entities.Book;
-                    if (string.IsNullOrWhiteSpace(book))
-                        book = originalBook;
-                    if (string.IsNullOrWhiteSpace(book))
-                        book = await _repository.DetectBookNameAsync(retrieval.OriginalQuery, ct).ConfigureAwait(false);
+                    // Resolved through the shared BookScopeResolver so the estimate and execute
+                    // phases are guaranteed to agree on the same book for the same query.
+                    var book = await BookScopeResolver.ResolveBookAsync(
+                            entities.Book, retrieval.OriginalQuery,
+                            _retrievalService, _repository, _aliasCache, ct)
+                        .ConfigureAwait(false);
 
                     var content = await SemanticSearchAsync(
                             retrieval.ElaboratedQuery, book, language,
@@ -330,11 +324,6 @@ public sealed class Planner : IPlanner
         return resolvedName;
     }
 
-    // Minimum top rerank logit for a result set to be considered confident. Below this the
-    // retrieval is too weak to answer from — the no-match guard refuses instead of letting
-    // the model guess on irrelevant context.
-    private const double MinConfidenceScore = 0.0;
-
     private async Task<IEnumerable<IKnowledgeContent>> SemanticSearchAsync(
         string elaboratedQuery,
         string? bookFilter,
@@ -353,9 +342,7 @@ public sealed class Planner : IPlanner
                 .ConfigureAwait(false);
 
         // No candidates at all — return nothing immediately so the no-match guard refuses
-        // rather than assembling an empty context and letting the AI guess. (Previously an
-        // empty result slipped past the confidence gate below, which short-circuited on
-        // results.Count == 0 and fell through to hydrate nothing.)
+        // rather than assembling an empty context and letting the AI guess.
         if (results.Count == 0)
             return [];
 
@@ -366,10 +353,11 @@ public sealed class Planner : IPlanner
                 elaboratedQuery, results, cancellationToken);
         }
 
-        // Confidence gate: if the top rerank logit is below the floor, the retrieval is too
-        // weak to answer from — return nothing so the no-match guard refuses.
-        if (results.Count > 0 && results[0].Score < MinConfidenceScore)
-            return [];
+        // No absolute-logit confidence gate here: NVIDIA rerank logits are raw and can be
+        // negative even for strong matches, so an absolute floor (e.g. >= 0.0) silently
+        // dropped good answers. The no-match guard (results.Count == 0 above) and the
+        // chain-reference filter already refuse the cases where there is genuinely nothing
+        // worth answering from.
 
         // Hydrate top results: replace raw embedding chunks with actual structured data
         var hydrated = await HydrateTopResults(

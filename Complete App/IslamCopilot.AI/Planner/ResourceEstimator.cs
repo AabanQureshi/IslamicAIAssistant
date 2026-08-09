@@ -13,11 +13,13 @@ public sealed class ResourceEstimator
 {
     private readonly IRepository _repository;
     private readonly IRetrievalService _retrievalService;
+    private readonly AliasCache _aliasCache;
 
-    public ResourceEstimator(IRepository repository, IRetrievalService retrievalService)
+    public ResourceEstimator(IRepository repository, IRetrievalService retrievalService, AliasCache aliasCache)
     {
         _repository = repository;
         _retrievalService = retrievalService;
+        _aliasCache = aliasCache;
     }
 
     public async Task<ResourceEstimate> EstimateAsync(PipelineContext ctx)
@@ -101,20 +103,19 @@ public sealed class ResourceEstimator
     }
 
     /// <summary>
-    /// Resolves the book scope for a hadith search: the QUE-extracted Book entity if present,
-    /// otherwise a deterministic detection from the raw query. Keeps the estimate and the
-    /// execute phases using the same scope.
+    /// Resolves the book scope for a hadith search through the shared BookScopeResolver —
+    /// the exact same resolution (QUE book → alias → detected name) that Planner.SearchHadith
+    /// uses in the execute phase, so a query can never be estimated under one book and
+    /// executed under another.
     /// </summary>
     private async Task<string?> ResolveBookAsync(PipelineContext ctx, EmbeddingSourceType sourceType, CancellationToken ct)
     {
         if (sourceType != EmbeddingSourceType.Hadith)
             return null;
 
-        var book = ctx.Query.Entities.Book;
-        if (string.IsNullOrWhiteSpace(book))
-            book = await _repository.DetectBookNameAsync(ctx.Query.Retrieval.OriginalQuery, ct);
-
-        return book;
+        return await BookScopeResolver.ResolveBookAsync(
+            ctx.Query.Entities.Book, ctx.Query.Retrieval.OriginalQuery,
+            _retrievalService, _repository, _aliasCache, ct);
     }
 
     private async Task<ResourceEstimate> EstimateSemanticAsync(

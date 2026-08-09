@@ -1,0 +1,28 @@
+<a href="@Href" class="block bg-white rounded-xl border border-borderlight p-4 cursor-pointer transition-shadow hover:shadow-card-hover">
+    <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-indigo/5 flex items-center justify-center text-sm font-bold text-indigo tabular-nums">
+            @ChapterNumber
+        </div>
+        <div class="flex-1">
+            <div class="font-semibold text-indigo">@Title</div>
+            @if (!string.IsNullOrEmpty(TitleArabic))
+            {
+                <div class="text-xs text-charcoal-mid">
+                    <div class="arabic" lang="ar" dir="rtl">@TitleArabic</div>
+                </div>
+            }
+        </div>
+        <AppIcon Name="chevron" Size="16" Class="text-charcoal-light" />
+    </div>
+</a>
+
+@code {
+    [Parameter] public int BookId { get; set; }
+    [Parameter] public int ChapterId { get; set; }
+    [Parameter] public int ChapterNumber { get; set; }
+    [Parameter] public string? TitleEnglish { get; set; }
+    [Parameter] public string? TitleArabic { get; set; }
+
+    private string Href => $"/app/hadith/{BookId}/{ChapterId}";
+    private string Title => string.IsNullOrWhiteSpace(TitleEnglish) ? $"Chapter {ChapterNumber}" : TitleEnglish;
+}

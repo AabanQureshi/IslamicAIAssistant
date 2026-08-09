@@ -2,8 +2,10 @@
 @layout IslamCopilot.WebPortal.Client.Layout.LandingLayout
 @rendermode InteractiveServer
 @using IslamCopilot.ServiceContracts.Features.PublicStats
+@using Microsoft.AspNetCore.Components.Authorization
 @inject IPublicStatsService Stats
 @inject NavigationManager Nav
+@inject AuthenticationStateProvider AuthState
 
 <div class="min-h-screen bg-sand text-charcoal">
     <!-- NAV -->
@@ -99,7 +101,7 @@
                                 </li>
                             }
                         </ul>
-                        <div class="arabic text-sm arabic-gold mt-3" lang="ar" dir="rtl">@f.Arabic</div>
+                        <div class="text-sm mt-3"><div class="arabic arabic-gold" lang="ar" dir="rtl">@f.Arabic</div></div>
                     </div>
                 }
             </div>
@@ -121,13 +123,13 @@
                                 <div class="text-sm text-white/75">@s.En</div>
                                 <div class="text-xs text-white/40">@s.Number — @s.Ayahs verses</div>
                             </div>
-                            <div class="arabic text-sm arabic-gold" lang="ar" dir="rtl">@s.Ar</div>
+                            <div class="text-sm"><div class="arabic arabic-gold" lang="ar" dir="rtl">@s.Ar</div></div>
                         </div>
                     }
                 </div>
                 <div class="p-8">
-                    <div class="arabic text-2xl arabic-gold mb-4" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
-                    <div class="arabic text-xl arabic-gold mb-4" lang="ar" dir="rtl">الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</div>
+                    <div class="text-2xl mb-4"><div class="arabic arabic-gold" lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div></div>
+                    <div class="text-xl mb-4"><div class="arabic arabic-gold" lang="ar" dir="rtl">الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ</div></div>
                     <p class="text-white/70 leading-relaxed mb-6">In the name of Allah, the Most Gracious, the Most Merciful. All praise is due to Allah, Lord of all worlds — Surah Al-Fatiha (1:1-2)</p>
                     <div class="flex flex-wrap gap-3">
                         <span class="bg-white/10 px-3.5 py-1.5 rounded-full text-xs text-white/60 border border-white/10">Surah Al-Fatiha</span>
@@ -224,8 +226,8 @@
                 </div>
                 <div>
                     <h4 class="text-white font-semibold mb-4">Account</h4>
-                    <a href="/identity/account/login" class="block text-sm py-1 hover:text-gold-light">Sign In</a>
-                    <a href="/identity/account/register" class="block text-sm py-1 hover:text-gold-light">Register</a>
+                    <a href="/Account/Login" class="block text-sm py-1 hover:text-gold-light">Sign In</a>
+                    <a href="/Account/Register" class="block text-sm py-1 hover:text-gold-light">Register</a>
                 </div>
                 <div>
                     <h4 class="text-white font-semibold mb-4">Stay Updated</h4>
@@ -276,10 +278,21 @@
 
     protected override async Task OnInitializedAsync()
     {
+        // Authenticated visitors are sent to the app shell, not the marketing page.
+        var authState = await AuthState.GetAuthenticationStateAsync();
+        if (authState.User.Identity?.IsAuthenticated == true)
+        {
+            Nav.NavigateTo("/app", forceLoad: true);
+            return;
+        }
+
         try { stats = await Stats.GetAsync(CancellationToken.None); }
         catch { /* public stats are non-critical */ }
     }
 
-    private void GoToRegister() => Nav.NavigateTo("/identity/account/register");
+    // Register is an [ExcludeFromInteractiveRouting] SSR page — it isn't in the WASM Router's
+    // route table, so a client-side NavigateTo renders "Not found". Force a full page load,
+    // exactly like the footer <a href="/Account/Register"> anchors which work.
+    private void GoToRegister() => Nav.NavigateTo("/Account/Register", forceLoad: true);
     private Task Subscribe() { return Task.CompletedTask; }
 }

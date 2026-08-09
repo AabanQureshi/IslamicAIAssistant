@@ -1,0 +1,13 @@
+<InputText id="@Id" class="auth-input font-mono text-center text-base tracking-[0.12em]"
+           Value="@Value" ValueChanged="@ValueChanged" ValueExpression="@ValueExpression"
+           autocomplete="one-time-code" placeholder="@Placeholder"
+           data-recovery="true" aria-label="@AriaLabel" maxlength="19" />
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+    [Parameter] public string AriaLabel { get; set; } = "Recovery code";
+    [Parameter] public string? Placeholder { get; set; } = "0000-0000-0000-0000";
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public Expression<Func<string?>>? ValueExpression { get; set; }
+}

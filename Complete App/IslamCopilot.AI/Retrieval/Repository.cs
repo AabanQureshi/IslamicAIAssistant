@@ -50,7 +50,9 @@ public class Repository : IRepository
                              : queryLanguage == "ar" ? h.Narratorarabic
                              : h.Narratorenglish,
 
-                    Grade = h.Grade
+                    Grade = h.Grade,
+                    BookId = h.Book.Id,
+                    ChapterId = h.Chapter.Id
                 }
             })
             .AsNoTracking()
@@ -208,7 +210,9 @@ public class Repository : IRepository
                                     ? x.Narratorarabic
                                     : x.Narratorenglish,
                 TranslationLanguage = queryLanguage,
-                Grade = x.Grade
+                Grade = x.Grade,
+                BookId = x.Book.Id,
+                ChapterId = x.Chapter.Id
             })
             .AsNoTracking()
             .Take(maxCount)

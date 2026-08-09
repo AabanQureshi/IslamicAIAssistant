@@ -108,7 +108,12 @@ public class RetrievalService : IRetrievalService
             .Select(x => new EmbeddingRetrievalContent
             {
                 SourceId = x.SourceId,
-                Content = x.Content
+                Content = x.Content,
+                // Thread a real relevance score through instead of throwing the distance
+                // away. Cosine distance is in [0, 2], so 1 - distance maps closer matches
+                // to higher scores (about [-1, 1]). Consumers that rerank overwrite this
+                // with the reranker logit; direct search consumers use it as-is.
+                Score = 1.0 - x.Distance
             })
             .ToList();
     }

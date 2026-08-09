@@ -7,24 +7,33 @@
 @inject UserManager<ApplicationUser> UserManager
 @inject ILogger<RegisterConfirmation> Logger
 
-<PageTitle>Register confirmation</PageTitle>
+<PageTitle>Confirm Your Email</PageTitle>
 
-<h1>Register confirmation</h1>
+<div class="text-center mb-7">
+    <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-teal/10">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B7A6E" stroke-width="1.8" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="m3 7 9 6 9-6" />
+        </svg>
+    </div>
+    <h1 class="text-[28px] font-semibold text-charcoal mb-1">Confirm Your Email</h1>
+    <p class="text-sm text-charcoal-light">One last step to activate your account</p>
+</div>
 
-@if (isRegistered)
-{
-    <p style="margin-top:25px;">
-        Please check your email to confirm your account. If you did not receive the email,
-        <a href="Account/ResendEmailConfirmation">resend the confirmation email</a>.
+<div class="rounded-[12px] border border-borderlight bg-sand/60 px-4 py-4 text-sm text-charcoal-mid leading-relaxed mb-6">
+    Click the link in your email to activate your account. If you don't see it in a few minutes, check your spam folder.
+</div>
+
+<div class="text-center">
+    <a href="Account/ResendEmailConfirmation"
+       class="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-[10px] border border-indigo text-indigo text-sm font-semibold transition-colors hover:bg-indigo/5 active:scale-[0.98]">
+        Resend Confirmation Email
+    </a>
+    <p class="mt-4 text-sm text-charcoal-light">
+        Not the right email?
+        <a href="Account/Register" class="text-primary hover:text-primary-dark font-medium hover:underline underline-offset-2">Change email</a>
     </p>
-}
-else
-{
-    <p style="margin-top:25px;">
-        This application does not currently have a real email sender registered. Please check your email account to
-        confirm your email address. If you did not receive the email, <a href="Account/ResendEmailConfirmation">resend a confirmation email</a>.
-    </p>
-}
+</div>
 
 @code {
     private bool isRegistered;

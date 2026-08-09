@@ -1,9 +1,25 @@
 @page "/Account/Lockout"
 @attribute [ExcludeFromInteractiveRouting]
 
-<PageTitle>Locked out</PageTitle>
+<PageTitle>Account Locked</PageTitle>
 
-<header>
-    <h1 class="text-danger">Locked out</h1>
-    <p class="text-danger">This account has been locked out, please try again later.</p>
-</header>
+<div class="text-center mb-7">
+    <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-danger/10">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B44A4A" stroke-width="1.8" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="9" rx="2" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </svg>
+    </div>
+    <h1 class="text-[28px] font-semibold text-charcoal mb-1">Account Locked</h1>
+    <p class="text-sm text-charcoal-light">Too many failed login attempts</p>
+</div>
+
+<div class="rounded-[12px] border border-danger/25 bg-danger/10 px-4 py-4 text-sm text-danger leading-relaxed mb-6">
+    Your account has been temporarily locked for security. Please try again in a few minutes, or reset your password to regain access.
+</div>
+
+<div class="text-center text-sm">
+    <a href="Account/ForgotPassword" class="text-primary hover:text-primary-dark font-medium hover:underline underline-offset-2">Forgot password?</a>
+    <span class="text-charcoal-light mx-1.5">&middot;</span>
+    <a href="/" class="text-primary hover:text-primary-dark font-medium hover:underline underline-offset-2">Return home</a>
+</div>

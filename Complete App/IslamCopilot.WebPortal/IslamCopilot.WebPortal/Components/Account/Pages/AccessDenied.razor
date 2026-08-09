@@ -1,8 +1,30 @@
 @page "/Account/AccessDenied"
 @attribute [ExcludeFromInteractiveRouting]
 
-<PageTitle>Access denied</PageTitle>
+<PageTitle>Access Denied</PageTitle>
 
-<h1 class="text-danger">Access denied</h1>
-<p class="text-danger">You do not have access to this resource.</p>
-<p><a href="/">Return home</a></p>
+<div class="text-center mb-7">
+    <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-danger/10">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B44A4A" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="m5.7 5.7 12.6 12.6" />
+        </svg>
+    </div>
+    <h1 class="text-[28px] font-semibold text-charcoal mb-1">Access Denied</h1>
+    <p class="text-sm text-charcoal-light">You don't have permission to view this page</p>
+</div>
+
+<div class="rounded-[12px] border border-borderlight bg-sand/60 px-4 py-4 text-sm text-charcoal-mid leading-relaxed mb-6">
+    If you believe this is a mistake, please contact support or return to the homepage.
+</div>
+
+<div class="grid gap-3">
+    <a href="/app/dashboard"
+       class="inline-flex items-center justify-center h-11 rounded-[10px] bg-indigo text-white text-[15px] font-semibold transition-all duration-200 hover:bg-indigo-mid active:scale-[0.98]">
+        Go to Dashboard
+    </a>
+    <a href="mailto:support@islamcopilot.app"
+       class="inline-flex items-center justify-center h-11 rounded-[10px] bg-white border border-borderlight text-sm font-medium text-charcoal hover:bg-sand transition-colors">
+        Contact Support
+    </a>
+</div>

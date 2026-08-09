@@ -8,25 +8,34 @@
 @inject SignInManager<ApplicationUser> SignInManager
 @inject IdentityRedirectManager RedirectManager
 
-<PageTitle>Recovery code verification</PageTitle>
+<PageTitle>Recovery Code</PageTitle>
 
-<h1>Recovery code verification</h1>
-<hr />
-<p>
-    You have requested to log in with a recovery code. This login will not be remembered until you provide an authenticator-app code at log in or disable 2FA and log in again.
-</p>
+<div class="text-center mb-7">
+    <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-gold/10">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="1.8" aria-hidden="true">
+            <path d="M12 3 5 6v5c0 4.5 3 8.4 7 10 4-1.6 7-5.5 7-10V6l-7-3Z" />
+        </svg>
+    </div>
+    <h1 class="text-[28px] font-semibold text-charcoal mb-1">Recovery Code</h1>
+    <p class="text-sm text-charcoal-light">Enter one of your backup recovery codes</p>
+</div>
+
 <StatusMessage Message="@errorMessage" />
-<div class="col-md-4">
-    <EditForm Model="Input" method="post" OnValidSubmit="OnValidSubmitAsync" FormName="loginWithRecoveryCode">
-        <DataAnnotationsValidator />
-        <ValidationSummary class="text-danger" role="alert" />
-        <div class="form-floating mb-3">
-            <InputText @bind-Value="Input.RecoveryCode" id="Input.RecoveryCode" class="form-control" autocomplete="one-time-code" aria-required="true" placeholder="Recovery code" />
-            <label for="Input.RecoveryCode" class="form-label">Recovery code</label>
-            <ValidationMessage For="() => Input.RecoveryCode" class="text-danger" />
-        </div>
-        <button type="submit" class="w-100 btn btn-lg btn-primary">Log in</button>
-    </EditForm>
+
+<EditForm Model="Input" method="post" OnValidSubmit="OnValidSubmitAsync" FormName="loginWithRecoveryCode">
+    <DataAnnotationsValidator />
+
+    <div class="mb-4">
+        <label for="recovery-code" class="block text-[13px] font-medium text-charcoal mb-2">Recovery Code</label>
+        <RecoveryCodeInput Id="recovery-code" @bind-Value="Input.RecoveryCode" />
+        <ValidationMessage For="() => Input.RecoveryCode" class="mt-1.5 block text-xs text-danger" />
+    </div>
+
+    <button type="submit" class="btn-auth">Verify Code</button>
+</EditForm>
+
+<div class="mt-6 text-center text-sm">
+    <a href="Account/LoginWith2fa" class="text-primary hover:text-primary-dark font-medium hover:underline underline-offset-2">Back to authenticator code</a>
 </div>
 
 @code {
@@ -46,7 +55,7 @@
             throw new InvalidOperationException("Unable to load two-factor authentication user.");
         }
 
-        var recoveryCode = Input.RecoveryCode.Replace(" ", string.Empty);
+        var recoveryCode = Input.RecoveryCode.Replace(" ", string.Empty).Replace("-", string.Empty);
         var result = await SignInManager.TwoFactorRecoveryCodeSignInAsync(recoveryCode);
 
         if (result.Succeeded)

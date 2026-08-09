@@ -880,6 +880,9 @@ namespace IslamCopilot.Server.Data.Migrations
                     b.Property<int?>("JuzNumber")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("LastCompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<int?>("Position")
                         .HasColumnType("integer");
 

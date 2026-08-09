@@ -11,39 +11,73 @@
 <div>
     <ScreenHeader Title="AI Chat" Subtitle="Ask any Islamic question and get scholarly answers with citations" />
 
-    <div class="mb-4 flex flex-wrap gap-2">
-        @foreach (var s in suggestions)
-        {
-            <SuggestionChip Text="@s" OnClick="@(() => Send(s))" />
-        }
-    </div>
+    <div class="grid gap-4 md:grid-cols-[300px_1fr]">
+        <aside class="bg-white rounded-xl border border-borderlight p-4 space-y-2 self-start">
+            <button @onclick="StartNewChat" class="btn btn-primary w-full justify-center font-semibold" type="button">
+                + New Chat
+            </button>
 
-    <div class="bg-sand rounded-xl p-4 mb-4 space-y-4" style="max-height: 60vh; overflow-y: auto;" @ref="scrollContainer">
-        @foreach (var m in messages)
-        {
-            <ChatMessageBubble Role="@m.Role" Text="@m.Text" IsStreaming="@m.IsStreaming" Failed="@m.Failed"
-                               Timestamp="@m.Timestamp" Citations="@m.Citations" OnRetry="@(() => Retry(m))" />
-        }
-        @if (isStreaming)
-        {
-            <div class="flex justify-start">
-                <div class="px-4 py-3 bg-white border border-borderlight rounded-2xl rounded-bl-md border-l-4 border-l-gold">
-                    <span class="inline-flex gap-1">
-                        <span class="w-2 h-2 rounded-full bg-charcoal-light animate-bounce"></span>
-                        <span class="w-2 h-2 rounded-full bg-charcoal-light animate-bounce [animation-delay:150ms]"></span>
-                        <span class="w-2 h-2 rounded-full bg-charcoal-light animate-bounce [animation-delay:300ms]"></span>
-                    </span>
-                </div>
+            <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mt-4">History</h3>
+
+            @if (!sessions.Any() && !sessionsLoading)
+            {
+                <p class="text-sm text-gray-400">No conversations yet.</p>
+            }
+
+            @foreach (var s in sessions)
+            {
+                <button @onclick="() => SelectSession(s)" type="button"
+                        class="w-full text-left px-3 py-2 rounded-lg transition-colors @(s.SessionId == sessionId ? "bg-teal/10 text-teal" : "text-gray-700 hover:bg-gray-100")">
+                    <p class="font-medium text-sm truncate">@s.Title</p>
+                    <p class="text-xs text-gray-400">@s.UpdatedAt.ToLocalTime().ToString("g")</p>
+                </button>
+            }
+
+            @if (sessionsLoading)
+            {
+                <p class="text-xs text-gray-400">Loading…</p>
+            }
+
+            <button @onclick="LoadMoreSessions" type="button"
+                    class="btn w-full btn-outline @(hasMoreSessions ? "" : "hidden")">Load more</button>
+        </aside>
+
+        <section>
+            <div class="mb-4 flex flex-wrap gap-2">
+                @foreach (var s in suggestions)
+                {
+                    <SuggestionChip Text="@s" OnClick="@(() => Send(s))" />
+                }
             </div>
-        }
+
+            <div class="bg-sand rounded-xl p-4 mb-4 space-y-4" style="max-height: 60vh; overflow-y: auto;" @ref="scrollContainer">
+                @foreach (var m in messages)
+                {
+                    <ChatMessageBubble Role="@m.Role" Text="@m.Text" IsStreaming="@m.IsStreaming" Failed="@m.Failed"
+                                       Timestamp="@m.Timestamp" Citations="@m.Citations" OnRetry="@(() => Retry(m))" />
+                }
+                @if (isStreaming)
+                {
+                    <div class="flex justify-start">
+                        <div class="px-4 py-3 bg-white border border-borderlight rounded-2xl rounded-bl-md border-l-4 border-l-gold">
+                            <span class="inline-flex gap-1">
+                                <span class="w-2 h-2 rounded-full bg-charcoal-light animate-bounce"></span>
+                                <span class="w-2 h-2 rounded-full bg-charcoal-light animate-bounce [animation-delay:150ms]"></span>
+                                <span class="w-2 h-2 rounded-full bg-charcoal-light animate-bounce [animation-delay:300ms]"></span>
+                            </span>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <ChatComposer OnSend="Send" Disabled="@isStreaming" Placeholder="Ask about Islam..." />
+
+            @if (!string.IsNullOrEmpty(error))
+            {
+                <div class="mt-3 text-sm text-danger" role="alert">@error</div>
+            }
+        </section>
     </div>
-
-    <ChatComposer OnSend="Send" Disabled="@isStreaming" Placeholder="Ask about Islam..." />
-
-    @if (!string.IsNullOrEmpty(error))
-    {
-        <div class="mt-3 text-sm text-danger" role="alert">@error</div>
-    }
 </div>
 
 @code {
@@ -70,10 +104,20 @@
     private string error = "";
     private ElementReference scrollContainer;
 
+    private const int SessionPageSize = 10;
+    private readonly List<AiChatSessionSummary> sessions = [];
+    private int sessionPageNumber;
+    private bool hasMoreSessions;
+    private bool sessionsLoading;
+
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(30);
+
+    /// <summary>Search-fallback term from the URL (?q=...) that auto-sends a chat turn on first render.</summary>
+    [SupplyParameterFromQuery] public string? Q { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
+        await LoadSessionsPageAsync();
         AddGreeting();
 
         // B3: restore the persisted thread if this browser already has a session.
@@ -107,7 +151,7 @@
         try
         {
             var items = System.Text.Json.JsonSerializer.Deserialize<List<AiCitation>>(citationsJson);
-            return items?.Select(c => new ChatMessageBubble.CitationItem(c.Reference, c.Grade, c.Source)).ToList();
+            return items?.Select(c => new ChatMessageBubble.CitationItem(c.Reference, c.Grade, c.Source, c.Target)).ToList();
         }
         catch
         {
@@ -124,6 +168,67 @@
     private async Task StoreSessionIdAsync(string id)
     {
         try { await JS.InvokeVoidAsync("localStorage.setItem", "islamCopilot.sessionId", id); } catch { }
+    }
+
+    private async Task LoadSessionsPageAsync()
+    {
+        if (sessionsLoading) return;
+        sessionsLoading = true;
+        try
+        {
+            var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "anonymous";
+            var batch = await Chat.ListSessionsAsync(userId, sessionPageNumber + 1, SessionPageSize, CancellationToken.None);
+            sessions.AddRange(batch);
+            sessionPageNumber++;
+            hasMoreSessions = batch.Count == SessionPageSize;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "Failed to load chat sessions");
+        }
+        finally
+        {
+            sessionsLoading = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private Task LoadMoreSessions() => LoadSessionsPageAsync();
+
+    private async Task StartNewChat()
+    {
+        sessionId = null;
+        messages.Clear();
+        AddGreeting();
+        await StoreSessionIdAsync(string.Empty);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task SelectSession(AiChatSessionSummary summary)
+    {
+        sessionId = summary.SessionId;
+        await StoreSessionIdAsync(sessionId);
+        messages.Clear();
+        try
+        {
+            var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "anonymous";
+            var history = await Chat.GetSessionMessagesAsync(sessionId, userId, CancellationToken.None);
+            foreach (var msg in history)
+            {
+                messages.Add(new ChatEntry
+                {
+                    Role = msg.Role == "user" ? ChatMessageBubble.ChatRole.User : ChatMessageBubble.ChatRole.Assistant,
+                    Text = msg.Content,
+                    Citations = BuildCitations(msg.CitationsJson)
+                });
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "Failed to load session {SessionId}", sessionId);
+        }
+        if (messages.Count == 0) AddGreeting();
+        await InvokeAsync(StateHasChanged);
     }
 
     private void AddGreeting()
@@ -198,7 +303,7 @@
                         break;
                     case AiChatDoneEvent done:
                         aiMsg.IsStreaming = false;
-                        aiMsg.Citations = done.Citations.Select(c => new ChatMessageBubble.CitationItem(c.Reference, c.Grade, c.Source)).ToList();
+                        aiMsg.Citations = done.Citations.Select(c => new ChatMessageBubble.CitationItem(c.Reference, c.Grade, c.Source, c.Target)).ToList();
                         break;
                 }
             }
@@ -241,4 +346,21 @@
         });
 
     [Inject] private Microsoft.JSInterop.IJSRuntime JS { get; set; } = default!;
+    [Inject] private NavigationManager Nav { get; set; } = default!;
+
+    /// <summary>
+    /// ?q=... auto-send. Runs on the interactive pass only — OnAfterRender is never
+    /// invoked during static SSR prerender, so this can't double-fire. Fire the send
+    /// (streaming, non-blocking) then strip the query param so a refresh doesn't resend.
+    /// </summary>
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender && !string.IsNullOrWhiteSpace(Q))
+        {
+            var query = Q;
+            _ = Send(query);
+            Nav.NavigateTo(new Uri(Nav.Uri).GetLeftPart(UriPartial.Path), replace: true);
+        }
+        await base.OnAfterRenderAsync(firstRender);
+    }
 }

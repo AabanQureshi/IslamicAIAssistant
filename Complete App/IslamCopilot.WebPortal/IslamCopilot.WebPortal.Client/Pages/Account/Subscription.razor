@@ -6,6 +6,7 @@
 @using System.Security.Claims
 @inject ISubscriptionDataService SubSvc
 @inject AuthenticationStateProvider AuthState
+@inject IslamCopilot.Framework.Services.ToastService Toast
 
 <div>
     <ScreenHeader Title="Subscription" Subtitle="Choose your plan" ShowBack="false" />
@@ -19,16 +20,22 @@
         <div class="grid md:grid-cols-2 gap-8 mb-8">
             <PlanCard Name="Free" Price="$0" Period="/mo"
                       Features='@(new[] { new PlanCard.FeatureItem("10 daily chat queries", true), new PlanCard.FeatureItem("Basic Quran reader", true), new PlanCard.FeatureItem("Basic Hadith access", true), new PlanCard.FeatureItem("Tafsir", false), new PlanCard.FeatureItem("Offline mode", false) })'
-                      IsCurrent="@(current?.PlanId == "free")" ActionLabel="Current Plan" />
-            <PlanCard Name="Premium" Price="$9" Period="/mo" IsHighlighted="true" ActionLabel="Upgrade"
+                      IsCurrent="@IsFree" ActionLabel="Current Plan" />
+            <PlanCard Name="Premium" Price="$9" Period="/mo" IsHighlighted="true" Badge="Premium"
                       Features='@(new[] { new PlanCard.FeatureItem("Unlimited chat queries", true), new PlanCard.FeatureItem("Full Quran with all tafsir", true), new PlanCard.FeatureItem("Full Hadith collections", true), new PlanCard.FeatureItem("Advanced semantic search", true), new PlanCard.FeatureItem("Offline mode", true) })'
-                      IsCurrent="@(current?.PlanId == "premium")" />
+                      IsCurrent="@IsPremium" ActionLabel="Upgrade Now" OnAction="OnUpgrade" />
         </div>
 
-        @if (current is not null && current.CreditsRemaining > 0)
+        @if (current is not null && totalCredits > 0)
         {
             <h2 class="text-xl font-display font-semibold text-indigo mb-3">Usage This Month</h2>
-            <ProgressBar Percent="@usagePercent" Label="Credits remaining" />
+            <div class="bg-white rounded-xl border border-borderlight p-5">
+                <div class="flex justify-between text-xs text-charcoal-mid mb-2">
+                    <span>Chat credits used</span>
+                    <span class="tabular-nums">@creditsUsed / @totalCredits</span>
+                </div>
+                <ProgressBar Percent="@usagePercent" Height="2" />
+            </div>
         }
     }
 </div>
@@ -36,7 +43,12 @@
 @code {
     private SubscriptionModel? current;
     private bool loading = true;
+    private int totalCredits;
+    private int creditsUsed;
     private double usagePercent;
+
+    private bool IsFree => string.IsNullOrEmpty(current?.PlanId) || current!.PlanId == "free";
+    private bool IsPremium => current?.PlanId == "premium";
 
     protected override async Task OnInitializedAsync()
     {
@@ -45,9 +57,21 @@
         {
             var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
             current = await SubSvc.GetSubscriptionAsync(userId, CancellationToken.None);
-            usagePercent = Math.Min(100, 100 - current.CreditsRemaining); // rough usage estimate
+
+            var planId = IsPremium ? "premium" : "free";
+            var plans = await SubSvc.GetPlansAsync(CancellationToken.None);
+            var plan = plans.FirstOrDefault(p => p.Id == planId);
+            totalCredits = plan?.CreditsPerPeriod ?? (IsPremium ? 1000 : 100);
+
+            // No subscription row yet => nothing used. Referral bonuses can push remaining above the plan cap.
+            var remaining = string.IsNullOrEmpty(current?.PlanId) ? totalCredits : Math.Max(0, current!.CreditsRemaining);
+            creditsUsed = Math.Max(0, totalCredits - remaining);
+            usagePercent = totalCredits > 0 ? Math.Min(100, creditsUsed * 100.0 / totalCredits) : 0;
         }
         catch { }
         finally { loading = false; }
     }
+
+    // No self-serve upgrade API exists yet — inform instead of leaving a dead button.
+    private void OnUpgrade() => Toast.ShowInfo("Upgrade is coming soon — you'll be notified when it's available.");
 }

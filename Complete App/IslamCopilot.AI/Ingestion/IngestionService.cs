@@ -596,7 +596,7 @@ public class IngestionService : IIngestionService
 
     // ---------------------------------------------------------------
     // Shared core: chunk → embed → add to batch → flush if full.
-    // Returns the number of rows flushed this call.
+    // Returns the number of rows added this call.
     // ---------------------------------------------------------------
     private async Task<int> EmbedAndBatchAsync(
         string content,
@@ -607,7 +607,7 @@ public class IngestionService : IIngestionService
         CancellationToken cancellationToken)
     {
         var chunks = TextChunker.Chunk(content);
-        int flushed = 0;
+        int added = 0;
 
         foreach (var chunk in chunks)
         {
@@ -637,17 +637,20 @@ public class IngestionService : IIngestionService
                 Vector = new Vector(vector),
                 Createdat = DateTime.UtcNow
             });
+            added++;
 
             if (batch.Count >= BatchSize)
             {
                 await FlushBatchAsync(batch, db, cancellationToken).ConfigureAwait(false);
-                flushed += BatchSize;
             }
         }
 
-        // The trailing partial batch is flushed by the caller after the loop; count it too
-        // so the reported "embedded" total is not short by up to BatchSize-1 rows per source.
-        return flushed + batch.Count;
+        // Count only chunks added this call. Every added chunk is persisted exactly once —
+        // either by an in-call flush here or by the caller's final FlushBatchAsync after the
+        // loop — so summing these returns equals the total rows persisted. The old
+        // "flushed + batch.Count" double-counted: batch.Count at return includes leftovers
+        // from earlier calls that were already counted when they were added.
+        return added;
     }
 
     // ---------------------------------------------------------------

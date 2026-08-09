@@ -38,6 +38,42 @@
             try { await navigator.clipboard.writeText(text); return true; }
             catch { return false; }
         };
+        window.islamCopilotSetTheme = (dark) => {
+            const on = !!dark;
+            document.documentElement.classList.toggle('dark', on);
+            try { localStorage.setItem('ic-theme', on ? 'dark' : 'light'); } catch { /* private mode */ }
+        };
+        window.islamCopilotReadTheme = () => {
+            let saved = null;
+            try { saved = localStorage.getItem('ic-theme'); } catch { /* private mode */ }
+            if (saved === 'dark') document.documentElement.classList.add('dark');
+            else if (saved === 'light') document.documentElement.classList.remove('dark');
+        };
+        window.islamCopilotGetArabicScale = () => {
+            try {
+                const v = parseFloat(localStorage.getItem('ic-arabic-scale'));
+                return Number.isFinite(v) && v >= 0.6 && v <= 2 ? v : 1;
+            } catch { return 1; }
+        };
+        window.islamCopilotSetArabicScale = (scale) => {
+            const s = Math.max(0.8, Math.min(1.6, parseFloat(scale) || 1));
+            document.documentElement.style.setProperty('--arabic-scale', s);
+            try { localStorage.setItem('ic-arabic-scale', String(s)); } catch { /* private mode */ }
+        };
+        window.islamCopilotReadArabicScale = () => {
+            document.documentElement.style.setProperty('--arabic-scale', window.islamCopilotGetArabicScale());
+        };
+        // Reapply the persisted theme on every page load before the app hydrates.
+        islamCopilotReadTheme();
+        // Same for the Arabic font scale preference.
+        islamCopilotReadArabicScale();
+        // Blazor's JS error handler sets an inline display:block on #blazor-error-ui when
+        // an unhandled error occurs. That inline style then persists across navigations and
+        // blocks the bottom strip — hide it on every route change (see MainLayout).
+        window.islamCopilotHideErrorUi = () => {
+            const el = document.getElementById('blazor-error-ui');
+            if (el) el.style.display = 'none';
+        };
     </script>
 
     

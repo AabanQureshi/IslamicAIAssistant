@@ -1,12 +1,16 @@
-﻿using Microsoft.AspNetCore.Components.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.ApplicationParts;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using System.Threading.RateLimiting;
 using IslamCopilot.AI.Configuration;
 using IslamCopilot.Server.Data;
 using IslamCopilot.Server.DataServices.Extensions;
 using IslamCopilot.WebPortal.Components;
 using IslamCopilot.WebPortal.Components.Account;
+using IslamCopilot.WebPortal.Infrastructure;
 using IslamCopilot.Server.Data.Data;
 
 
@@ -31,7 +35,14 @@ builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<IdentityUserAccessor>();
 builder.Services.AddScoped<IdentityRedirectManager>();
 builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
-builder.Services.AddAuthorization();
+builder.Services.AddHttpContextAccessor();
+// Authorization policies for the hosted DataServices controllers (mirrors WebAPI\Program.cs).
+builder.Services.AddScoped<IAuthorizationHandler, PremiumRequirementHandler>();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("Admin", policy => policy.RequireRole("Admin"));
+    options.AddPolicy("Premium", policy => policy.Requirements.Add(new PremiumRequirement()));
+});
 
 var authenticationBuilder = builder.Services.AddAuthentication(options =>
     {
@@ -96,7 +107,53 @@ builder.Services.AddSingleton<IslamCopilot.Framework.Services.ToastService>();
 // Add services to the container.
 var controllersAssembly = new AssemblyPart((typeof(FeaturesRegistrationExt)).Assembly);
 builder.Services.AddControllers().PartManager.ApplicationParts.Add(controllersAssembly);
-builder.Services.AddControllers();
+
+// In-memory rate limiting for the hosted DataServices controllers. The WebPortal has no
+// Redis-backed limiter dependency, so this uses a per-instance sliding-window limiter with
+// the same policy names the controllers reference ([EnableRateLimiting("ai"|"auth")]).
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, ct) =>
+    {
+        var ep = context.HttpContext.GetEndpoint();
+        var epMeta = ep?.Metadata?.Select(m => m.GetType().Name).ToArray();
+        var tag = $"{DateTime.UtcNow:HH:mm:ss.fff} 429 path={context.HttpContext.Request.Path} endpoint={ep?.DisplayName ?? "<none>"} meta=[{string.Join(",", epMeta ?? [])}] user={(context.HttpContext.User.Identity?.IsAuthenticated == true ? "authed" : "anon")}";
+        File.AppendAllText(Path.Combine(Path.GetTempPath(), "rl_probe.log"), tag + "\n");
+        Console.Error.WriteLine($"[RATE] 429 path={context.HttpContext.Request.Path} endpoint={ep?.DisplayName ?? "<none>"}");
+        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        await context.HttpContext.Response.WriteAsJsonAsync(new
+        {
+            error = "Too many requests. Please slow down now.",
+            retryAfterSeconds = 60
+        }, ct);
+    };
+
+    static string PartitionKey(HttpContext http) =>
+        http.User.Identity?.IsAuthenticated == true
+            ? "u:" + (http.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value ?? "anon")
+            : "ip:" + (http.Connection.RemoteIpAddress?.ToString() ?? "anon");
+
+    RateLimitPartition<string> Limiter(string key, int permitLimit)
+        => RateLimitPartition.Get(key, _ => new SlidingWindowRateLimiter(new SlidingWindowRateLimiterOptions
+        {
+            PermitLimit = permitLimit,
+            Window = TimeSpan.FromMinutes(1),
+            SegmentsPerWindow = 6,
+            AutoReplenishment = true
+        }));
+
+    options.AddPolicy("auth", http => Limiter(PartitionKey(http), 5));
+    options.AddPolicy("ai", http => Limiter(PartitionKey(http), 15));
+    options.AddPolicy("admin", http => Limiter(PartitionKey(http), 240));
+
+    // No GlobalLimiter: the WebPortal serves Blazor static assets (.wasm/.dll) and Razor
+    // pages, which would exhaust a global permit budget on every fresh page load (and 429
+    // the whole portal). Only [EnableRateLimiting("ai"|"auth"|"admin")] controllers are
+    // limited — exactly what the hosted DataServices controllers need. The WebAPI keeps its
+    // own GlobalLimiter because it serves only API endpoints.
+});
+
 var app = builder.Build();
 
 app.MapDefaultEndpoints();
@@ -120,10 +177,20 @@ else
 
 app.UseHttpsRedirection();
 
-
 app.UseAntiforgery();
 
-app.MapStaticAssets();
+// The Blazor runtime cold-start streams ~300 .wasm/.dll assets from _framework/ in one
+// HTTP/2 burst. With rate limiting in the pipeline that burst trips the reject path and
+// bricks the WebAssembly half of the app (hundreds of 429s). Static assets must never be
+// rate-limited — only the hosted DataServices controllers carry [EnableRateLimiting].
+app.MapStaticAssets().DisableRateLimiting();
+
+// Hosted DataServices controllers rely on the auth policies and rate limiter registered
+// above; without these middleware calls their [Authorize]/[EnableRateLimiting] attributes
+// are never enforced (mirrors the WebAPI pipeline order).
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()
     .AddInteractiveWebAssemblyRenderMode()
@@ -131,7 +198,23 @@ app.MapRazorComponents<App>()
         typeof(IslamCopilot.WebPortal.Client._Imports).Assembly,
         typeof(IslamCopilot.Razor._Imports).Assembly]);
 
-// Add additional endpoints required by the Identity /Account Razor components.
-//app.MapAdditionalIdentityEndpoints();
 app.MapControllers();
+
+// Logout endpoint for the Sidebar's form POST to /Account/Logout (root path, not /app).
+// The full MapAdditionalIdentityEndpoints() requires the Microsoft.AspNetCore.Identity.UI
+// package, which this project doesn't reference (account pages are custom Razor components).
+// This minimal handler replicates what it maps for Logout: validate the anti-forgery token,
+// sign out the cookie, redirect to the supplied return URL.
+app.MapPost("/Account/Logout", async (
+    SignInManager<ApplicationUser> signInManager,
+    Microsoft.AspNetCore.Antiforgery.IAntiforgery antiforgery,
+    HttpContext http,
+    [Microsoft.AspNetCore.Mvc.FromForm(Name = "ReturnUrl")] string? returnUrl) =>
+{
+    await antiforgery.ValidateRequestAsync(http);
+    await signInManager.SignOutAsync();
+    http.Response.Redirect(string.IsNullOrWhiteSpace(returnUrl) ? "/" : returnUrl);
+    return Microsoft.AspNetCore.Http.Results.Empty;
+}).RequireAuthorization();
+
 app.Run();

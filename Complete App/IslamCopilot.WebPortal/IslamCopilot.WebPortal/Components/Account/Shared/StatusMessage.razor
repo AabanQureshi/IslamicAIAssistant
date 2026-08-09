@@ -1,9 +1,11 @@
-﻿@if (!string.IsNullOrEmpty(Message))
+@if (!string.IsNullOrEmpty(Message))
 {
-    var statusMessageClass = Message.StartsWith("Error") ? "danger" : "success";
-    <div class="alert alert-@statusMessageClass alert-dismissible" role="alert">
+    var isError = Message.StartsWith("Error", StringComparison.OrdinalIgnoreCase);
+    <div role="alert"
+         class="@(isError
+             ? "border-danger/25 bg-danger/10 text-danger"
+             : "border-success/25 bg-success/10 text-success") rounded-[12px] border px-4 py-3 text-sm font-medium mb-6">
         @Message
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 }
 

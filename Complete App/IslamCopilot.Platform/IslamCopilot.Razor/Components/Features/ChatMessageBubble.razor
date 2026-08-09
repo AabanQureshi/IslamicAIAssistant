@@ -33,7 +33,7 @@ else
                 <div class="flex flex-wrap gap-1.5 mt-2">
                     @foreach (var c in Citations)
                     {
-                        <CitationChip Reference="@c.Reference" Grade="@c.Grade" OnClick="@(() => OnCitationClick.InvokeAsync(c))" />
+                        <CitationChip Reference="@c.Reference" Grade="@c.Grade" Href="@c.Target" OnClick="@(() => OnCitationClick.InvokeAsync(c))" />
                     }
                 </div>
             }
@@ -95,5 +95,5 @@ else
 
     [Inject] private Microsoft.JSInterop.IJSRuntime JS { get; set; } = default!;
 
-    public sealed record CitationItem(string Reference, string? Grade, string? Source = null);
+    public sealed record CitationItem(string Reference, string? Grade, string? Source = null, string? Target = null);
 }

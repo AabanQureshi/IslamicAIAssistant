@@ -21,14 +21,18 @@ public static class CitationEngine
                     citations.Add(new AiCitation(
                         "Quran",
                         $"Surah {ayah.SurahName} {ayah.SurahNumber}:{ayah.AyahNumber}",
-                        null));
+                        null,
+                        $"/app/quran/{ayah.SurahNumber}/{ayah.AyahNumber}"));
                     break;
 
                 case HadithContent hadith:
                     citations.Add(new AiCitation(
                         "Hadith",
                         $"{hadith.Book} · {hadith.HadithNumber}",
-                        hadith.Grade));
+                        hadith.Grade,
+                        hadith.BookId is { } b && hadith.ChapterId is { } c
+                            ? $"/app/hadith/{b}/{c}/{hadith.HadithNumber}"
+                            : null));
                     break;
             }
         }

@@ -1,0 +1,58 @@
+@using Microsoft.JSInterop
+@* Reader-side Arabic font-size control. Persisted to localStorage (ic-arabic-scale)
+   and applied as --arabic-scale on <html>, which .arabic multiplies against. *@
+<div class="inline-flex items-center gap-0.5 rounded-full border border-borderlight bg-sand p-1"
+     role="group" aria-label="Arabic text size">
+    <button type="button"
+            class="flex items-center justify-center w-9 h-9 rounded-full text-base font-bold text-charcoal-mid hover:text-teal hover:bg-borderlight transition-colors disabled:opacity-40 disabled:pointer-events-none"
+            aria-label="Decrease Arabic text size"
+            disabled="@(Scale <= MinScale)"
+            @onclick="Decrease">A−</button>
+    <span class="w-11 text-center text-xs font-semibold text-charcoal-mid tabular-nums" aria-live="polite">@Percent</span>
+    <button type="button"
+            class="flex items-center justify-center w-9 h-9 rounded-full text-base font-bold text-charcoal-mid hover:text-teal hover:bg-borderlight transition-colors disabled:opacity-40 disabled:pointer-events-none"
+            aria-label="Increase Arabic text size"
+            disabled="@(Scale >= MaxScale)"
+            @onclick="Increase">A+</button>
+</div>
+
+@code {
+    private const double MinScale = 0.8;
+    private const double MaxScale = 1.6;
+    private const double Step = 0.1;
+
+    private double Scale = 1;
+    private string Percent => $"{Math.Round(Scale * 100)}%";
+
+    [Inject] private Microsoft.JSInterop.IJSRuntime JS { get; set; } = default!;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Prerender runs without a live circuit — read the persisted value only
+        // once the component is interactive, then show the real percentage.
+        if (!firstRender) return;
+        try { Scale = await JS.InvokeAsync<double>("islamCopilotGetArabicScale"); }
+        catch { Scale = 1; }
+        StateHasChanged();
+    }
+
+    private async Task Increase()
+    {
+        if (Scale >= MaxScale) return;
+        Scale = Math.Round(Math.Min(MaxScale, Scale + Step), 1);
+        await ApplyAsync();
+    }
+
+    private async Task Decrease()
+    {
+        if (Scale <= MinScale) return;
+        Scale = Math.Round(Math.Max(MinScale, Scale - Step), 1);
+        await ApplyAsync();
+    }
+
+    private async Task ApplyAsync()
+    {
+        try { await JS.InvokeVoidAsync("islamCopilotSetArabicScale", Scale); }
+        catch { }
+    }
+}

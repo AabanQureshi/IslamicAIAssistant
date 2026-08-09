@@ -8,14 +8,19 @@ namespace IslamCopilot.AI.ChatClients;
 
 public sealed class ChatClient : AIClient, IChatClient
 {
-    private readonly ExtAIChatClient chatClient;
+    private readonly ExtAIChatClient? chatClient;
 
     public ChatClient(AIConfig configuration) : base(configuration)
     {
-        chatClient = openAIClient
-                    .GetChatClient(configuration.ChatModel)
-                    .AsIChatClient();
+        chatClient = IsConfigured
+            ? openAIClient!.GetChatClient(configuration.ChatModel).AsIChatClient()
+            : null;
     }
+
+    /// <summary>Streamed when the AI provider is not configured, so /app/chat shows a clear
+    /// state instead of crashing (the old ctor threw on empty key at DI resolution).</summary>
+    public const string NotConfiguredMessage =
+        "AI chat isn't configured on this server yet. Contact the administrator to enable it.";
 
     /// <summary>
     /// Message streamed when retrieval found nothing for a content-grounded operation,
@@ -48,6 +53,13 @@ public sealed class ChatClient : AIClient, IChatClient
         bool hasRetrievedContent = true,
         QueryLanguage queryLanguage = QueryLanguage.Unknown)
     {
+        // AI unconfigured: surface a friendly state instead of crashing on a null client.
+        if (chatClient is null)
+        {
+            yield return NotConfiguredMessage;
+            yield break;
+        }
+
         // No-match guard: refuse rather than risk a fabricated answer.
         if (!hasRetrievedContent && RequiresContent(queryOperation))
         {

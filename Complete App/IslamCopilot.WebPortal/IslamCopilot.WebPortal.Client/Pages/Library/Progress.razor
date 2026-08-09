@@ -64,8 +64,8 @@
             var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
             progress.Clear();
             progress.AddRange(await UserContent.GetReadingProgressAsync(userId, CancellationToken.None));
-            completedSurahs = progress.Count(p => p.IsCompleted);
-            ayahsRead = progress.Sum(p => p.AyahNumber ?? 0);
+            completedSurahs = progress.Where(p => p.IsCompleted).Select(p => p.SurahNumber).Distinct().Count();
+            ayahsRead = progress.Count(p => p.IsCompleted);
             streakDays = progress.Max(p => p.StreakDays);
         }
         catch { }

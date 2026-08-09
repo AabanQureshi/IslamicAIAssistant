@@ -12,23 +12,30 @@
 @inject IdentityRedirectManager RedirectManager
 @inject NavigationManager NavigationManager
 
-<PageTitle>Resend email confirmation</PageTitle>
+<PageTitle>Resend Confirmation</PageTitle>
 
-<h1>Resend email confirmation</h1>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <EditForm Model="Input" method="post" OnValidSubmit="OnValidSubmitAsync" FormName="resendConfirmation">
-            <DataAnnotationsValidator />
-            <ValidationSummary class="text-danger" role="alert" />
-            <div class="form-floating mb-3">
-                <InputText @bind-Value="Input.Email" id="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
-                <label for="Input.Email" class="form-label">Email</label>
-                <ValidationMessage For="() => Input.Email" class="text-danger" />
-            </div>
-            <button type="submit" class="w-100 btn btn-lg btn-primary">Resend</button>
-        </EditForm>
+<div class="text-center mb-7">
+    <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-teal/10">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B7A6E" stroke-width="1.8" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="m3 7 9 6 9-6" />
+        </svg>
     </div>
+    <h1 class="text-[28px] font-semibold text-charcoal mb-1">Resend Confirmation</h1>
+    <p class="text-sm text-charcoal-light">We'll send you a fresh confirmation link</p>
+</div>
+
+<EditForm Model="Input" method="post" OnValidSubmit="OnValidSubmitAsync" FormName="resendConfirmation">
+    <DataAnnotationsValidator />
+
+    <FormField Label="Email Address" Id="resend-email" @bind-Value="Input.Email"
+               Placeholder="your@email.com" Autocomplete="email" Required="true" />
+
+    <button type="submit" class="btn-auth">Resend</button>
+</EditForm>
+
+<div class="mt-6 text-center text-sm">
+    <a href="Account/Login" class="text-primary hover:text-primary-dark font-medium hover:underline underline-offset-2">Back to sign in</a>
 </div>
 
 @code {

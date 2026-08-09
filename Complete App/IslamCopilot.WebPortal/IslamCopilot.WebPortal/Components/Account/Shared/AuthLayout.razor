@@ -1,0 +1,61 @@
+@inherits LayoutComponentBase
+
+<div class="min-h-screen flex flex-col lg:flex-row bg-sand text-charcoal">
+
+    @* ── Branding panel (desktop) ─────────────────────────────────────── *@
+    <aside class="hidden lg:flex lg:w-[40%] relative overflow-hidden bg-indigo text-white lg:flex-col lg:justify-between lg:p-12">
+        <div class="absolute inset-0" aria-hidden="true">
+            <div class="absolute inset-0 bg-gradient-to-br from-indigo via-indigo to-teal/25"></div>
+            <svg class="absolute inset-0 w-full h-full" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                    <pattern id="auth-star" width="140" height="140" patternUnits="userSpaceOnUse">
+                        <g fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1">
+                            <rect x="30" y="30" width="80" height="80" />
+                            <rect x="30" y="30" width="80" height="80" transform="rotate(45 70 70)" />
+                        </g>
+                    </pattern>
+                </defs>
+                <rect width="400" height="400" fill="url(#auth-star)" />
+                <circle cx="200" cy="200" r="190" stroke="white" stroke-opacity="0.05" />
+                <circle cx="200" cy="200" r="120" stroke="white" stroke-opacity="0.05" />
+            </svg>
+        </div>
+
+        <div class="relative">
+            <a href="/" class="inline-flex items-center gap-2.5 no-underline">
+                <svg width="34" height="34" viewBox="0 0 28 28" aria-hidden="true">
+                    <polygon points="14,2 17,11 14,14 11,11" fill="#C9A84C" opacity="0.4" />
+                    <polygon points="14,2 17,11 26,14 17,17 14,26 11,17 2,14 11,11" fill="#C9A84C" />
+                </svg>
+                <span class="font-display text-xl font-bold text-white">IslamCopilot</span>
+            </a>
+        </div>
+
+        <div class="relative mt-auto pt-20">
+            <h1 class="font-display text-[28px] font-semibold leading-tight mb-3">Welcome to<br />IslamCopilot</h1>
+            <p class="text-white/70 text-sm leading-relaxed max-w-sm">Explore Islamic knowledge with AI — ask, learn, and deepen your understanding of the Quran and Hadith.</p>
+        </div>
+
+        <p class="relative text-xs text-white/40 pt-12">© @DateTime.Now.Year IslamCopilot &middot; All rights reserved</p>
+    </aside>
+
+    @* ── Branding bar (mobile) ────────────────────────────────────────── *@
+    <div class="lg:hidden flex items-center bg-indigo px-5 py-4">
+        <a href="/" class="inline-flex items-center gap-2 no-underline">
+            <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+                <polygon points="14,2 17,11 14,14 11,11" fill="#C9A84C" opacity="0.4" />
+                <polygon points="14,2 17,11 26,14 17,17 14,26 11,17 2,14 11,11" fill="#C9A84C" />
+            </svg>
+            <span class="font-display text-lg font-semibold text-white">IslamCopilot</span>
+        </a>
+    </div>
+
+    @* ── Form panel ───────────────────────────────────────────────────── *@
+    <main class="flex-1 flex items-center justify-center p-5 sm:p-8">
+        <div class="w-full max-w-[420px] rounded-[16px] border border-borderlight bg-white shadow-[0_4px_12px_rgba(0,0,0,0.10)] px-6 py-8 sm:px-9 sm:py-10">
+            @Body
+        </div>
+    </main>
+</div>
+
+<script src="js/auth.js"></script>

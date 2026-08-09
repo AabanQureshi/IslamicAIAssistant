@@ -1,4 +1,7 @@
 @inherits LayoutComponentBase
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+@implements IDisposable
 
 <div class="app-shell min-h-screen flex bg-sand text-charcoal">
     <Sidebar Open="@sidebarOpen" OnClose="@CloseSidebar" />
@@ -27,6 +30,25 @@
 
 @code {
     private bool sidebarOpen;
+
+    protected override void OnInitialized()
+    {
+        // A stale inline display:block on #blazor-error-ui (set by Blazor's JS error
+        // handler) persists across navigations and blocks the bottom of the viewport.
+        // Clear it whenever the route changes so a one-off error can't wedge the UI.
+        Navigation.LocationChanged += HideErrorUiOnNavigate;
+    }
+
+    private async void HideErrorUiOnNavigate(object? sender, LocationChangedEventArgs e)
+    {
+        try { await JS.InvokeVoidAsync("islamCopilotHideErrorUi"); }
+        catch { /* prerender / detached — nothing to hide yet */ }
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= HideErrorUiOnNavigate;
+    }
 
     private void ToggleSidebar() => sidebarOpen = !sidebarOpen;
 

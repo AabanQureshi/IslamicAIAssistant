@@ -4,6 +4,7 @@
 
 /* ===== Base ===== */
 @layer base {
+  :root { --arabic-scale: 1; }
   html { scroll-behavior: smooth; }
   body {
     @apply bg-sand text-charcoal antialiased;
@@ -25,14 +26,21 @@
 
 /* ===== Arabic / RTL ===== */
 @layer utilities {
+  /* Font size is computed from the inherited (parent) size so a reader-side
+     --arabic-scale preference can never be overridden by a text-* utility on
+     the same element. Keep text-* size classes on a parent/wrapper element. */
   .arabic {
     @apply font-arabic;
+    font-size: calc(1em * var(--arabic-scale, 1));
     direction: rtl;
     unicode-bidi: isolate;
     letter-spacing: 0;
     line-height: 1.9;
   }
+  /* Light decorative gold — accents only, not reading text (fails 4.5:1 on white). */
   .arabic-gold { color: #C9A84C; }
+  /* High-contrast ink for Arabic reading text (charcoal on white ≈ 15:1). */
+  .arabic-ink { color: #1A1A2E; }
   .tabular-nums { font-variant-numeric: tabular-nums; }
 }
 
@@ -68,5 +76,100 @@
   }
   .navbar {
     @apply bg-white shadow-sm border-b border-gray-200;
+  }
+}
+
+/* ===== Auth pages ===== */
+@layer components {
+  .auth-input {
+    @apply w-full h-11 px-3.5 text-sm text-charcoal bg-white border border-borderlight rounded-[12px] placeholder:text-charcoal-light transition-all duration-200;
+  }
+  .auth-input:focus {
+    outline: none;
+    border-color: #1A1F3D;
+    box-shadow: 0 0 0 3px rgba(26, 31, 61, 0.12);
+  }
+  .auth-input.invalid {
+    border-color: #B44A4A;
+    box-shadow: 0 0 0 3px rgba(180, 74, 74, 0.10);
+  }
+  .auth-input:disabled {
+    @apply bg-gray-100 text-gray-400 cursor-not-allowed;
+  }
+
+  .btn-auth {
+    @apply inline-flex items-center justify-center gap-2 w-full h-11 rounded-[10px] bg-indigo text-white text-[15px] font-semibold transition-all duration-200 hover:bg-indigo-mid active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100;
+  }
+
+  .pw-check {
+    @apply list-none space-y-1 mt-2 text-xs;
+  }
+  .pw-check li {
+    @apply text-charcoal-light transition-colors;
+  }
+  .pw-check li::before {
+    content: "\2717";
+    margin-right: 0.5rem;
+    color: #B44A4A;
+  }
+  .pw-check li.ok {
+    @apply text-success;
+  }
+  .pw-check li.ok::before {
+    content: "\2713";
+    color: #2D8A6E;
+  }
+
+  .auth-match-msg {
+    @apply mt-1.5 block text-xs;
+  }
+  .auth-match-msg:not(.ok) {
+    @apply text-danger;
+  }
+  .auth-match-msg.ok {
+    @apply text-success;
+  }
+}
+
+/* ===== Theme toggle switch (Settings) — 44x24 track, sliding knob, on-state fills ===== */
+@layer components {
+  .tgl {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .tgl input {
+    position: absolute;
+    width: 0;
+    height: 0;
+    opacity: 0;
+  }
+  .tgl-slider {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: #E8E4DE;
+    transition: background-color 200ms;
+  }
+  .tgl-slider::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    box-shadow: 0 1px 3px rgba(26, 31, 61, 0.25);
+    transition: transform 200ms;
+  }
+  .tgl input:checked + .tgl-slider {
+    background: #1B7A6E;
+  }
+  .tgl input:checked + .tgl-slider::before {
+    transform: translateX(20px);
   }
 }

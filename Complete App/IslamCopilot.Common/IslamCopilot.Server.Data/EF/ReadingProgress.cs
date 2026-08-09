@@ -21,6 +21,9 @@ public class ReadingProgress : AuditEntityBase
 
     public bool IsCompleted { get; set; }
 
+    /// <summary>UTC timestamp of the last completion, used to derive the streak.</summary>
+    public DateTime? LastCompletedAt { get; set; }
+
     /// <summary>Consecutive-day reading streak for this target.</summary>
     public int StreakDays { get; set; }
 }

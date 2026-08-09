@@ -23,6 +23,15 @@ public class AyahModel
     public string? Translation { get; set; }
     public string? Tafsir { get; set; }
     public string TranslationLanguage { get; set; } = "en";
+
+    // Reading metadata — carried on the ayah so the reader never needs a
+    // second per-ayah fetch for the context panel.
+    public int Juz { get; set; }
+    public int Manzil { get; set; }
+    public int Ruku { get; set; }
+    public int HizbQuarter { get; set; }
+    public bool Sajda { get; set; }
+    public string? SajdaType { get; set; }
 }
 
 public class AyahMetadataModel
@@ -67,5 +76,25 @@ public class HadithModel
     public string? TextArabic { get; set; }
     public string? Translation { get; set; }
     public string? Grade { get; set; }
+    public int? BookId { get; set; }
+    public int? ChapterId { get; set; }
     public string TranslationLanguage { get; set; } = "en";
+}
+
+public sealed class AyahSearchResult
+{
+    public int SurahNumber { get; init; }
+    public int AyahNumber { get; init; }
+    public string SurahName { get; init; } = string.Empty;
+    public string Snippet { get; init; } = string.Empty;
+    public string Language { get; init; } = string.Empty;
+}
+
+public sealed class HadithSearchResult
+{
+    public int BookId { get; init; }
+    public int? ChapterId { get; init; }
+    public string Book { get; init; } = string.Empty;
+    public string HadithNumber { get; init; } = string.Empty;
+    public string Snippet { get; init; } = string.Empty;
 }

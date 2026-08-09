@@ -12,6 +12,8 @@ namespace IslamCopilot.Core.Models.DTOs
         public string Translation { get; init; } = string.Empty;
         public string TranslationLanguage { get; init; } = string.Empty;
         public string? Grade { get; init; }
+        public int? BookId { get; init; }
+        public int? ChapterId { get; init; }
         public string? Narrator { get; init; }
 
         public string BuildContext()

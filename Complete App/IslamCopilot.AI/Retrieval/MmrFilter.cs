@@ -96,8 +96,13 @@ public static class MmrFilter
             _ => string.Empty
         };
 
-    private static HashSet<string> GetWordSet(string text)
+    private static HashSet<string> GetWordSet(string? text)
     {
+        // Translation is nullable on AyahContent/HadithContent — treat a null or
+        // blank comparable text as an empty word set rather than crashing on Split.
+        if (string.IsNullOrWhiteSpace(text))
+            return [];
+
         return text.Split(' ', StringSplitOptions.RemoveEmptyEntries)
                    .Select(w => w.ToLowerInvariant())
                    .ToHashSet();

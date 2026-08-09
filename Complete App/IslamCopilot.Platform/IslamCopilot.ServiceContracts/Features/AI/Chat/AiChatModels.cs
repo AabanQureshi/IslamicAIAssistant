@@ -10,7 +10,7 @@ public class AiChatRequest
 }
 
 /// <summary>A citation attached to the generated answer, e.g. "Surah Al-Baqarah 2:255".</summary>
-public record AiCitation(string Source, string Reference, string? Grade);
+public record AiCitation(string Source, string Reference, string? Grade, string? Target = null);
 
 /// <summary>Base event for the SSE stream.</summary>
 public abstract record AiChatEvent;
@@ -26,3 +26,6 @@ public sealed record AiChatDoneEvent(int CreditsDebited, IReadOnlyList<AiCitatio
 
 /// <summary>One persisted message in a session, used to reload the chat thread on revisit.</summary>
 public sealed record AiChatMessageModel(string Role, string Content, string? CitationsJson);
+
+/// <summary>One row in the user's chat-history list (newest first).</summary>
+public sealed record AiChatSessionSummary(string SessionId, string Title, DateTime UpdatedAt);

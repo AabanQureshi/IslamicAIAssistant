@@ -1,0 +1,91 @@
+@page "/Account/ConfirmEmail"
+@attribute [ExcludeFromInteractiveRouting]
+
+@using System.Text
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.WebUtilities
+@using IslamCopilot.Server.Data
+
+@inject UserManager<ApplicationUser> UserManager
+@inject ILogger<ConfirmEmail> Logger
+
+<PageTitle>Confirm Email</PageTitle>
+
+<div class="text-center mb-7">
+    <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full @(confirmed ? "bg-teal/10" : "bg-danger/10")">
+        @if (confirmed)
+        {
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1B7A6E" stroke-width="1.8" aria-hidden="true">
+                <path d="M20 6 9 17l-5-5" />
+            </svg>
+        }
+        else
+        {
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B42318" stroke-width="1.8" aria-hidden="true">
+                <path d="M12 9v4M12 17h.01" />
+                <circle cx="12" cy="12" r="9" />
+            </svg>
+        }
+    </div>
+    <h1 class="text-[28px] font-semibold text-charcoal mb-1">@(confirmed ? "Email Confirmed" : "Confirmation Failed")</h1>
+    <p class="text-sm text-charcoal-light">@message</p>
+</div>
+
+@if (confirmed)
+{
+    <div class="text-center">
+        <a href="Account/Login"
+           class="inline-flex items-center justify-center gap-2 h-11 px-8 rounded-[10px] bg-indigo text-white text-sm font-semibold transition-colors hover:bg-indigo/90 active:scale-[0.98]">
+            Log in
+        </a>
+    </div>
+}
+else
+{
+    <div class="text-center">
+        <a href="Account/ResendEmailConfirmation"
+           class="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-[10px] border border-indigo text-indigo text-sm font-semibold transition-colors hover:bg-indigo/5 active:scale-[0.98]">
+            Resend Confirmation Email
+        </a>
+    </div>
+}
+
+@code {
+    private bool confirmed;
+    private string? message;
+
+    [SupplyParameterFromQuery]
+    private string? UserId { get; set; }
+
+    [SupplyParameterFromQuery]
+    private string? Code { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (UserId == null || Code == null)
+        {
+            message = "Email verification link is incomplete. Please request a new one.";
+            return;
+        }
+
+        var user = await UserManager.FindByIdAsync(UserId);
+        if (user == null)
+        {
+            message = "We couldn't find that account. Please register and try again.";
+            return;
+        }
+
+        var code = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(Code));
+        var result = await UserManager.ConfirmEmailAsync(user, code);
+        if (result.Succeeded)
+        {
+            confirmed = true;
+            Logger.LogInformation("Email confirmed for user {UserId}.", user.Id);
+            message = "Your email has been verified. You're all set to sign in.";
+        }
+        else
+        {
+            message = "This confirmation link is invalid or has expired. Please request a new one.";
+        }
+    }
+}

@@ -42,8 +42,19 @@ public class AiChatServerDataService : IAiChatDataService
         string userId,
         [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken)
     {
+        // AI provider not configured: surface a friendly state and stop, before QUE/planner
+        // retrieval/embedding can throw. This is what keeps /app/chat from 500ing on a
+        // missing NVIDIA/Ollama key — the eager OpenAIClient ctor used to throw at DI time.
+        if (!_chatClient.IsConfigured)
+        {
+            yield return new AiChatStatusEvent(string.Empty, "AI chat isn't configured", "Unknown");
+            yield return new AiChatTokenEvent(ChatClient.NotConfiguredMessage);
+            yield return new AiChatDoneEvent(0, Array.Empty<IslamCopilot.ServiceContracts.Features.AI.Chat.AiCitation>());
+            yield break;
+        }
+
         var sessionId = await _sessions.GetOrCreateSessionAsync(userId, request.SessionId, cancellationToken);
-        var priorContext = await _sessions.GetConversationContextAsync(sessionId, cancellationToken);
+        var priorContext = await _sessions.GetConversationContextAsync(sessionId, userId, cancellationToken);
 
         // ── QUE: understand the query ──
         var understanding = await _que.UnderstandQueryAsync(request.Message, cancellationToken);
@@ -87,6 +98,7 @@ public class AiChatServerDataService : IAiChatDataService
         // Both turns appended in a single locked context-cache write.
         await _sessions.AppendToContextCacheAsync(
             sessionId,
+            userId,
             [
                 new ChatSessionService.CachedTurn("user", request.Message),
                 new ChatSessionService.CachedTurn("assistant", assistantContent.ToString())
@@ -96,10 +108,18 @@ public class AiChatServerDataService : IAiChatDataService
         if (!verified)
             yield return new AiChatTokenEvent(unverifiedSuffix);
 
-        // ── Credits: context consumption, idempotent per turn (stable referenceId) ──
-        var referenceId = $"{userId}:{sessionId}:{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(request.Message)))}";
+        // ── Credits: context consumption, unique per LLM call so repeating the same
+        //    question is billed for each ask (the message hash stays informative) ──
+        var messageHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(request.Message)));
+        var referenceId = $"{sessionId}:{messageHash[..16]}:{Guid.NewGuid():N}";
         int credits = _credits.CalculateCredits(userTokens + outTokens);
-        await _credits.DebitAsync(userId, credits, userTokens + outTokens, referenceId, cancellationToken);
+        var debitApplied = await _credits.DebitAsync(userId, credits, userTokens + outTokens, referenceId, cancellationToken);
+        if (!debitApplied)
+        {
+            // Refuse the turn: insufficient credits. Throwing surfaces an SSE error frame
+            // via the controller's catch-all, matching the existing error contract.
+            throw new InvalidOperationException("You have run out of credits. Please upgrade your plan or top up your account.");
+        }
 
         yield return new AiChatDoneEvent(credits, citations);
     }
@@ -111,7 +131,14 @@ public class AiChatServerDataService : IAiChatDataService
         string userId,
         CancellationToken cancellationToken)
     {
-        var rows = await _sessions.GetMessagesAsync(sessionId, cancellationToken);
+        var rows = await _sessions.GetMessagesAsync(sessionId, userId, cancellationToken);
         return rows.Select(m => new AiChatMessageModel(m.Role, m.Content, m.CitationsJson)).ToList();
     }
+
+    public Task<IReadOnlyList<AiChatSessionSummary>> ListSessionsAsync(
+        string userId,
+        int pageNumber,
+        int pageSize,
+        CancellationToken cancellationToken)
+        => _sessions.ListSessionsAsync(userId, pageNumber, pageSize, cancellationToken);
 }

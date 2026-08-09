@@ -78,9 +78,18 @@ public class AuthServerDataService : IAuthDataService
     public async Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
     {
         var user = await _userManager.FindByEmailAsync(request.Email);
-        if (user is null || !await _userManager.CheckPasswordAsync(user, request.Password))
+        if (user is null)
         {
-            _audit.Write(request.Email, "auth.login-failed", "User", user?.Id);
+            // No account to lock — never record an access failure for a missing user.
+            _audit.Write(request.Email, "auth.login-failed", "User", null);
+            throw new InvalidOperationException("Invalid email or password.");
+        }
+
+        if (!await _userManager.CheckPasswordAsync(user, request.Password))
+        {
+            // Bad credentials count toward Identity lockout (MaxFailedAccessAttempts).
+            await _userManager.AccessFailedAsync(user);
+            _audit.Write(user.Id, "auth.login-failed", "User", user.Id);
             throw new InvalidOperationException("Invalid email or password.");
         }
 
@@ -98,6 +107,8 @@ public class AuthServerDataService : IAuthDataService
             throw new InvalidOperationException("Email is not confirmed. Check your inbox for the confirmation link.");
         }
 
+        // Successful password login resets the lockout counter.
+        await _userManager.ResetAccessFailedCountAsync(user);
         _audit.Write(user.Id, "auth.login", "User", user.Id);
         return await BuildResponseAsync(user, cancellationToken);
     }
@@ -475,6 +486,15 @@ public class AuthServerDataService : IAuthDataService
         if (alreadyRedeemed)
             return;
 
+        // Credit both spendable balances. ReferenceId keys off the redemption
+        // (unique on code+user) so the whole apply is idempotent.
+        var referenceId = $"referral:{referral.Id}:{newUserId}";
+
+        await ApplySubscriptionCreditAsync(db, newUserId, referral.BonusCredits,
+            "Referral bonus", $"{referenceId}:bonus", newUserId, ct);
+        await ApplySubscriptionCreditAsync(db, referral.UserId, referral.BonusCredits,
+            "Referral reward", $"{referenceId}:reward", newUserId, ct);
+
         db.ReferralRedemptions.Add(new ReferralRedemption
         {
             ReferralCodeId = referral.Id,
@@ -483,21 +503,52 @@ public class AuthServerDataService : IAuthDataService
             CreatedBy = newUserId
         });
 
-        db.CreditTransactions.Add(new CreditTransaction
+        try
         {
-            UserId = newUserId,
-            Amount = referral.BonusCredits,
-            Reason = "Referral bonus",
-            CreatedBy = newUserId
-        });
-        db.CreditTransactions.Add(new CreditTransaction
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
         {
-            UserId = referral.UserId,
-            Amount = referral.BonusCredits,
-            Reason = "Referral reward",
-            CreatedBy = newUserId
-        });
+            // Lost a concurrent redemption race (unique index on code+user) —
+            // the other request already applied it; skip without crediting twice.
+            db.ChangeTracker.Clear();
+        }
+    }
 
-        await db.SaveChangesAsync(ct);
+    private async Task ApplySubscriptionCreditAsync(
+        IslamCopilot.Server.Data.Data.IslamCopilotDbContext db,
+        string userId,
+        int credits,
+        string reason,
+        string referenceId,
+        string createdBy,
+        CancellationToken ct)
+    {
+        var subscription = await db.Subscriptions
+            .FirstOrDefaultAsync(s => s.UserId == userId && !s.IsDeleted, ct);
+        if (subscription is null)
+        {
+            subscription = new SubscriptionEntity
+            {
+                UserId = userId,
+                PlanId = "free",
+                Status = IslamCopilot.Common.Enums.SubscriptionStatus.Active,
+                CreditsRemaining = 0,
+                CreatedBy = createdBy
+            };
+            db.Subscriptions.Add(subscription);
+        }
+
+        subscription.CreditsRemaining = Math.Max(0, subscription.CreditsRemaining + credits);
+        subscription.UpdatedAt = DateTime.UtcNow;
+
+        db.CreditTransactions.Add(new CreditTransaction
+        {
+            UserId = userId,
+            Amount = credits,
+            Reason = reason,
+            ReferenceId = referenceId,
+            CreatedBy = createdBy
+        });
     }
 }

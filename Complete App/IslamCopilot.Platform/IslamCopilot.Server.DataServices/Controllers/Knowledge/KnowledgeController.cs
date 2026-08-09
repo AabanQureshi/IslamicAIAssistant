@@ -1,4 +1,5 @@
 using IslamCopilot.ServiceContracts.Features.Knowledge;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IslamCopilot.Server.DataServices.Controllers.Knowledge;
@@ -61,4 +62,14 @@ public class KnowledgeController : ControllerBase
         var result = await _knowledge.GetHadithAsync(bookId, hadithNumber, language, ct);
         return result is null ? NotFound() : Ok(result);
     }
+
+    [HttpGet("search/ayahs")]
+    [Authorize]
+    public async Task<ActionResult<IReadOnlyList<AyahSearchResult>>> SearchAyahs([FromQuery] string term, [FromQuery] string language = "en", [FromQuery] int limit = 8, CancellationToken ct = default)
+        => Ok(await _knowledge.SearchAyahsAsync(term, language, limit, ct));
+
+    [HttpGet("search/hadiths")]
+    [Authorize]
+    public async Task<ActionResult<IReadOnlyList<HadithSearchResult>>> SearchHadiths([FromQuery] string term, [FromQuery] string language = "en", [FromQuery] int limit = 8, CancellationToken ct = default)
+        => Ok(await _knowledge.SearchHadithsAsync(term, language, limit, ct));
 }

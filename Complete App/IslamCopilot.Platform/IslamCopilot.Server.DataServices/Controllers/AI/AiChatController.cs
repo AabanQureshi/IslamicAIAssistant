@@ -63,6 +63,20 @@ public class AiChatController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// Lists the caller's chat sessions (newest first, paginated) so clients can render
+    /// a chat-history rail. Mirrors the in-process contract used by the WebPortal.
+    /// </summary>
+    [HttpGet("sessions")]
+    [ProducesResponseType(typeof(IReadOnlyList<AiChatSessionSummary>), 200)]
+    public async Task<IActionResult> Sessions([FromQuery] int page = 1, [FromQuery] int pageSize = 10)
+    {
+        var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+                     ?? "anonymous";
+        var result = await _chat.ListSessionsAsync(userId, page, pageSize, HttpContext.RequestAborted);
+        return Ok(result);
+    }
+
     private async Task WriteSse(string eventName, string data, CancellationToken ct)
     {
         var frame = System.Text.Encoding.UTF8.GetBytes($"event: {eventName}\ndata: {data}\n\n");

@@ -142,6 +142,7 @@ public class UserContentServerDataService : IUserContentDataService
                 Position = r.Position,
                 IsCompleted = r.IsCompleted,
                 StreakDays = r.StreakDays,
+                LastCompletedAt = r.LastCompletedAt,
                 UpdatedAt = r.UpdatedAt
             })
             .AsNoTracking()
@@ -179,8 +180,27 @@ public class UserContentServerDataService : IUserContentDataService
             entity.IsCompleted = request.IsCompleted;
             entity.UpdatedAt = DateTime.UtcNow;
             entity.UpdatedBy = userId;
-            if (request.IsCompleted)
+        }
+
+        if (request.IsCompleted)
+        {
+            var now = DateTime.UtcNow;
+            var today = now.Date;
+            var last = entity.LastCompletedAt;
+
+            if (last is null || last.Value.Date < today.AddDays(-1))
+            {
+                // First completion or a gap since the last one -> start/reset the streak.
+                entity.StreakDays = 1;
+                entity.LastCompletedAt = now;
+            }
+            else if (last.Value.Date == today.AddDays(-1))
+            {
+                // Consecutive day -> extend the streak.
                 entity.StreakDays += 1;
+                entity.LastCompletedAt = now;
+            }
+            // Same-day repeat: no increment, LastCompletedAt left untouched.
         }
 
         await db.SaveChangesAsync(ct);
@@ -194,6 +214,7 @@ public class UserContentServerDataService : IUserContentDataService
             Position = entity.Position,
             IsCompleted = entity.IsCompleted,
             StreakDays = entity.StreakDays,
+            LastCompletedAt = entity.LastCompletedAt,
             UpdatedAt = entity.UpdatedAt
         };
     }

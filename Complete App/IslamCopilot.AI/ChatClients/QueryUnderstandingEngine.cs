@@ -10,15 +10,15 @@ namespace IslamCopilot.AI.ChatClients;
 
 public sealed class QueryUnderstandingEngine : AIClient, IQueryUnderstandingEngine
 {
-    private readonly ExtAIChatClient chatClient;
+    private readonly ExtAIChatClient? chatClient;
     private readonly ILogger<QueryUnderstandingEngine> _logger;
 
     public QueryUnderstandingEngine(AIConfig configuration, ILogger<QueryUnderstandingEngine> logger) : base(configuration)
     {
         _logger = logger;
-        chatClient = openAIClient
-                    .GetChatClient(configuration.QUEModel)
-                    .AsIChatClient();
+        chatClient = IsConfigured
+            ? openAIClient!.GetChatClient(configuration.QUEModel).AsIChatClient()
+            : null;
     }
 
     private const string SystemPrompt = """
@@ -113,7 +113,11 @@ public sealed class QueryUnderstandingEngine : AIClient, IQueryUnderstandingEngi
 
         try
         {
-            var response = await chatClient.GetResponseAsync<QueryUnderstandingResult>(
+            // AI unconfigured: skip the QUE call and fall through to the default
+            // semantic interpretation below, rather than crashing on a null client.
+            if (chatClient is not null)
+            {
+                var response = await chatClient.GetResponseAsync<QueryUnderstandingResult>(
                     messages,
                     new ChatOptions
                     {
@@ -123,8 +127,9 @@ public sealed class QueryUnderstandingEngine : AIClient, IQueryUnderstandingEngi
                     cancellationToken: cancellationToken)
                 .ConfigureAwait(false);
 
-            rawText = response.Text;
-            result = response.Result;
+                rawText = response.Text;
+                result = response.Result;
+            }
         }
         catch (JsonException ex)
         {

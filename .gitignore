@@ -62,3 +62,13 @@ nunit-*.xml
 # Machine-specific user files + local node_modules
 *.csproj.user
 **/node_modules/
+
+# IDE / tooling scratch (keep binaries & snapshots out of git)
+**/.vs/
+.superpowers/
+.playwright-mcp/
+**/.playwright-mcp/
+
+# Ad-hoc test/generated files
+anon-landing.yml
+register-desktop.png

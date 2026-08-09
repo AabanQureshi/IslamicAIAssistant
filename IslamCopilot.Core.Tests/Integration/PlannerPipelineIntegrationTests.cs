@@ -39,7 +39,8 @@ public class PlannerPipelineIntegrationTests
         var reranker = new RerankingService(
             new AIConfig { ApiKey = "unused", BaseUrl = "http://localhost", RerankModel = "unused" },
             Microsoft.Extensions.Logging.Abstractions.NullLogger<RerankingService>.Instance);
-        var estimator = new ResourceEstimator(repository, retrieval);
+        var aliasCache = new AliasCache();
+        var estimator = new ResourceEstimator(repository, retrieval, aliasCache);
         var strategies = new Dictionary<ProcessingStrategy, IProcessingStrategy>
         {
             [ProcessingStrategy.Direct] = new DirectStrategy(contextBuilder),
@@ -49,7 +50,7 @@ public class PlannerPipelineIntegrationTests
         };
         var planner = new PlannerType(
             repository, contextBuilder, retrieval, reranker,
-            estimator, new StrategySelector(), strategies, new AliasCache(),
+            estimator, new StrategySelector(), strategies, aliasCache,
             Microsoft.Extensions.Logging.Abstractions.NullLogger<PlannerType>.Instance);
 
         var qr = new QueryUnderstandingResult

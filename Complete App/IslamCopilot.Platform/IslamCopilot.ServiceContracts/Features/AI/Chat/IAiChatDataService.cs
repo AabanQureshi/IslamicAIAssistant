@@ -19,4 +19,13 @@ public interface IAiChatDataService
         string sessionId,
         string userId,
         CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Returns the caller's chat sessions, most-recently-updated first, paginated.
+    /// </summary>
+    Task<IReadOnlyList<AiChatSessionSummary>> ListSessionsAsync(
+        string userId,
+        int pageNumber,
+        int pageSize,
+        CancellationToken cancellationToken);
 }

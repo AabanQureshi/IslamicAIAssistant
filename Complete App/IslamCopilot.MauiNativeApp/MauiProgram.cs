@@ -38,9 +38,11 @@ public static class MauiProgram
         builder.Services.AddHttpClient<BaseHttpClient, HttpTokenClient>("ServerAPI", client =>
         {
 #if DEBUG
+            // Local dev WebAPI (Aspire AppHost runs it on this port).
             client.BaseAddress = new Uri("https://localhost:7202");
 #else
-            client.BaseAddress = new Uri("https://localhost:7202");
+            // TODO(shipping): replace with the real production HTTPS endpoint before release.
+            client.BaseAddress = new Uri("https://api.islamcopilot.app/");
 #endif
         });
 

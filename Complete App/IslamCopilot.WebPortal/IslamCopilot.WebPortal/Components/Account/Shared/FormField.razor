@@ -1,0 +1,49 @@
+<div class="mb-4">
+    <label for="@_id" class="block text-[13px] font-medium text-charcoal mb-2">
+        @Label @if (Required) { <span class="text-danger">*</span> }
+    </label>
+    <div class="relative">
+        <InputText id="@_id" class="@InputClass"
+                   Value="@Value" ValueChanged="@ValueChanged" ValueExpression="@ValueExpression"
+                   type="@Type" placeholder="@Placeholder" autocomplete="@Autocomplete"
+                   aria-required="@(Required ? "true" : "false")" />
+        @if (ShowPasswordToggle)
+        {
+            <button type="button" data-show-pw="@_id" aria-label="Show password" aria-pressed="false"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-primary hover:text-primary-dark transition-colors">
+                Show
+            </button>
+        }
+    </div>
+    <ValidationMessage For="ValueExpression" class="mt-1.5 block text-xs text-danger" />
+    @if (!string.IsNullOrEmpty(Helper))
+    {
+        <p class="mt-1.5 text-xs text-charcoal-light italic">@Helper</p>
+    }
+</div>
+
+@code {
+    private string _id = "";
+
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public string Label { get; set; } = "";
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public string? Helper { get; set; }
+    [Parameter] public string? Autocomplete { get; set; }
+    [Parameter] public string Type { get; set; } = "text";
+    [Parameter] public bool Required { get; set; }
+    [Parameter] public bool ShowPasswordToggle { get; set; }
+    [Parameter] public string? AdditionalClass { get; set; }
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public Expression<Func<string?>>? ValueExpression { get; set; }
+
+    private string InputClass => string.IsNullOrWhiteSpace(AdditionalClass)
+        ? "auth-input"
+        : $"auth-input {AdditionalClass}";
+
+    protected override void OnInitialized()
+    {
+        _id = Id ?? $"field_{Guid.NewGuid():N}";
+    }
+}

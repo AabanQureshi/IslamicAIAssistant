@@ -37,7 +37,7 @@
         <AuthorizeView>
             <Authorized>
                 <div class="flex items-center gap-3">
-                    <Avatar Initials="AR" Size="Avatar.AvatarSize.Sm" />
+                    <Avatar Initials="@ComputeInitials(context.User)" Size="Avatar.AvatarSize.Sm" />
                     <div class="flex-1 min-w-0">
                         <div class="text-sm font-semibold text-white truncate">@context.User.Identity?.Name</div>
                         <NavLink href="/app/account" class="text-xs text-sidebar-text hover:text-white">Profile</NavLink>
@@ -74,4 +74,20 @@
     [Parameter] public bool Open { get; set; }
 
     [Parameter] public EventCallback OnClose { get; set; }
+
+    // Mirror the Topbar's initials derivation so the sidebar avatar matches the real user
+    // instead of a hardcoded placeholder.
+    private static string ComputeInitials(System.Security.Claims.ClaimsPrincipal user)
+    {
+        var email = user.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value
+            ?? user.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value;
+        if (string.IsNullOrWhiteSpace(email)) return "U";
+
+        var letters = email.Split('@')[0]
+            .Split(['.', '_', ' '], StringSplitOptions.RemoveEmptyEntries)
+            .Select(p => p[0])
+            .Take(2)
+            .ToArray();
+        return letters.Length > 0 ? new string(letters).ToUpperInvariant() : "U";
+    }
 }

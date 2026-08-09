@@ -18,4 +18,8 @@ public interface IKnowledgeDataService
     // ── Hadiths ──
     Task<IReadOnlyList<HadithModel>> GetHadithsAsync(int bookId, int? chapterId, string language, CancellationToken ct);
     Task<HadithModel?> GetHadithAsync(int bookId, string hadithNumber, string language, CancellationToken ct);
+
+    // ── Whole-corpus search ──
+    Task<IReadOnlyList<AyahSearchResult>> SearchAyahsAsync(string term, string language, int limit, CancellationToken ct = default);
+    Task<IReadOnlyList<HadithSearchResult>> SearchHadithsAsync(string term, string language, int limit, CancellationToken ct = default);
 }

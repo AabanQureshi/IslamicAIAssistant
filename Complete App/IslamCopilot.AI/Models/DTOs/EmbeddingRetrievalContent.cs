@@ -9,7 +9,8 @@ public class EmbeddingRetrievalContent : IKnowledgeContent
     public string Content { get; init; } = string.Empty;
     public string? Translation { get; set; }
 
-    /// <summary>Reranker relevance score (logit). Set by the reranking service.</summary>
+    /// <summary>Relevance score. Set to 1 - cosine distance by retrieval, then overwritten
+    /// with the reranker logit when reranking runs.</summary>
     public double Score { get; set; }
 
     public string BuildContext()

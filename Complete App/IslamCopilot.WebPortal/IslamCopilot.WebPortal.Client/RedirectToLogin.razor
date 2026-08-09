@@ -3,8 +3,8 @@
 @code {
     protected override void OnInitialized()
     {
-        // Login is a static-SSR Identity page at the root path, not under /app.
-        // Leading slash pins it to the base href so it never resolves to /app/Account/Login.
-        NavigationManager.NavigateTo($"/Account/Login?returnUrl={Uri.EscapeDataString(NavigationManager.Uri)}", forceLoad: true);
+        // Anonymous visitors on protected pages are funneled to the public landing page,
+        // where they can sign in or register. Never bounce them straight to the login form.
+        NavigationManager.NavigateTo("/", forceLoad: true);
     }
 }
