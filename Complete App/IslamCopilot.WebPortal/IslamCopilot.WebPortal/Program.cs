@@ -87,7 +87,10 @@ builder.Services.AddSingleton<IslamCopilot.Server.DataServices.Services.Email.IE
 builder.Services.AddSingleton<IslamCopilot.Server.DataServices.Services.Email.EmailTemplateService>();
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>,
     IslamCopilot.Server.DataServices.Services.Email.IdentityEmailSenderAdapter>();
-builder.Services.AddIslamCopilotAi(builder.Configuration);
+// Select the AI provider section (NvidiaAI / LocalAI) via config so a blank
+// NvidiaAI key in local dev doesn't leave the whole chat "disabled".
+var aiProvider = builder.Configuration["AiProvider"] ?? "NvidiaAI";
+builder.Services.AddIslamCopilotAi(builder.Configuration, aiProvider);
 builder.Services.AddServerSideFeatureServices();
 
 // OAuth provider registry (Google registered only when configured — same as WebAPI).
