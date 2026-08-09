@@ -67,27 +67,27 @@
                 <ArabicFontScale />
             </div>
 
-            <QuranAyahCard SurahNumber="Number"
-                           SurahName="surahName"
-                           AyahNumber="CurrentAyah!.AyahNumber"
-                           TextArabic="CurrentAyah!.TextArabic"
-                           Translation="CurrentAyah!.Translation"
-                           Juz="CurrentAyah!.Juz"
-                           Sajda="CurrentAyah!.Sajda"
-                           IsFavorite="favoriteSourceIds.Contains(CurrentSourceId)"
-                           IsBookmarked="bookmarkSourceIds.Contains(CurrentSourceId)"
+            <QuranAyahCard SurahNumber="@Number"
+                           SurahName="@surahName"
+                           AyahNumber="@CurrentAyah!.AyahNumber"
+                           TextArabic="@CurrentAyah!.TextArabic"
+                           Translation="@CurrentAyah!.Translation"
+                           Juz="@CurrentAyah!.Juz"
+                           Sajda="@CurrentAyah!.Sajda"
+                           IsFavorite="@favoriteSourceIds.Contains(CurrentSourceId)"
+                           IsBookmarked="@bookmarkSourceIds.Contains(CurrentSourceId)"
                            OnTafsir="OpenTafsir"
                            OnToggleFavorite="ToggleFavorite"
                            OnToggleBookmark="ToggleBookmark" />
 
-            <QuranContextPanel Juz="CurrentAyah!.Juz"
-                               Ruku="CurrentAyah!.Ruku"
-                               Manzil="CurrentAyah!.Manzil"
-                               HizbQuarter="CurrentAyah!.HizbQuarter"
-                               Sajda="CurrentAyah!.Sajda"
-                               SajdaType="CurrentAyah!.SajdaType" />
+            <QuranContextPanel Juz="@CurrentAyah!.Juz"
+                               Ruku="@CurrentAyah!.Ruku"
+                               Manzil="@CurrentAyah!.Manzil"
+                               HizbQuarter="@CurrentAyah!.HizbQuarter"
+                               Sajda="@CurrentAyah!.Sajda"
+                               SajdaType="@CurrentAyah!.SajdaType" />
 
-            @NavRow
+            @* @NavRow *@
 
             @if (currentIndex == 0 || currentIndex == ayahs.Count - 1)
             {

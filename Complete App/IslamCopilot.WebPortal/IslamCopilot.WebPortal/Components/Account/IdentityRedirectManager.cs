@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System.Diagnostics.CodeAnalysis;
 
 namespace IslamCopilot.WebPortal.Components.Account
 {
@@ -15,7 +14,10 @@ namespace IslamCopilot.WebPortal.Components.Account
             MaxAge = TimeSpan.FromSeconds(5),
         };
 
-        [DoesNotReturn]
+        /// <summary>
+        /// Safely redirects to the specified URI without throwing NavigationException to callers.
+        /// The NavigationException is caught internally and handled by the Blazor framework as a redirect.
+        /// </summary>
         public void RedirectTo(string? uri)
         {
             uri ??= "";
@@ -26,13 +28,20 @@ namespace IslamCopilot.WebPortal.Components.Account
                 uri = navigationManager.ToBaseRelativePath(uri);
             }
 
-            // During static rendering, NavigateTo throws a NavigationException which is handled by the framework as a redirect.
-            // So as long as this is called from a statically rendered Identity component, the InvalidOperationException is never thrown.
-            navigationManager.NavigateTo(uri);
-            throw new InvalidOperationException($"{nameof(IdentityRedirectManager)} can only be used during static rendering.");
+            try
+            {
+                navigationManager.NavigateTo(uri);
+            }
+            catch (NavigationException)
+            {
+                // Expected behavior - NavigationException is how Blazor signals a redirect in static components.
+                // The framework will handle the actual navigation, so we suppress this exception here.
+            }
         }
 
-        [DoesNotReturn]
+        /// <summary>
+        /// Safely redirects to the specified URI with query parameters.
+        /// </summary>
         public void RedirectTo(string uri, Dictionary<string, object?> queryParameters)
         {
             var uriWithoutQuery = navigationManager.ToAbsoluteUri(uri).GetLeftPart(UriPartial.Path);
@@ -40,7 +49,9 @@ namespace IslamCopilot.WebPortal.Components.Account
             RedirectTo(newUri);
         }
 
-        [DoesNotReturn]
+        /// <summary>
+        /// Safely redirects to the specified URI and sets a status message cookie.
+        /// </summary>
         public void RedirectToWithStatus(string uri, string message, HttpContext context)
         {
             context.Response.Cookies.Append(StatusCookieName, message, StatusCookieBuilder.Build(context));

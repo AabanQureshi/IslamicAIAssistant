@@ -276,18 +276,26 @@
         ("Get Answers", "Receive cited, verified responses with references to Quran, Hadith, and tafsir."),
     ];
 
+    private bool firstRender = true;
+
     protected override async Task OnInitializedAsync()
     {
-        // Authenticated visitors are sent to the app shell, not the marketing page.
-        var authState = await AuthState.GetAuthenticationStateAsync();
-        if (authState.User.Identity?.IsAuthenticated == true)
-        {
-            Nav.NavigateTo("/app", forceLoad: true);
-            return;
-        }
-
         try { stats = await Stats.GetAsync(CancellationToken.None); }
         catch { /* public stats are non-critical */ }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            this.firstRender = false;
+
+            var authState = await AuthState.GetAuthenticationStateAsync();
+            if (authState.User.Identity?.IsAuthenticated == true)
+            {
+                Nav.NavigateTo("/app", forceLoad: true);
+            }
+        }
     }
 
     // Register is an [ExcludeFromInteractiveRouting] SSR page — it isn't in the WASM Router's

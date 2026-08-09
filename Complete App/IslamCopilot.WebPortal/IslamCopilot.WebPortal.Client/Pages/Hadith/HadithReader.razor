@@ -42,10 +42,6 @@
         {
             <EmptyState Title="No hadiths in this chapter" />
         }
-        else if (Current is not { } current)
-        {
-            <EmptyState Title="No hadith to show" />
-        }
         else
         {
             <div class="flex flex-wrap items-center gap-2 mb-4">
@@ -67,40 +63,47 @@
                 <ArabicFontScale />
             </div>
 
-            <HadithCard Book="@current.Book" HadithNumber="@current.HadithNumber" Narrator="@current.Narrator"
-                        TextArabic="@current.TextArabic" Translation="@current.Translation" Grade="@current.Grade"
-                        ShowActions="true" IsFavorite="@IsFavorite(current)" IsBookmarked="@IsBookmarked(current)"
-                        OnFavorite="@(() => ToggleFavorite(current))" OnBookmark="@(() => ToggleBookmark(current))"
-                        OnCopy="@(() => CopyHadith(current))" />
+            @if (Current is not { } current)
+            {
+                <EmptyState Title="No hadith to show" />
+            }
+            else
+            {
+                <HadithCard Book="@current.Book" HadithNumber="@current.HadithNumber" Narrator="@current.Narrator"
+                            TextArabic="@current.TextArabic" Translation="@current.Translation" Grade="@current.Grade"
+                            ShowActions="true" IsFavorite="@IsFavorite(current)" IsBookmarked="@IsBookmarked(current)"
+                            OnFavorite="@(() => ToggleFavorite(current))" OnBookmark="@(() => ToggleBookmark(current))"
+                            OnCopy="@(() => CopyHadith(current))" />
 
-            <div class="mt-4">
-                <div class="flex items-center justify-between gap-3">
-                    <button type="button" class="inline-flex items-center gap-1.5 text-sm font-medium text-charcoal-mid hover:text-teal disabled:opacity-40 disabled:pointer-events-none transition-colors"
-                            disabled="@(!HasPrev)" @onclick="GoPrev" aria-label="Previous hadith">
-                        <AppIcon Name="arrow-left" Size="16" /> Previous
-                    </button>
-                    <div class="text-sm text-charcoal-mid tabular-nums">Hadith @(currentFullIndex + 1) of @hadiths.Count</div>
-                    <button type="button" class="inline-flex items-center gap-1.5 text-sm font-medium text-charcoal-mid hover:text-teal disabled:opacity-40 disabled:pointer-events-none transition-colors"
-                            disabled="@(!HasNext)" @onclick="GoNext" aria-label="Next hadith">
-                        Next <AppIcon Name="chevron" Size="16" Class="rotate-180" />
-                    </button>
+                <div class="mt-4">
+                    <div class="flex items-center justify-between gap-3">
+                        <button type="button" class="inline-flex items-center gap-1.5 text-sm font-medium text-charcoal-mid hover:text-teal disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                                disabled="@(!HasPrev)" @onclick="GoPrev" aria-label="Previous hadith">
+                            <AppIcon Name="arrow-left" Size="16" /> Previous
+                        </button>
+                        <div class="text-sm text-charcoal-mid tabular-nums">Hadith @(currentFullIndex + 1) of @hadiths.Count</div>
+                        <button type="button" class="inline-flex items-center gap-1.5 text-sm font-medium text-charcoal-mid hover:text-teal disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                                disabled="@(!HasNext)" @onclick="GoNext" aria-label="Next hadith">
+                            Next <AppIcon Name="chevron" Size="16" Class="rotate-180" />
+                        </button>
+                    </div>
+                    <div class="mt-3 flex items-center gap-2">
+                        <label class="text-xs font-semibold text-charcoal-mid" for="hadith-jump">Jump to</label>
+                        <select id="hadith-jump" class="bg-sand rounded-lg px-3 py-2 text-sm text-charcoal-mid outline-none"
+                                @onchange="OnJump" value="@current.HadithNumber" aria-label="Jump to hadith">
+                            @if (!_filteredIndexes.Contains(currentFullIndex))
+                            {
+                                <option value="@current.HadithNumber" disabled>@current.HadithNumber (hidden by filter)</option>
+                            }
+                            @for (var k = 0; k < _filteredIndexes.Count; k++)
+                            {
+                                var idx = _filteredIndexes[k];
+                                <option value="@hadiths[idx].HadithNumber">@(k + 1) · @hadiths[idx].HadithNumber</option>
+                            }
+                        </select>
+                    </div>
                 </div>
-                <div class="mt-3 flex items-center gap-2">
-                    <label class="text-xs font-semibold text-charcoal-mid" for="hadith-jump">Jump to</label>
-                    <select id="hadith-jump" class="bg-sand rounded-lg px-3 py-2 text-sm text-charcoal-mid outline-none"
-                            @onchange="OnJump" value="@current.HadithNumber" aria-label="Jump to hadith">
-                        @if (!_filteredIndexes.Contains(currentFullIndex))
-                        {
-                            <option value="@current.HadithNumber" disabled>@current.HadithNumber (hidden by filter)</option>
-                        }
-                        @for (var k = 0; k < _filteredIndexes.Count; k++)
-                        {
-                            var idx = _filteredIndexes[k];
-                            <option value="@hadiths[idx].HadithNumber">@(k + 1) · @hadiths[idx].HadithNumber</option>
-                        }
-                    </select>
-                </div>
-            </div>
+            }
         }
     }
 </div>
@@ -135,7 +138,9 @@
     private bool HasActiveFilters => gradeFilter.Count > 0 || !string.IsNullOrWhiteSpace(narratorFilter);
     private bool HasPrev => _filteredIndexes.Any(i => i < currentFullIndex);
     private bool HasNext => _filteredIndexes.Any(i => i > currentFullIndex);
-    private HadithModel? Current => hadiths.Count == 0 ? null : hadiths[Math.Clamp(currentFullIndex, 0, hadiths.Count - 1)];
+    private HadithModel? Current => hadiths.Count == 0 || currentFullIndex < 0 || currentFullIndex >= hadiths.Count
+        ? null
+        : hadiths[currentFullIndex];
 
     protected override async Task OnInitializedAsync() => await LoadUserContentAsync();
 
@@ -245,20 +250,30 @@
     private void ToggleGrade(string bucket)
     {
         if (!gradeFilter.Add(bucket)) gradeFilter.Remove(bucket);
-        RecomputeFiltered();
+        ApplyFilter();
     }
 
     private void ClearFilters()
     {
         gradeFilter.Clear();
         narratorFilter = "";
-        RecomputeFiltered();
+        ApplyFilter();
     }
 
     private void OnNarratorInput(Microsoft.AspNetCore.Components.ChangeEventArgs e)
     {
         narratorFilter = e.Value?.ToString() ?? "";
+        ApplyFilter();
+    }
+
+    // Rebuild the matching-index set, then land on the first hadith that still
+    // matches. Without the reposition, the current card ignores the active filter
+    // (and an empty result showed a stray clamped hadith instead of the empty state).
+    private void ApplyFilter()
+    {
         RecomputeFiltered();
+        // -1 → Current is null → the "No hadith to show" branch renders.
+        currentFullIndex = _filteredIndexes.Count > 0 ? _filteredIndexes[0] : -1;
     }
 
     private void RecomputeFiltered()
