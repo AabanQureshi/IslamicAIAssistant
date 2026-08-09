@@ -8,6 +8,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Everything targets net10.0** (this overrides the global .NET 8/9 default). There are **no test projects**, no README, and no CI config.
 
+## Work procedure & git workflow (MANDATORY)
+
+Every feature is developed as its own isolated branch and delivered as a mergeable PR. This keeps the application release-able feature-by-feature, with clean, reviewable history.
+
+1. **Branch per feature.** Before implementing anything, create a local branch named `dev/{feature}` (e.g. `dev/chat-history`) off the current `dev` base. A feature is one coherent, mergeable unit of work — not a whole sprint.
+2. **Only work in the user's working directory.** Edit files directly (`Complete App/` for the app, root for the AI engine). Never use a git worktree for feature work.
+3. **Commit as you go.** Commit each focused change with a clear message. Keep related changes in the same commit; don't entangle unrelated edits.
+4. **Push + PR + merge:**
+   - Push the branch to the remote.
+   - Open a PR into `dev`.
+   - If there are **no conflicts**, merge it. If there **are conflicts**, resolve them on the branch, commit, and re-push until the PR merges cleanly — do not force-merge.
+
+Consequences: `dev` never accumulates unreviewed rubble, every feature has a revertable boundary, and each merged branch is a preserved version of the application.
+
 ## Solutions & how to run
 
 - `Smart Islamic Chat Bot.slnx` — the AI engine: `ChatBot.Engine` (console dev harness) + `IslamCopilot.Core` (RAG library).
