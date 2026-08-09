@@ -72,3 +72,4 @@ nunit-*.xml
 # Ad-hoc test/generated files
 anon-landing.yml
 register-desktop.png
+/Complete App/IslamCopilot.WebPortal/IslamCopilot.WebPortal/appsettings.json

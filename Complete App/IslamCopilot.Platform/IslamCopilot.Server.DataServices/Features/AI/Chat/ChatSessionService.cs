@@ -1,3 +1,4 @@
+using System;
 using IslamCopilot.Server.Data.EF;
 using IslamCopilot.ServiceContracts.Features.AI.Chat;
 using Microsoft.EntityFrameworkCore;
@@ -16,6 +17,10 @@ public class ChatSessionService
 
     // Last N turns kept in the binary context cache.
     private const int MaxCachedTurns = 20;
+
+    // Placeholder title assigned to a brand-new session until its first user message
+    // renames it.
+    private const string DefaultTitle = "New conversation";
 
     // Serializes writes per session so concurrent turns in the same chat cannot
     // collide on sequence numbers or clobber each other's context-cache blob
@@ -43,12 +48,47 @@ public class ChatSessionService
         var session = new ChatSession
         {
             UserId = userId,
-            Title = "New conversation",
+            Title = DefaultTitle,
             CreatedBy = userId
         };
         db.ChatSessions.Add(session);
         await db.SaveChangesAsync(ct);
         return session.Id;
+    }
+
+    /// <summary>
+    /// Titles a yet-untitled session from its first user message (single line, truncated),
+    /// so the history rail stops showing a wall of "New conversation". No-op once the
+    /// session already has a real title.
+    /// </summary>
+    public async Task EnsureSessionTitleAsync(string sessionId, string userId, string firstUserMessage, CancellationToken ct)
+    {
+        var gate = _sessionLocks.GetOrAdd(sessionId, _ => new SemaphoreSlim(1, 1));
+        await gate.WaitAsync(ct);
+        try
+        {
+            await using var db = await _factory.CreateDbContextAsync(ct);
+
+            if (!await SessionOwnedByAsync(db, sessionId, userId, ct))
+                return; // not the caller's session — refuse the write
+
+            var session = await db.ChatSessions.FirstOrDefaultAsync(s => s.Id == sessionId, ct);
+            if (session is null || session.Title != DefaultTitle)
+                return; // already titled — never overwrite
+
+            session.Title = ToTitle(firstUserMessage);
+            await db.SaveChangesAsync(ct);
+        }
+        finally
+        {
+            gate.Release();
+        }
+    }
+
+    private static string ToTitle(string message)
+    {
+        var single = string.Join(" ", message.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        return single.Length <= 48 ? single : single[..48] + "…";
     }
 
     /// <summary>

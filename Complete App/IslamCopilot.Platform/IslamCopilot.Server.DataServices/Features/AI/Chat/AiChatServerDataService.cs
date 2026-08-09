@@ -89,21 +89,30 @@ public class AiChatServerDataService : IAiChatDataService
         int userTokens = EstimateTokens(request.Message.Length + plan.Context.Length);
         int outTokens = EstimateTokens(assistantContent.Length);
 
-        await _sessions.AppendMessageAsync(sessionId, "user", request.Message, userTokens, 0, null, userId, cancellationToken);
-
         var citations = CitationEngine.Build(plan.Retrieval.Contents);
         var citationsJson = JsonSerializer.Serialize(citations);
-        await _sessions.AppendMessageAsync(sessionId, "assistant", assistantContent.ToString(), userTokens, outTokens, citationsJson, userId, cancellationToken);
 
-        // Both turns appended in a single locked context-cache write.
-        await _sessions.AppendToContextCacheAsync(
-            sessionId,
-            userId,
-            [
-                new ChatSessionService.CachedTurn("user", request.Message),
-                new ChatSessionService.CachedTurn("assistant", assistantContent.ToString())
-            ],
-            cancellationToken);
+        // Both turns appended in a single locked context-cache write, and the session is
+        // titled from its first user message. A DB hiccup here must NOT fail a turn whose
+        // answer already streamed to the client — log and continue; done still fires.
+        try
+        {
+            await _sessions.AppendMessageAsync(sessionId, "user", request.Message, userTokens, 0, null, userId, cancellationToken);
+            await _sessions.EnsureSessionTitleAsync(sessionId, userId, request.Message, cancellationToken);
+            await _sessions.AppendMessageAsync(sessionId, "assistant", assistantContent.ToString(), userTokens, outTokens, citationsJson, userId, cancellationToken);
+            await _sessions.AppendToContextCacheAsync(
+                sessionId,
+                userId,
+                [
+                    new ChatSessionService.CachedTurn("user", request.Message),
+                    new ChatSessionService.CachedTurn("assistant", assistantContent.ToString())
+                ],
+                cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to persist chat turn for session {SessionId}", sessionId);
+        }
 
         if (!verified)
             yield return new AiChatTokenEvent(unverifiedSuffix);
