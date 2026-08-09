@@ -163,19 +163,43 @@ builder.Services.AddAuthentication(options =>
     })
     .AddJwtBearer(options =>
     {
-        var jwtKey = builder.Configuration["Jwt:Key"]
-            ?? throw new InvalidOperationException(
-                "JWT signing key 'Jwt:Key' is not configured. Set it via environment variable, appsettings, or user-secrets (e.g. dotnet user-secrets set \"Jwt:Key\" \"<key>\").");
-        options.TokenValidationParameters = new TokenValidationParameters
+        var jwtKey = builder.Configuration["Jwt:Key"];
+        if (string.IsNullOrWhiteSpace(jwtKey))
         {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? "IslamCopilot",
-            ValidAudience = builder.Configuration["Jwt:Audience"] ?? "IslamCopilot",
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
-        };
+            // No signing key configured (dev / AppHost without user-secrets). Never throw
+            // here — this delegate runs on every request, and a throw makes the WHOLE API
+            // 500, including anonymous /health + /alive. Instead fail closed: the scheme
+            // stays registered (so protected endpoints still 401), but no token can
+            // authenticate until a real key is configured.
+            options.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuer = false,
+                ValidateAudience = false,
+                ValidateLifetime = false,
+                ValidateIssuerSigningKey = false
+            };
+            options.Events = new JwtBearerEvents
+            {
+                OnTokenValidated = context =>
+                {
+                    context.Fail("Jwt:Key not configured — bearer authentication disabled.");
+                    return Task.CompletedTask;
+                }
+            };
+        }
+        else
+        {
+            options.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+                ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? "IslamCopilot",
+                ValidAudience = builder.Configuration["Jwt:Audience"] ?? "IslamCopilot",
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+            };
+        }
     });
 builder.Services.AddScoped<IAuthorizationHandler, PremiumRequirementHandler>();
 builder.Services.AddHostedService<StartupSeeder>();
@@ -214,9 +238,9 @@ app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// /health with full DB + AI checks (ready), /alive already maps liveness via ServiceDefaults.
-app.MapHealthChecks("/health");
-
+// ServiceDefaults.MapDefaultEndpoints() already maps /health (all checks incl. DB/Redis/AI)
+// and /alive (liveness) in Development. Mapping /health again here made the route ambiguous
+// and /health always 500'd with an AmbiguousMatchException.
 app.MapControllers();
 
 app.Run();
