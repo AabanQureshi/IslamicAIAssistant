@@ -5,9 +5,12 @@
 @using Microsoft.AspNetCore.Identity
 @using Microsoft.AspNetCore.WebUtilities
 @using IslamCopilot.Server.Data
+@using IslamCopilot.Server.DataServices.Services.Email
 
 @inject UserManager<ApplicationUser> UserManager
 @inject ILogger<ConfirmEmail> Logger
+@inject NavigationManager Nav
+@inject IEmailService EmailService
 
 <PageTitle>Confirm Email</PageTitle>
 
@@ -82,10 +85,27 @@ else
             confirmed = true;
             Logger.LogInformation("Email confirmed for user {UserId}.", user.Id);
             message = "Your email has been verified. You're all set to sign in.";
+            await SendWelcomeAsync(user);
         }
         else
         {
             message = "This confirmation link is invalid or has expired. Please request a new one.";
+        }
+    }
+
+    // Sent once — the Identity confirmation token is single-use, so a retried confirm
+    // request fails before reaching here. Non-blocking: a delivery failure must not make
+    // a valid confirmation look failed.
+    private async Task SendWelcomeAsync(ApplicationUser user)
+    {
+        try
+        {
+            var userName = user.Email?.Split('@')[0] ?? "there";
+            await EmailService.SendWelcomeAsync(user.Email ?? "", userName, Nav.BaseUri.TrimEnd('/'));
+        }
+        catch (Exception ex)
+        {
+            Logger.LogWarning(ex, "Failed to send welcome email to {Email}.", user.Email);
         }
     }
 }

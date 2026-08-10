@@ -9,6 +9,8 @@ using IslamCopilot.ServiceContracts.Features.Promotions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
@@ -28,8 +30,11 @@ public class AuthServerDataService : IAuthDataService
     private readonly OAuthProviderRegistry _oauth;
     private readonly IEmailSender _email;
     private readonly EmailTemplateService _emailTemplates;
+    private readonly IEmailService _emailService;
+    private readonly IOptions<ResendOptions> _resendOptions;
     private readonly IPromotionService _promotions;
     private readonly AuditService _audit;
+    private readonly ILogger<AuthServerDataService> _logger;
     private readonly IConfiguration _config;
 
     public AuthServerDataService(
@@ -39,8 +44,11 @@ public class AuthServerDataService : IAuthDataService
         OAuthProviderRegistry oauth,
         IEmailSender email,
         EmailTemplateService emailTemplates,
+        IEmailService emailService,
+        IOptions<ResendOptions> resendOptions,
         IPromotionService promotions,
         AuditService audit,
+        ILogger<AuthServerDataService> logger,
         IConfiguration config)
     {
         _userManager = userManager;
@@ -49,8 +57,11 @@ public class AuthServerDataService : IAuthDataService
         _oauth = oauth;
         _email = email;
         _emailTemplates = emailTemplates;
+        _emailService = emailService;
+        _resendOptions = resendOptions;
         _promotions = promotions;
         _audit = audit;
+        _logger = logger;
         _config = config;
     }
 
@@ -146,6 +157,18 @@ public class AuthServerDataService : IAuthDataService
                     await ApplyReferralAsync(user.Id, request.ReferralCode!, cancellationToken);
 
                 await _promotions.ApplyToUserAsync(user.Id, isNewUser: true, cancellationToken);
+
+                // First-time sign-in via OAuth — welcome once. Non-blocking: a delivery
+                // failure must not reject an already-verified provider login.
+                try
+                {
+                    var appUrl = (_config["App:BaseUrl"] ?? "http://localhost:5000").TrimEnd('/');
+                    await _emailService.SendWelcomeAsync(user.Email ?? string.Empty, EmailPrefix(user), appUrl, cancellationToken);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to send welcome email to {Email}.", user.Email);
+                }
             }
 
             var link = await _userManager.AddLoginAsync(user, new UserLoginInfo(info.Provider, info.ProviderKey, info.Provider));
@@ -391,6 +414,19 @@ public class AuthServerDataService : IAuthDataService
             throw new InvalidOperationException("Invalid or expired email confirmation link.");
 
         _audit.Write(user.Id, "auth.email-confirmed", "User", user.Id);
+
+        // First confirmation — welcome email, sent once. The Identity confirmation token is
+        // single-use, so a retried request fails before reaching this line. Non-blocking:
+        // a delivery failure must not make a valid confirmation look failed.
+        try
+        {
+            var appUrl = (_config["App:BaseUrl"] ?? "http://localhost:5000").TrimEnd('/');
+            await _emailService.SendWelcomeAsync(user.Email ?? string.Empty, EmailPrefix(user), appUrl, ct);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to send welcome email to {Email}.", user.Email);
+        }
     }
 
     private async Task<AuthResponse> RequireEmailConfirmationAsync(ApplicationUser user, CancellationToken ct)
@@ -399,8 +435,14 @@ public class AuthServerDataService : IAuthDataService
         var baseUrl = _config["App:BaseUrl"] ?? "http://localhost:5000";
         var link = $"{baseUrl.TrimEnd('/')}/api/auth/confirm?userId={Uri.EscapeDataString(user.Id)}&token={Uri.EscapeDataString(token)}";
 
-        var (subject, html) = _emailTemplates.BuildVerification(link);
-        await _email.SendAsync(user.Email ?? string.Empty, subject, html, ct);
+        // Verification email is critical-path — a delivery failure surfaces (does not block
+        // differently than the previous SMTP path, which also threw).
+        await _emailService.SendEmailVerificationAsync(
+            user.Email ?? string.Empty,
+            EmailPrefix(user),
+            link,
+            _resendOptions.Value.ExpiryMinutes,
+            ct);
 
         return new AuthResponse
         {
@@ -409,6 +451,10 @@ public class AuthServerDataService : IAuthDataService
             EmailConfirmationRequired = true
         };
     }
+
+    /// <summary>ApplicationUser has no display-name column; greet by the email prefix.</summary>
+    private static string EmailPrefix(ApplicationUser user)
+        => user.Email?.Split('@')[0] ?? "there";
 
     private static string TwoFactorProvider => "Email2FA";
 

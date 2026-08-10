@@ -12,9 +12,11 @@ using IslamCopilot.Server.Data;
 using IslamCopilot.Server.Data.Data;
 using IslamCopilot.Server.DataServices.Extensions;
 using IslamCopilot.Server.DataServices.Services;
+using IslamCopilot.Server.DataServices.Services.Email;
 using IslamCopilot.WebAPI.Health;
 using IslamCopilot.WebAPI.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
+using Resend;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -124,6 +126,23 @@ builder.Services.AddSingleton<IslamCopilot.Server.DataServices.Services.Email.IE
 builder.Services.AddSingleton<IslamCopilot.Server.DataServices.Services.Email.EmailTemplateService>();
 builder.Services.AddSingleton<Microsoft.AspNetCore.Identity.IEmailSender<ApplicationUser>,
     IslamCopilot.Server.DataServices.Services.Email.IdentityEmailSenderAdapter>();
+
+// ── Resend transactional email: hosted dashboard templates, no HTML in C# ──
+// The API key comes from the Resend__ApiKey env var (never committed); template IDs live
+// in the "Resend" config section. Fails at startup when the key is set but required
+// settings are missing, so a half-configured deploy cannot silently drop mail.
+builder.Services.AddSingleton<IResend>(_ =>
+    ResendClient.Create(builder.Configuration["Resend:ApiKey"] ?? string.Empty));
+builder.Services.AddOptions<ResendOptions>()
+    .Bind(builder.Configuration.GetSection("Resend"))
+    .Validate(o => string.IsNullOrWhiteSpace(o.ApiKey) ||
+        (!string.IsNullOrWhiteSpace(o.FromEmail) &&
+         !string.IsNullOrWhiteSpace(o.Templates.EmailVerification) &&
+         !string.IsNullOrWhiteSpace(o.Templates.PasswordReset) &&
+         !string.IsNullOrWhiteSpace(o.Templates.Welcome)),
+        "Resend email is enabled (Resend:ApiKey set) but FromEmail or a template ID is missing.")
+    .ValidateOnStart();
+builder.Services.AddSingleton<IEmailService, ResendEmailService>();
 
 // OAuth providers are registered only when configured, so the API boots without them.
 if (!string.IsNullOrWhiteSpace(builder.Configuration["Authentication:Google:ClientId"]))
