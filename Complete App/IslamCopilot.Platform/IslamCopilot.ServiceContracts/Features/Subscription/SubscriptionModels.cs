@@ -19,6 +19,9 @@ public class SubscriptionModel
     public SubscriptionStatus Status { get; set; }
     public DateTime? CurrentPeriodEnd { get; set; }
     public int CreditsRemaining { get; set; }
+
+    /// <summary>True when the AiCredits:Unlimited config event is active (no metering).</summary>
+    public bool IsUnlimited { get; set; }
 }
 
 public class UsageLedgerModel
