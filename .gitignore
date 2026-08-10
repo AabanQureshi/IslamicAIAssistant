@@ -73,3 +73,4 @@ nunit-*.xml
 anon-landing.yml
 register-desktop.png
 /Complete App/IslamCopilot.WebPortal/IslamCopilot.WebPortal/appsettings.json
+/Complete App/IslamCopilot.WebAPI/appsettings.json
