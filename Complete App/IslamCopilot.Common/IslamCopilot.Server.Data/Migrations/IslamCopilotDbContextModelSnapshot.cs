@@ -871,6 +871,15 @@ namespace IslamCopilot.Server.Data.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int?>("HadithBookId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("HadithChapterId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("HadithNumber")
+                        .HasColumnType("text");
+
                     b.Property<bool>("IsCompleted")
                         .HasColumnType("boolean");
 

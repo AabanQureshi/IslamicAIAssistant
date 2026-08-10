@@ -177,6 +177,9 @@ public class UserContentServerDataService : IUserContentDataService
                 SurahNumber = r.SurahNumber,
                 AyahNumber = r.AyahNumber,
                 JuzNumber = r.JuzNumber,
+                HadithBookId = r.HadithBookId,
+                HadithChapterId = r.HadithChapterId,
+                HadithNumber = r.HadithNumber,
                 Position = r.Position,
                 IsCompleted = r.IsCompleted,
                 StreakDays = r.StreakDays,
@@ -191,12 +194,16 @@ public class UserContentServerDataService : IUserContentDataService
     {
         await using var db = await _factory.CreateDbContextAsync(ct);
 
+        // One row per surah (Quran) or per book (Hadith): the position fields track the
+        // furthest point reached, so "continue reading" has a single stable target. A
+        // hadith request matches on book id; a quran request on surah number.
         var entity = await db.ReadingProgress
             .FirstOrDefaultAsync(r =>
                 r.UserId == userId &&
-                r.SurahNumber == request.SurahNumber &&
-                r.AyahNumber == request.AyahNumber &&
-                !r.IsDeleted, ct);
+                !r.IsDeleted &&
+                (request.HadithBookId.HasValue
+                    ? r.HadithBookId == request.HadithBookId
+                    : r.SurahNumber == request.SurahNumber), ct);
 
         if (entity is null)
         {
@@ -206,6 +213,9 @@ public class UserContentServerDataService : IUserContentDataService
                 SurahNumber = request.SurahNumber,
                 AyahNumber = request.AyahNumber,
                 JuzNumber = request.JuzNumber,
+                HadithBookId = request.HadithBookId,
+                HadithChapterId = request.HadithChapterId,
+                HadithNumber = request.HadithNumber,
                 Position = request.Position,
                 IsCompleted = request.IsCompleted,
                 CreatedBy = userId
@@ -214,8 +224,15 @@ public class UserContentServerDataService : IUserContentDataService
         }
         else
         {
+            entity.SurahNumber = request.SurahNumber;
+            entity.AyahNumber = request.AyahNumber;
+            entity.JuzNumber = request.JuzNumber;
+            entity.HadithBookId = request.HadithBookId;
+            entity.HadithChapterId = request.HadithChapterId;
+            entity.HadithNumber = request.HadithNumber;
             entity.Position = request.Position;
-            entity.IsCompleted = request.IsCompleted;
+            // Completion is sticky — revisiting an earlier ayah/hadith must not un-complete.
+            entity.IsCompleted = request.IsCompleted || entity.IsCompleted;
             entity.UpdatedAt = DateTime.UtcNow;
             entity.UpdatedBy = userId;
         }
@@ -249,6 +266,9 @@ public class UserContentServerDataService : IUserContentDataService
             SurahNumber = entity.SurahNumber,
             AyahNumber = entity.AyahNumber,
             JuzNumber = entity.JuzNumber,
+            HadithBookId = entity.HadithBookId,
+            HadithChapterId = entity.HadithChapterId,
+            HadithNumber = entity.HadithNumber,
             Position = entity.Position,
             IsCompleted = entity.IsCompleted,
             StreakDays = entity.StreakDays,

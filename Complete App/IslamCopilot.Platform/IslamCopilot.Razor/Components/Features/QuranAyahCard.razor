@@ -70,11 +70,6 @@
                 @onclick="OnToggleBookmark">
             <AppIcon Name="bookmark" Size="18" />
         </button>
-        <button type="button"
-                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold text-charcoal-light hover:text-indigo transition-colors disabled:opacity-60"
-                @onclick="CopyAsync" disabled="@copied">
-            @(copied ? "Copied!" : "Copy")
-        </button>
     </div>
 </div>
 
@@ -93,27 +88,6 @@
     [Parameter] public EventCallback OnToggleBookmark { get; set; }
 
     private bool ShowTranslation = true;
-    private bool copied;
 
     private void ToggleTranslation() => ShowTranslation = !ShowTranslation;
-
-    private async Task CopyAsync()
-    {
-        try
-        {
-            var text = $"Quran {SurahNumber}:{AyahNumber}\n\n{TextArabic}\n\n{Translation}".Trim();
-            var ok = await JS.InvokeAsync<bool>("islamCopilotCopyText", [text]);
-            if (ok)
-            {
-                copied = true;
-                await InvokeAsync(StateHasChanged);
-                await Task.Delay(2000);
-                copied = false;
-                await InvokeAsync(StateHasChanged);
-            }
-        }
-        catch { }
-    }
-
-    [Inject] private Microsoft.JSInterop.IJSRuntime JS { get; set; } = default!;
 }

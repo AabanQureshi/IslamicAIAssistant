@@ -72,8 +72,7 @@
                 <HadithCard Book="@current.Book" HadithNumber="@current.HadithNumber" Narrator="@current.Narrator"
                             TextArabic="@current.TextArabic" Translation="@current.Translation" Grade="@current.Grade"
                             ShowActions="true" IsFavorite="@IsFavorite(current)" IsBookmarked="@IsBookmarked(current)"
-                            OnFavorite="@(() => ToggleFavorite(current))" OnBookmark="@(() => ToggleBookmark(current))"
-                            OnCopy="@(() => CopyHadith(current))" />
+                            OnFavorite="@(() => ToggleFavorite(current))" OnBookmark="@(() => ToggleBookmark(current))" />
 
                 <div class="mt-4">
                     <div class="flex items-center justify-between gap-3">
@@ -114,7 +113,6 @@
     [Parameter] public string? HadithNumber { get; set; }
 
     [Inject] private NavigationManager Nav { get; set; } = default!;
-    [Inject] private IJSRuntime JS { get; set; } = default!;
 
     private readonly List<HadithChapterModel> chapters = [];
     private readonly List<HadithModel> hadiths = [];
@@ -154,6 +152,7 @@
         {
             PositionToRoute();
         }
+        _ = SaveProgressAsync();
     }
 
     private async Task LoadAsync()
@@ -192,6 +191,25 @@
             return books.FirstOrDefault(b => b.Id == BookId)?.BookName ?? $"Book {BookId}";
         }
         catch { return $"Book {BookId}"; }
+    }
+
+    // Fire-and-forget: record the furthest hadith reached so the Dashboard/Progress
+    // pages can offer "continue reading" without blocking navigation.
+    private async Task SaveProgressAsync()
+    {
+        if (Current is not { } h || string.IsNullOrEmpty(userId)) return;
+        try
+        {
+            await UserContent.UpsertReadingProgressAsync(userId, new ReadingProgressRequest
+            {
+                HadithBookId = BookId,
+                HadithChapterId = ChapterId,
+                HadithNumber = h.HadithNumber,
+                Position = currentFullIndex,
+                IsCompleted = false
+            }, CancellationToken.None);
+        }
+        catch { }
     }
 
     private async Task LoadUserContentAsync()
@@ -359,14 +377,4 @@
         catch { }
     }
 
-    private async Task CopyHadith(HadithModel h)
-    {
-        var text = $"{SourceId(h)}" +
-                   (string.IsNullOrWhiteSpace(h.Translation) ? "" : $"\n\n{h.Translation}") +
-                   (string.IsNullOrWhiteSpace(h.TextArabic) ? "" : $"\n\n{h.TextArabic}");
-        if (!string.IsNullOrWhiteSpace(text))
-        {
-            try { await JS.InvokeAsync<bool>("islamCopilotCopyText", text); } catch { }
-        }
-    }
 }

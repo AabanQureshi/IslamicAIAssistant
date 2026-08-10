@@ -16,6 +16,16 @@ public class ReadingProgress : AuditEntityBase
 
     public int? JuzNumber { get; set; }
 
+    /// <summary>Hadith collection id when this row tracks a hadith book, else null (Quran row).</summary>
+    public int? HadithBookId { get; set; }
+
+    /// <summary>Chapter within the hadith book — needed to deep-link a resume.</summary>
+    public int? HadithChapterId { get; set; }
+
+    /// <summary>Hadith number within the book (string — e.g. "12a").</summary>
+    [MaxLength(64)]
+    public string? HadithNumber { get; set; }
+
     /// <summary>Position within the reader, e.g. scroll offset or verse index.</summary>
     public int? Position { get; set; }
 

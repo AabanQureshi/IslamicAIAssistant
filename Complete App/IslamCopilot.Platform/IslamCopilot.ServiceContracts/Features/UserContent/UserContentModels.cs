@@ -38,6 +38,9 @@ public class ReadingProgressModel
     public int? SurahNumber { get; set; }
     public int? AyahNumber { get; set; }
     public int? JuzNumber { get; set; }
+    public int? HadithBookId { get; set; }
+    public int? HadithChapterId { get; set; }
+    public string? HadithNumber { get; set; }
     public int? Position { get; set; }
     public bool IsCompleted { get; set; }
     public int StreakDays { get; set; }
@@ -50,6 +53,9 @@ public class ReadingProgressRequest
     public int? SurahNumber { get; set; }
     public int? AyahNumber { get; set; }
     public int? JuzNumber { get; set; }
+    public int? HadithBookId { get; set; }
+    public int? HadithChapterId { get; set; }
+    public string? HadithNumber { get; set; }
     public int? Position { get; set; }
     public bool IsCompleted { get; set; }
     public DateTime? LastCompletedAt { get; set; }

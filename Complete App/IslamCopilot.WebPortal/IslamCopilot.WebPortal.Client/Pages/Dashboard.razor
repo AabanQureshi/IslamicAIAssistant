@@ -55,20 +55,36 @@
             </a>
         </div>
 
-        @if (continueReading is not null)
+        @if (continueReading is not null || continueHadith is not null)
         {
             <h2 class="text-2xl font-display font-semibold text-indigo mb-4">Continue Reading</h2>
-            <div class="bg-white rounded-xl border-l-4 border-l-gold p-5 mb-6 flex flex-wrap justify-between items-center gap-4">
-                <div>
-                    <div class="text-xs text-charcoal-mid">@continueReading.Value.SurahName (@continueReading.Value.SurahNumber)</div>
-                    <div class="text-xl my-2"><div class="arabic arabic-gold" lang="ar" dir="rtl">@continueReading.Value.ArabicSnippet</div></div>
-                    <div class="text-sm text-charcoal-mid">@continueReading.Value.Position</div>
+
+            @if (continueReading is not null)
+            {
+                <div class="bg-white rounded-xl border-l-4 border-l-gold p-5 mb-6 flex flex-wrap justify-between items-center gap-4">
+                    <div>
+                        <div class="text-xs text-charcoal-mid">@continueReading.Value.SurahName (@continueReading.Value.SurahNumber)</div>
+                        <div class="text-xl my-2"><div class="arabic arabic-gold" lang="ar" dir="rtl">@continueReading.Value.ArabicSnippet</div></div>
+                        <div class="text-sm text-charcoal-mid">@continueReading.Value.Position</div>
+                    </div>
+                    <div class="min-w-[200px]">
+                        <ProgressBar Percent="@continueReading.Value.Percent" Label="Progress" />
+                    </div>
+                    <AppButton Href="@($"/app/quran/{continueReading.Value.SurahNumber}/{continueReading.Value.AyahNumber}")" Size="AppButton.ButtonSize.Sm">Continue</AppButton>
                 </div>
-                <div class="min-w-[200px]">
-                    <ProgressBar Percent="@continueReading.Value.Percent" Label="Progress" />
+            }
+
+            @if (continueHadith is not null)
+            {
+                <div class="bg-white rounded-xl border-l-4 border-l-teal p-5 mb-6 flex flex-wrap justify-between items-center gap-4">
+                    <div>
+                        <div class="text-xs text-charcoal-mid">@continueHadith.Value.BookLabel</div>
+                        <div class="text-sm font-semibold text-indigo mt-1">Hadith @continueHadith.Value.HadithNumber</div>
+                        <div class="text-sm text-charcoal-mid">@continueHadith.Value.Position</div>
+                    </div>
+                    <AppButton Href="@($"/app/hadith/{continueHadith.Value.BookId}/{continueHadith.Value.ChapterId}/{continueHadith.Value.HadithNumber}")" Size="AppButton.ButtonSize.Sm">Continue</AppButton>
                 </div>
-                <AppButton Href="@($"/app/quran/{continueReading.Value.SurahNumber}")" Size="AppButton.ButtonSize.Sm">Continue</AppButton>
-            </div>
+            }
         }
     }
 </div>
@@ -79,7 +95,8 @@
     private int BookmarkCount;
     private int CompletedSurahs;
     private string FirstName = "Learner";
-    private (string SurahName, int SurahNumber, string ArabicSnippet, string Position, double Percent)? continueReading;
+    private (string SurahName, int SurahNumber, int AyahNumber, string ArabicSnippet, string Position, double Percent)? continueReading;
+    private (int BookId, int ChapterId, string HadithNumber, string BookLabel, string Position)? continueHadith;
 
     protected override async Task OnInitializedAsync()
     {
@@ -99,7 +116,7 @@
             BookmarkCount = bookmarks.Count;
 
             var progress = await UserContent.GetReadingProgressAsync(userId, CancellationToken.None);
-            CompletedSurahs = progress.Count(p => p.IsCompleted);
+            CompletedSurahs = progress.Count(p => p.IsCompleted && p.SurahNumber.HasValue);
             StreakDays = ComputeStreak(progress);
 
             // Latest ayah-level read position — never fabricate, hide the card when absent.
@@ -115,11 +132,25 @@
                     continueReading = (
                         surah.NameTransliteration,
                         surahNumber,
+                        ayahNumber,
                         ayah?.TextArabic ?? "",
                         $"Ayah {ayahNumber} of {surah.TotalAyahs}",
                         Math.Min(100, ayahNumber * 100.0 / surah.TotalAyahs)
                     );
                 }
+            }
+
+            // Latest hadith position (per book) — same rule: only show when actually tracked.
+            var hadith = progress.FirstOrDefault(p => p.HadithBookId.HasValue && p.HadithChapterId.HasValue && !string.IsNullOrEmpty(p.HadithNumber));
+            if (hadith is not null)
+            {
+                continueHadith = (
+                    hadith.HadithBookId!.Value,
+                    hadith.HadithChapterId!.Value,
+                    hadith.HadithNumber!,
+                    $"Book {hadith.HadithBookId}",
+                    $"Hadith {hadith.HadithNumber}" + (hadith.Position is { } pos ? $" · #{pos + 1} in chapter" : "")
+                );
             }
         }
         catch { /* non-critical */ }

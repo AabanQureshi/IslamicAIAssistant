@@ -193,6 +193,7 @@
         }
 
         MoveToAyah(Ayah);
+        _ = SaveProgressAsync();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -241,6 +242,25 @@
         if (int.TryParse(e.Value?.ToString(), out var ayah) && ayah != CurrentAyah?.AyahNumber)
             Nav.NavigateTo($"/app/quran/{Number}/{ayah}");
         await Task.CompletedTask;
+    }
+
+    // Fire-and-forget: record the furthest ayah reached so the Dashboard/Progress
+    // pages can offer "continue reading" without blocking navigation.
+    private async Task SaveProgressAsync()
+    {
+        if (CurrentAyah is null || string.IsNullOrEmpty(userId)) return;
+        try
+        {
+            await UserContent.UpsertReadingProgressAsync(userId, new ReadingProgressRequest
+            {
+                SurahNumber = Number,
+                AyahNumber = CurrentAyah.AyahNumber,
+                JuzNumber = CurrentAyah.Juz,
+                Position = currentIndex,
+                IsCompleted = currentIndex == ayahs.Count - 1
+            }, CancellationToken.None);
+        }
+        catch { }
     }
 
     private async Task LoadUserContentAsync()

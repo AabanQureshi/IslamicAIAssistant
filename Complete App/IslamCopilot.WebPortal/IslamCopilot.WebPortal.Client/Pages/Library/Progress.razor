@@ -8,7 +8,7 @@
 @inject AuthenticationStateProvider AuthState
 
 <div>
-    <ScreenHeader Title="Reading Progress" Subtitle="Your journey through the Quran" ShowBack="false" />
+    <ScreenHeader Title="Reading Progress" Subtitle="Your journey through the Quran and Hadith" ShowBack="false" />
 
     @if (loading)
     {
@@ -33,14 +33,31 @@
             <div class="space-y-3">
                 @foreach (var p in progress)
                 {
+                    var isQuran = p.SurahNumber.HasValue;
+                    var isHadith = p.HadithBookId.HasValue;
                     <div class="bg-white rounded-xl border border-borderlight p-4 flex items-center justify-between gap-4">
                         <div>
-                            <div class="text-sm font-semibold text-indigo">Surah @p.SurahNumber @(p.AyahNumber.HasValue ? $"· Ayah {p.AyahNumber}" : "")</div>
+                            @if (isQuran)
+                            {
+                                <div class="text-sm font-semibold text-indigo">Surah @p.SurahNumber @(p.AyahNumber.HasValue ? $"· Ayah {p.AyahNumber}" : "")</div>
+                            }
+                            else if (isHadith)
+                            {
+                                <div class="text-sm font-semibold text-indigo">Book @p.HadithBookId @(string.IsNullOrEmpty(p.HadithNumber) ? "" : $"· Hadith {p.HadithNumber}")</div>
+                            }
+                            else
+                            {
+                                <div class="text-sm font-semibold text-indigo">Reading</div>
+                            }
                             <div class="text-xs text-charcoal-mid">@(p.IsCompleted ? "Completed" : "In progress")</div>
                         </div>
-                        @if (p.SurahNumber.HasValue)
+                        @if (isQuran)
                         {
-                            <AppButton Href="@($"/app/quran/{p.SurahNumber}")" Size="AppButton.ButtonSize.Sm">Continue</AppButton>
+                            <AppButton Href="@(p.AyahNumber.HasValue ? $"/app/quran/{p.SurahNumber}/{p.AyahNumber}" : $"/app/quran/{p.SurahNumber}")" Size="AppButton.ButtonSize.Sm">Continue</AppButton>
+                        }
+                        else if (isHadith && p.HadithChapterId.HasValue && !string.IsNullOrEmpty(p.HadithNumber))
+                        {
+                            <AppButton Href="@($"/app/hadith/{p.HadithBookId}/{p.HadithChapterId}/{p.HadithNumber}")" Size="AppButton.ButtonSize.Sm">Continue</AppButton>
                         }
                     </div>
                 }
@@ -64,8 +81,8 @@
             var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
             progress.Clear();
             progress.AddRange(await UserContent.GetReadingProgressAsync(userId, CancellationToken.None));
-            completedSurahs = progress.Where(p => p.IsCompleted).Select(p => p.SurahNumber).Distinct().Count();
-            ayahsRead = progress.Count(p => p.IsCompleted);
+            completedSurahs = progress.Where(p => p.IsCompleted).Select(p => p.SurahNumber).Where(n => n.HasValue).Distinct().Count();
+            ayahsRead = progress.Count(p => p.IsCompleted && p.SurahNumber.HasValue);
             // Max() on an empty list throws; the empty state already renders when progress.Count == 0.
             streakDays = progress.Count == 0 ? 0 : progress.Max(p => p.StreakDays);
         }
