@@ -1,18 +1,18 @@
 @inherits LayoutComponentBase
-@inject IJSRuntime JS
-@inject NavigationManager Navigation
-@implements IDisposable
+@using IslamCopilot.WebPortal.Client.Components
 
-<div class="app-shell min-h-screen flex bg-sand text-charcoal">
+<div class="app-shell flex bg-sand text-charcoal overflow-hidden" style="height:100vh;height:100dvh;">
     <Sidebar Open="@sidebarOpen" OnClose="@CloseSidebar" />
     @if (sidebarOpen)
     {
         <div class="fixed inset-0 bg-black/40 z-20 lg:hidden" @onclick="CloseSidebar" aria-hidden="true"></div>
     }
-    <div class="flex-1 flex flex-col min-w-0 lg:ml-[260px]">
+    <div class="flex-1 flex flex-col min-w-0 lg:ml-[260px] overflow-hidden">
         <TopBar OnToggleMenu="ToggleSidebar" />
-        <main class="flex-1 px-4 sm:px-8 py-6" id="main-content" tabindex="-1">
-            @Body
+        <main class="flex-1 overflow-y-auto px-4 sm:px-8 py-6" id="main-content" tabindex="-1">
+            <AppErrorBoundary>
+                @Body
+            </AppErrorBoundary>
         </main>
     </div>
 </div>
@@ -20,35 +20,8 @@
 <IslamCopilot.Framework.Components.DialogContainer />
 <IslamCopilot.Framework.Components.ToastContainer />
 
-<div id="blazor-error-ui" class="fixed bottom-4 right-4 bg-danger text-white px-6 py-4 rounded-xl shadow-2xl z-50 hidden">
-    <p class="font-medium">An unhandled error has occurred.</p>
-    <div class="flex gap-3 mt-2">
-        <a href="" class="underline text-sm">Reload</a>
-        <button class="underline text-sm" onclick="document.getElementById('blazor-error-ui').style.display='none'">Dismiss</button>
-    </div>
-</div>
-
 @code {
     private bool sidebarOpen;
-
-    protected override void OnInitialized()
-    {
-        // A stale inline display:block on #blazor-error-ui (set by Blazor's JS error
-        // handler) persists across navigations and blocks the bottom of the viewport.
-        // Clear it whenever the route changes so a one-off error can't wedge the UI.
-        Navigation.LocationChanged += HideErrorUiOnNavigate;
-    }
-
-    private async void HideErrorUiOnNavigate(object? sender, LocationChangedEventArgs e)
-    {
-        try { await JS.InvokeVoidAsync("islamCopilotHideErrorUi"); }
-        catch { /* prerender / detached — nothing to hide yet */ }
-    }
-
-    public void Dispose()
-    {
-        Navigation.LocationChanged -= HideErrorUiOnNavigate;
-    }
 
     private void ToggleSidebar() => sidebarOpen = !sidebarOpen;
 

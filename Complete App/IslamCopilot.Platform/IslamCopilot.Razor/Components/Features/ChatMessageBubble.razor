@@ -1,3 +1,5 @@
+@using Markdig
+
 @if (Role == ChatRole.User)
 {
     <div class="flex justify-end mb-2">
@@ -13,21 +15,12 @@ else
              role="@(IsStreaming ? "log" : null)" aria-live="@(IsStreaming ? "polite" : null)">
             <div class="flex items-center justify-between mb-1">
                 <div class="font-semibold text-indigo">IslamCopilot</div>
-                @if (!IsStreaming && !string.IsNullOrEmpty(Text))
+                @if (Timestamp is not null)
                 {
-                    <div class="flex items-center gap-1">
-                        @if (Timestamp is not null)
-                        {
-                            <span class="text-[10px] text-charcoal-light" title="@Timestamp.Value.ToString("g")">@FormatTimestamp(Timestamp.Value)</span>
-                        }
-                        <button type="button" class="p-1 text-charcoal-light hover:text-indigo rounded" aria-label="Copy answer"
-                                @onclick="CopyAsync" disabled="@copied">
-                            @(copied ? "Copied!" : "Copy")
-                        </button>
-                    </div>
+                    <span class="text-[10px] text-charcoal-light" title="@Timestamp.Value.ToString("g")">@FormatTimestamp(Timestamp.Value)</span>
                 }
             </div>
-            <div class="whitespace-pre-wrap">@Text</div>
+            <div class="chat-md">@((MarkupString)RenderMarkdown(Text))</div>
             @if (Citations is not null && Citations.Any())
             {
                 <div class="flex flex-wrap gap-1.5 mt-2">
@@ -64,23 +57,17 @@ else
     [Parameter] public EventCallback<CitationItem> OnCitationClick { get; set; }
     [Parameter] public EventCallback OnRetry { get; set; }
 
-    private bool copied;
+    private static readonly MarkdownPipeline MdPipeline = new MarkdownPipelineBuilder()
+        .UseAdvancedExtensions()
+        .DisableHtml()
+        .Build();
 
-    private async Task CopyAsync()
+    /// <summary>Renders the assistant's markdown (headings, lists, tables, code) as safe HTML.
+    /// Raw HTML in the answer is stripped — the LLM must not inject markup into the page.</summary>
+    private static string RenderMarkdown(string text)
     {
-        try
-        {
-            var ok = await JS.InvokeAsync<bool>("islamCopilotCopyText", [Text]);
-            if (ok)
-            {
-                copied = true;
-                await InvokeAsync(StateHasChanged);
-                await Task.Delay(2000);
-                copied = false;
-                await InvokeAsync(StateHasChanged);
-            }
-        }
-        catch { }
+        if (string.IsNullOrWhiteSpace(text)) return string.Empty;
+        return Markdown.ToHtml(text, MdPipeline);
     }
 
     private static string FormatTimestamp(DateTimeOffset t)
@@ -92,8 +79,6 @@ else
         if (diff.TotalMinutes < 60) return $"{(int)diff.TotalMinutes}m ago";
         return local.ToString("h:mm tt");
     }
-
-    [Inject] private Microsoft.JSInterop.IJSRuntime JS { get; set; } = default!;
 
     public sealed record CitationItem(string Reference, string? Grade, string? Source = null, string? Target = null);
 }

@@ -26,7 +26,7 @@ builder.Services.AddTransient<CookieHandler>();
 builder.Services.AddSingleton<IslamCopilot.Framework.Services.DialogService>();
 
 // Toast Service
-builder.Services.AddSingleton<IslamCopilot.Framework.Services.ToastService>();
+builder.Services.AddScoped<IslamCopilot.Framework.Services.ToastService>();
 
 builder.Services.AddHttpClient<BaseHttpClient, HttpCookieClient>("ServerAPI", client =>
 {

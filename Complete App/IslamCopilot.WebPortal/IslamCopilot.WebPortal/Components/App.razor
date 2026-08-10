@@ -60,15 +60,6 @@
             islamCopilotReadTheme();
             // Same for the Arabic font scale preference.
             islamCopilotReadArabicScale();
-
-            // Hide Blazor error UI when it appears (NavigationException triggers this, but we handle it gracefully)
-            window.islamCopilotHideErrorUi = () => {
-                const el = document.getElementById('blazor-error-ui');
-                if (el) el.style.display = 'none';
-            };
-
-                    // Call it immediately in case the error UI was already shown
-                    window.islamCopilotHideErrorUi();
     </script>
 </body>
 

@@ -173,3 +173,45 @@
     transform: translateX(20px);
   }
 }
+
+/* ===== Chat markdown (AI answers) — rendered by Markdig in ChatMessageBubble ===== */
+@layer components {
+  .chat-md { line-height: 1.7; font-size: 0.875rem; }
+  .chat-md > :first-child { margin-top: 0; }
+  .chat-md > :last-child { margin-bottom: 0; }
+  .chat-md p { margin: 0.4rem 0; }
+  .chat-md h1, .chat-md h2, .chat-md h3, .chat-md h4, .chat-md h5 {
+    margin: 0.7rem 0 0.35rem;
+    font-weight: 700;
+    color: #1A1F3D;
+  }
+  .chat-md h1 { font-size: 1.15rem; }
+  .chat-md h2 { font-size: 1.05rem; }
+  .chat-md h3 { font-size: 0.95rem; }
+  .chat-md ul, .chat-md ol { margin: 0.4rem 0; padding-left: 1.35rem; }
+  .chat-md ul { list-style: disc; }
+  .chat-md ol { list-style: decimal; }
+  .chat-md li { margin: 0.15rem 0; }
+  .chat-md blockquote {
+    margin: 0.5rem 0;
+    padding: 0.15rem 0 0.15rem 0.8rem;
+    border-left: 3px solid #C9A84C;
+    color: #4A4A5A;
+    font-style: italic;
+  }
+  .chat-md table { border-collapse: collapse; margin: 0.5rem 0; width: 100%; display: block; overflow-x: auto; }
+  .chat-md th, .chat-md td { border: 1px solid #E8E4DE; padding: 0.35rem 0.55rem; text-align: left; vertical-align: top; }
+  .chat-md th { background: #F5F0E8; font-weight: 600; }
+  .chat-md code {
+    padding: 0.12rem 0.3rem;
+    background: #F5F0E8;
+    border-radius: 0.25rem;
+    font-size: 0.82em;
+    font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  }
+  .chat-md pre { background: #1A1A2E; color: #F5F0E8; padding: 0.7rem 0.8rem; border-radius: 0.5rem; overflow-x: auto; margin: 0.5rem 0; line-height: 1.5; }
+  .chat-md pre code { background: transparent; padding: 0; color: inherit; }
+  .chat-md a { color: #1B7A6E; text-decoration: underline; }
+  .chat-md hr { border: 0; border-top: 1px solid #E8E4DE; margin: 0.7rem 0; }
+  .chat-md * { unicode-bidi: plaintext; }
+}
