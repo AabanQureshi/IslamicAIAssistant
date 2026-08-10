@@ -1,4 +1,5 @@
 using IslamCopilot.Server.Data.EF;
+using IslamCopilot.Server.DataServices.Features.AI.Chat;
 using IslamCopilot.ServiceContracts.Features.Subscription;
 using Microsoft.EntityFrameworkCore;
 
@@ -7,10 +8,14 @@ namespace IslamCopilot.Server.DataServices.Features.Subscription;
 public class SubscriptionServerDataService : ISubscriptionDataService
 {
     private readonly IDbContextFactory<IslamCopilot.Server.Data.Data.IslamCopilotDbContext> _factory;
+    private readonly AiCreditsOptions _credits;
 
-    public SubscriptionServerDataService(IDbContextFactory<IslamCopilot.Server.Data.Data.IslamCopilotDbContext> factory)
+    public SubscriptionServerDataService(
+        IDbContextFactory<IslamCopilot.Server.Data.Data.IslamCopilotDbContext> factory,
+        AiCreditsOptions credits)
     {
         _factory = factory;
+        _credits = credits;
     }
 
     public async Task<IReadOnlyList<PlanModel>> GetPlansAsync(CancellationToken ct)
@@ -40,7 +45,11 @@ public class SubscriptionServerDataService : ISubscriptionDataService
             .FirstOrDefaultAsync(s => s.UserId == userId && !s.IsDeleted, ct);
 
         if (sub is null)
-            return new SubscriptionModel { Status = IslamCopilot.Common.Enums.SubscriptionStatus.None };
+            return new SubscriptionModel
+            {
+                Status = IslamCopilot.Common.Enums.SubscriptionStatus.None,
+                IsUnlimited = _credits.Unlimited
+            };
 
         return new SubscriptionModel
         {
@@ -48,7 +57,8 @@ public class SubscriptionServerDataService : ISubscriptionDataService
             PlanId = sub.PlanId,
             Status = sub.Status,
             CurrentPeriodEnd = sub.CurrentPeriodEnd,
-            CreditsRemaining = sub.CreditsRemaining
+            CreditsRemaining = sub.CreditsRemaining,
+            IsUnlimited = _credits.Unlimited
         };
     }
 

@@ -27,7 +27,7 @@
         }
     </ul>
     <AppButton Variant="@(IsHighlighted ? AppButton.ButtonVariant.Gold : AppButton.ButtonVariant.Outline)"
-               Block="true" Disabled="@IsCurrent" OnClick="OnAction">
+               Block="true" Disabled="@(IsCurrent || Disabled)" OnClick="OnAction">
         @(IsCurrent ? "Current Plan" : ActionLabel)
     </AppButton>
 </div>
@@ -40,6 +40,7 @@
     [Parameter] public IReadOnlyList<FeatureItem> Features { get; set; } = [];
     [Parameter] public bool IsCurrent { get; set; }
     [Parameter] public bool IsHighlighted { get; set; }
+    [Parameter] public bool Disabled { get; set; }
     [Parameter] public string ActionLabel { get; set; } = "Choose";
     [Parameter] public EventCallback OnAction { get; set; }
 

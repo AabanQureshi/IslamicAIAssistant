@@ -11,6 +11,7 @@ using IslamCopilot.Server.DataServices.Features.Referral;
 using IslamCopilot.Server.DataServices.Features.Subscription;
 using IslamCopilot.Server.DataServices.Features.UserContent;
 using IslamCopilot.Server.DataServices.Services;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace IslamCopilot.Server.DataServices.Extensions
@@ -26,6 +27,14 @@ namespace IslamCopilot.Server.DataServices.Extensions
             services.AddScoped<ChatSessionService>();
             services.AddScoped<CreditCalculator>();
             services.AddScoped<ServiceContracts.Features.AI.Chat.IAiChatDataService, AiChatServerDataService>();
+
+            // Credit policy layer — the "AiCredits" config section drives metering rate,
+            // starting balance, and the unlimited-usage event. Registered centrally so both
+            // the WebAPI and WebPortal host resolve the same options singleton.
+            services.AddSingleton(sp =>
+                sp.GetRequiredService<IConfiguration>()
+                    .GetSection(AiCreditsOptions.SectionName).Get<AiCreditsOptions>()
+                ?? new AiCreditsOptions());
 
             // AI Search
             services.AddScoped<ServiceContracts.Features.AI.Search.IAiSearchDataService, AiSearchServerDataService>();

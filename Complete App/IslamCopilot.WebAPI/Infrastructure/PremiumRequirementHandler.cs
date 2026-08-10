@@ -1,5 +1,6 @@
 using IslamCopilot.Common.Enums;
 using IslamCopilot.Server.Data.Data;
+using IslamCopilot.Server.DataServices.Features.AI.Chat;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
@@ -9,10 +10,14 @@ namespace IslamCopilot.WebAPI.Infrastructure;
 public class PremiumRequirementHandler : AuthorizationHandler<PremiumRequirement>
 {
     private readonly IDbContextFactory<IslamCopilotDbContext> _factory;
+    private readonly AiCreditsOptions _credits;
 
-    public PremiumRequirementHandler(IDbContextFactory<IslamCopilotDbContext> factory)
+    public PremiumRequirementHandler(
+        IDbContextFactory<IslamCopilotDbContext> factory,
+        AiCreditsOptions credits)
     {
         _factory = factory;
+        _credits = credits;
     }
 
     protected override async Task HandleRequirementAsync(
@@ -22,6 +27,13 @@ public class PremiumRequirementHandler : AuthorizationHandler<PremiumRequirement
         var userId = context.User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrWhiteSpace(userId))
             return;
+
+        // Unlimited-usage event (AiCredits:Unlimited): the premium gate is always open.
+        if (_credits.Unlimited)
+        {
+            context.Succeed(requirement);
+            return;
+        }
 
         await using var db = await _factory.CreateDbContextAsync();
 

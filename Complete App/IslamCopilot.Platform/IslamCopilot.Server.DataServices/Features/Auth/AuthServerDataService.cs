@@ -1,5 +1,6 @@
 using IslamCopilot.Server.Data;
 using IslamCopilot.Server.Data.EF;
+using IslamCopilot.Server.DataServices.Features.AI.Chat;
 using IslamCopilot.Server.DataServices.Features.Auth.OAuth;
 using IslamCopilot.Server.DataServices.Services;
 using IslamCopilot.Server.DataServices.Services.Email;
@@ -459,13 +460,16 @@ public class AuthServerDataService : IAuthDataService
 
     private async Task SeedSubscriptionAsync(string userId, CancellationToken ct)
     {
+        var initialBalance = _config.GetSection(AiCreditsOptions.SectionName)
+            .Get<AiCreditsOptions>()?.InitialBalance ?? 100;
+
         await using var db = await _factory.CreateDbContextAsync(ct);
         db.Subscriptions.Add(new SubscriptionEntity
         {
             UserId = userId,
             PlanId = "free",
             Status = IslamCopilot.Common.Enums.SubscriptionStatus.Active,
-            CreditsRemaining = 100,
+            CreditsRemaining = initialBalance,
             CreatedBy = userId
         });
         await db.SaveChangesAsync(ct);

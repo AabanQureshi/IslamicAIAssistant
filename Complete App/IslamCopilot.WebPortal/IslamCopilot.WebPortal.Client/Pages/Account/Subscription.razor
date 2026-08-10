@@ -20,21 +20,32 @@
         <div class="grid md:grid-cols-2 gap-8 mb-8">
             <PlanCard Name="Free" Price="$0" Period="/mo"
                       Features='@(new[] { new PlanCard.FeatureItem("10 daily chat queries", true), new PlanCard.FeatureItem("Basic Quran reader", true), new PlanCard.FeatureItem("Basic Hadith access", true), new PlanCard.FeatureItem("Tafsir", false), new PlanCard.FeatureItem("Offline mode", false) })'
-                      IsCurrent="@IsFree" ActionLabel="Current Plan" />
+                      IsCurrent="@IsFree" Disabled="true" ActionLabel="Current Plan" />
             <PlanCard Name="Premium" Price="$9" Period="/mo" IsHighlighted="true" Badge="Premium"
                       Features='@(new[] { new PlanCard.FeatureItem("Unlimited chat queries", true), new PlanCard.FeatureItem("Full Quran with all tafsir", true), new PlanCard.FeatureItem("Full Hadith collections", true), new PlanCard.FeatureItem("Advanced semantic search", true), new PlanCard.FeatureItem("Offline mode", true) })'
-                      IsCurrent="@IsPremium" ActionLabel="Upgrade Now" OnAction="OnUpgrade" />
+                      IsCurrent="@IsPremium" Disabled="true" ActionLabel="Coming Soon" OnAction="OnUpgrade" />
         </div>
 
-        @if (current is not null && totalCredits > 0)
+        @if (current is not null)
         {
-            <h2 class="text-xl font-display font-semibold text-indigo mb-3">Usage This Month</h2>
+            <h2 class="text-xl font-display font-semibold text-indigo mb-3">Usage</h2>
             <div class="bg-white rounded-xl border border-borderlight p-5">
-                <div class="flex justify-between text-xs text-charcoal-mid mb-2">
-                    <span>Chat credits used</span>
-                    <span class="tabular-nums">@creditsUsed / @totalCredits</span>
-                </div>
-                <ProgressBar Percent="@usagePercent" Height="2" />
+                @if (current.IsUnlimited)
+                {
+                    <div class="flex justify-between text-xs text-charcoal-mid mb-2">
+                        <span>Chat credits</span>
+                        <span class="tabular-nums font-semibold text-teal">Unlimited</span>
+                    </div>
+                    <p class="text-xs text-charcoal-light">You're on an unlimited usage event — no credit cap is applied.</p>
+                }
+                else
+                {
+                    <div class="flex justify-between text-xs text-charcoal-mid mb-2">
+                        <span>Chat credits used</span>
+                        <span class="tabular-nums">@creditsUsed / @totalCredits</span>
+                    </div>
+                    <ProgressBar Percent="@usagePercent" Height="2" />
+                }
             </div>
         }
     }
@@ -58,20 +69,41 @@
             var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
             current = await SubSvc.GetSubscriptionAsync(userId, CancellationToken.None);
 
-            var planId = IsPremium ? "premium" : "free";
-            var plans = await SubSvc.GetPlansAsync(CancellationToken.None);
-            var plan = plans.FirstOrDefault(p => p.Id == planId);
-            totalCredits = plan?.CreditsPerPeriod ?? (IsPremium ? 1000 : 100);
+            // Plans lookup is best-effort: a failure must not hide the usage box —
+            // totalCredits falls back to a sane default instead.
+            try
+            {
+                var planId = IsPremium ? "premium" : "free";
+                var plans = await SubSvc.GetPlansAsync(CancellationToken.None);
+                var plan = plans.FirstOrDefault(p => p.Id == planId);
+                totalCredits = plan?.CreditsPerPeriod ?? (IsPremium ? 1000 : 100);
+            }
+            catch
+            {
+                totalCredits = IsPremium ? 1000 : 100;
+            }
 
-            // No subscription row yet => nothing used. Referral bonuses can push remaining above the plan cap.
-            var remaining = string.IsNullOrEmpty(current?.PlanId) ? totalCredits : Math.Max(0, current!.CreditsRemaining);
-            creditsUsed = Math.Max(0, totalCredits - remaining);
-            usagePercent = totalCredits > 0 ? Math.Min(100, creditsUsed * 100.0 / totalCredits) : 0;
+            // Usage is summed from the credit ledger (the authoritative consumption
+            // record). Balance-derived math (totalCredits - CreditsRemaining) reads 0
+            // once referral/promo bonuses top a balance up past the plan cap.
+            if (!current.IsUnlimited)
+            {
+                var ledger = await SubSvc.GetUsageAsync(userId, 1000, CancellationToken.None);
+                creditsUsed = ledger.Where(t => t.Amount < 0).Sum(t => -t.Amount);
+                usagePercent = totalCredits > 0 ? Math.Min(100, creditsUsed * 100.0 / totalCredits) : 0;
+            }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            // A load failure must not silently drop the usage box — surface it and
+            // still render the page with defaults.
+            Toast.ShowError("Could not load subscription details: " + ex.Message);
+            current ??= new SubscriptionModel();
+        }
         finally { loading = false; }
     }
 
-    // No self-serve upgrade API exists yet — inform instead of leaving a dead button.
+    // No self-serve upgrade API exists yet (payment gateways pending) — the button is
+    // hard-disabled; this handler is the friendly fallback if it is ever re-enabled.
     private void OnUpgrade() => Toast.ShowInfo("Upgrade is coming soon — you'll be notified when it's available.");
 }

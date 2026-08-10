@@ -11,18 +11,19 @@ namespace IslamCopilot.Server.DataServices.Features.AI.Chat;
 public class CreditCalculator
 {
     private readonly IDbContextFactory<IslamCopilot.Server.Data.Data.IslamCopilotDbContext> _factory;
+    private readonly AiCreditsOptions _options;
 
-    // 1 credit per 1000 context tokens.
-    private const int TokensPerCredit = 1000;
-
-    public CreditCalculator(IDbContextFactory<IslamCopilot.Server.Data.Data.IslamCopilotDbContext> factory)
+    public CreditCalculator(
+        IDbContextFactory<IslamCopilot.Server.Data.Data.IslamCopilotDbContext> factory,
+        AiCreditsOptions options)
     {
         _factory = factory;
+        _options = options;
     }
 
     /// <summary>Rounds up: any context consumption costs at least 1 credit.</summary>
     public int CalculateCredits(int totalTokens)
-        => Math.Max(1, (int)Math.Ceiling(totalTokens / (double)TokensPerCredit));
+        => Math.Max(1, (int)Math.Ceiling(totalTokens / (double)_options.TokensPerCredit));
 
     /// <summary>
     /// Returns the user's current remaining credits, or 0 if no active subscription.
@@ -48,8 +49,8 @@ public class CreditCalculator
     /// Writes a credit transaction and decrements the user's balance.
     /// Returns true when the debit was applied; false when the balance is insufficient
     /// (in which case no ledger row is persisted). ReferenceId keeps the debit
-    /// idempotent (one debit per chat turn). Premium-tier users are not metered —
-    /// AI chat is effectively unlimited, so no debit is applied for them.
+    /// idempotent (one debit per chat turn). Premium-tier users are not metered, and
+    /// the AiCredits:Unlimited config event skips metering for everyone.
     /// </summary>
     public async Task<bool> DebitAsync(
         string userId,
@@ -59,6 +60,10 @@ public class CreditCalculator
         CancellationToken ct)
     {
         await using var db = await _factory.CreateDbContextAsync(ct);
+
+        // Unlimited-usage event (AiCredits:Unlimited): no metering, no ledger row.
+        if (_options.Unlimited)
+            return true;
 
         // Premium tier: chat is unlimited — skip the per-message debit entirely.
         var isPremium = await (
