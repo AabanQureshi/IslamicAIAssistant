@@ -4,6 +4,7 @@ using IslamCopilot.AI.Models.Enums;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using ExtAIChatClient = Microsoft.Extensions.AI.IChatClient;
 
 namespace IslamCopilot.AI.ChatClients;
@@ -111,13 +112,25 @@ public sealed class QueryUnderstandingEngine : AIClient, IQueryUnderstandingEngi
         QueryUnderstandingResult? result = null;
         string? rawText = null;
 
-        try
+        // One retry on parse failure: a single malformed/empty response (common with weak
+        // models) should not permanently degrade the whole turn to the default. Transport
+        // exceptions (HttpRequestException etc.) are intentionally NOT caught so provider
+        // outages keep surfacing as the SSE error frame instead of a silent fallback.
+        const int maxAttempts = 2;
+        for (int attempt = 1; attempt <= maxAttempts && result is null; attempt++)
         {
-            // AI unconfigured: skip the QUE call and fall through to the default
-            // semantic interpretation below, rather than crashing on a null client.
-            if (chatClient is not null)
+            try
             {
-                var response = await chatClient.GetResponseAsync<QueryUnderstandingResult>(
+                // AI unconfigured: skip the QUE call and fall through to the default
+                // semantic interpretation below, rather than crashing on a null client.
+                if (chatClient is null) break;
+
+                // Non-generic call so we own the parse. The typed GetResponseAsync<T> parses
+                // lazily when .Result is read and throws InvalidOperationException ("The response
+                // did not contain JSON to be deserialized.") on empty text — a JsonException
+                // catch cannot see that. Parsing the raw text returns false instead and lets
+                // the default-semantic fallback below handle it.
+                var response = await chatClient.GetResponseAsync(
                     messages,
                     new ChatOptions
                     {
@@ -128,12 +141,20 @@ public sealed class QueryUnderstandingEngine : AIClient, IQueryUnderstandingEngi
                 .ConfigureAwait(false);
 
                 rawText = response.Text;
-                result = response.Result;
+                if (TryParseQueJson(rawText, out var parsed))
+                {
+                    result = parsed;
+                    break;
+                }
+
+                _logger.LogWarning("QUE response not parseable (attempt {Attempt}/{Max}). Raw (first 500 chars): {Raw}",
+                    attempt, maxAttempts, TruncateForLog(rawText));
             }
-        }
-        catch (JsonException ex)
-        {
-            _logger.LogWarning(ex, "QUE JSON parse error. Raw response (first 500 chars): {Raw}", rawText?[..Math.Min(rawText.Length, 500)]);
+            catch (JsonException ex)
+            {
+                _logger.LogWarning(ex, "QUE JSON parse error (attempt {Attempt}/{Max}). Raw (first 500 chars): {Raw}",
+                    attempt, maxAttempts, TruncateForLog(rawText));
+            }
         }
 
         if (result is null)
@@ -153,6 +174,15 @@ public sealed class QueryUnderstandingEngine : AIClient, IQueryUnderstandingEngi
                 Entities = new QueryEntities()
             };
         }
+
+        // Guard: a partial JSON response may omit retrieval — initialize it so the
+        // post-processing below never NREs.
+        result.Retrieval ??= new RetrievalInfo
+        {
+            Strategy = RetrievalStrategy.Semantic,
+            OriginalQuery = userQuery,
+            ElaboratedQuery = SanitizeQuery(userQuery)
+        };
 
         // Post-processing: enforce elaboratedQuery length (prompt caps at 50 chars)
         if (result.Retrieval.ElaboratedQuery?.Length > 50)
@@ -246,4 +276,54 @@ public sealed class QueryUnderstandingEngine : AIClient, IQueryUnderstandingEngi
 
         return string.Join(" ", terms);
     }
+
+    /// <summary>
+    /// Model responses are schema-prompted JSON but can arrive wrapped in ```json fences,
+    /// preceded by prose, or truncated. Extract the first top-level JSON object from the raw
+    /// text so the model's real intent/entities survive instead of falling back to defaults.
+    /// </summary>
+    private static bool TryParseQueJson(string? text, out QueryUnderstandingResult? result)
+    {
+        result = null;
+        if (string.IsNullOrWhiteSpace(text)) return false;
+
+        var candidate = text;
+        var fenceStart = candidate.IndexOf("```", StringComparison.Ordinal);
+        if (fenceStart >= 0)
+        {
+            var end = candidate.IndexOf("```", fenceStart + 3, StringComparison.Ordinal);
+            candidate = end > fenceStart ? candidate[(fenceStart + 3)..end] : candidate[(fenceStart + 3)..];
+            var nl = candidate.IndexOf('\n');
+            if (nl > 0) candidate = candidate[(nl + 1)..];   // drop the ```json line
+        }
+        else
+        {
+            var first = candidate.IndexOf('{');
+            var last = candidate.LastIndexOf('}');
+            if (first >= 0 && last > first) candidate = candidate[first..(last + 1)];
+        }
+
+        if (string.IsNullOrWhiteSpace(candidate)) return false;
+
+        try
+        {
+            result = JsonSerializer.Deserialize<QueryUnderstandingResult>(candidate, QueJsonOptions);
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+        return result is not null;
+    }
+
+    // JsonSerializerDefaults.Web (camelCase keys, case-insensitive) mirrors the serializer the
+    // typed MEAI extension used, so the model's camelCase JSON binds to the PascalCase DTOs.
+    private static readonly JsonSerializerOptions QueJsonOptions = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() }
+    };
+
+    /// <summary>Safely truncate a possibly-null raw response for logging.</summary>
+    private static string TruncateForLog(string? text)
+        => text is null ? "(null)" : text.Length <= 500 ? text : text[..500];
 }
