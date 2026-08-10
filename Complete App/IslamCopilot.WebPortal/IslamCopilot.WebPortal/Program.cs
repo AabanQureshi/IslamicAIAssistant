@@ -8,10 +8,12 @@ using System.Threading.RateLimiting;
 using IslamCopilot.AI.Configuration;
 using IslamCopilot.Server.Data;
 using IslamCopilot.Server.DataServices.Extensions;
+using IslamCopilot.Server.DataServices.Services.Email;
 using IslamCopilot.WebPortal.Components;
 using IslamCopilot.WebPortal.Components.Account;
 using IslamCopilot.WebPortal.Infrastructure;
 using IslamCopilot.Server.Data.Data;
+using Resend;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -87,6 +89,22 @@ builder.Services.AddSingleton<IslamCopilot.Server.DataServices.Services.Email.IE
 builder.Services.AddSingleton<IslamCopilot.Server.DataServices.Services.Email.EmailTemplateService>();
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>,
     IslamCopilot.Server.DataServices.Services.Email.IdentityEmailSenderAdapter>();
+
+// Resend transactional email: hosted dashboard templates, no HTML in C#. Same shape as
+// WebAPI — key from Resend__ApiKey env var, template IDs from the "Resend" config section,
+// startup validation when the key is set but required settings are missing.
+builder.Services.AddSingleton<IResend>(_ =>
+    ResendClient.Create(builder.Configuration["Resend:ApiKey"] ?? string.Empty));
+builder.Services.AddOptions<ResendOptions>()
+    .Bind(builder.Configuration.GetSection("Resend"))
+    .Validate(o => string.IsNullOrWhiteSpace(o.ApiKey) ||
+        (!string.IsNullOrWhiteSpace(o.FromEmail) &&
+         !string.IsNullOrWhiteSpace(o.Templates.EmailVerification) &&
+         !string.IsNullOrWhiteSpace(o.Templates.PasswordReset) &&
+         !string.IsNullOrWhiteSpace(o.Templates.Welcome)),
+        "Resend email is enabled (Resend:ApiKey set) but FromEmail or a template ID is missing.")
+    .ValidateOnStart();
+builder.Services.AddSingleton<IEmailService, ResendEmailService>();
 // Select the AI provider section (NvidiaAI / LocalAI) via config so a blank
 // NvidiaAI key in local dev doesn't leave the whole chat "disabled".
 var aiProvider = builder.Configuration["AiProvider"] ?? "NvidiaAI";
