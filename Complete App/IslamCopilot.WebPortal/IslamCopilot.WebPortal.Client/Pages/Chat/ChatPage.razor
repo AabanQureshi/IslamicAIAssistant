@@ -7,6 +7,7 @@
 @inject IAiChatDataService Chat
 @inject AuthenticationStateProvider AuthState
 @inject ILogger<ChatPage> Logger
+@inject IslamCopilot.Framework.Services.ToastService Toast
 
 <div>
     <ScreenHeader Title="AI Chat" Subtitle="Ask any Islamic question and get scholarly answers with citations" />
@@ -54,7 +55,8 @@
                 @foreach (var m in messages)
                 {
                     <ChatMessageBubble Role="@m.Role" Text="@m.Text" IsStreaming="@m.IsStreaming" Failed="@m.Failed"
-                                       Timestamp="@m.Timestamp" Citations="@m.Citations" OnRetry="@(() => Retry(m))" />
+                                       Timestamp="@m.Timestamp" Citations="@m.Citations"
+                                       OnCitationClick="HandleCitationClick" OnRetry="@(() => Retry(m))" />
                 }
                 @if (isStreaming)
                 {
@@ -128,29 +130,37 @@
         await LoadSessionsPageAsync();
         AddGreeting();
 
-        // B3: restore the persisted thread if this browser already has a session.
-        sessionId = await GetStoredSessionIdAsync();
-        if (!string.IsNullOrEmpty(sessionId))
+        // A ?q=... deep link means the caller wants a NEW chat for that query — restoring
+        // the persisted thread here would leave the search result opening the old chat
+        // instead. Only restore when there's no query param.
+        if (string.IsNullOrWhiteSpace(Q))
         {
-            try
+            // B3: restore the persisted thread if this browser already has a session.
+            sessionId = await GetStoredSessionIdAsync();
+            if (!string.IsNullOrEmpty(sessionId))
             {
-                var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "anonymous";
-                var history = await Chat.GetSessionMessagesAsync(sessionId, userId, CancellationToken.None);
-                foreach (var msg in history)
+                try
                 {
-                    messages.Add(new ChatEntry
+                    var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "anonymous";
+                    var history = await Chat.GetSessionMessagesAsync(sessionId, userId, CancellationToken.None);
+                    foreach (var msg in history)
                     {
-                        Role = msg.Role == "user" ? ChatMessageBubble.ChatRole.User : ChatMessageBubble.ChatRole.Assistant,
-                        Text = msg.Content,
-                        Citations = BuildCitations(msg.CitationsJson)
-                    });
+                        messages.Add(new ChatEntry
+                        {
+                            Role = msg.Role == "user" ? ChatMessageBubble.ChatRole.User : ChatMessageBubble.ChatRole.Assistant,
+                            Text = msg.Content,
+                            Citations = BuildCitations(msg.CitationsJson)
+                        });
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Logger.LogWarning(ex, "Failed to restore chat session {SessionId}", sessionId);
                 }
             }
-            catch (Exception ex)
-            {
-                Logger.LogWarning(ex, "Failed to restore chat session {SessionId}", sessionId);
-            }
         }
+
+        _pendingScroll = true;
     }
 
     private IReadOnlyList<ChatMessageBubble.CitationItem>? BuildCitations(string? citationsJson)
@@ -241,8 +251,24 @@
         }
         if (messages.Count == 0) AddGreeting();
         await InvokeAsync(StateHasChanged);
-        // Belt-and-braces: clear any stale footer error box left from a prior fault.
-        try { await JS.InvokeVoidAsync("islamCopilotHideErrorUi"); } catch { }
+        _pendingScroll = true;
+    }
+
+    /// <summary>
+    /// Citation chips render as buttons when the source has no deep-link Target
+    /// (e.g. verse-level rows lacking a canonical page route). An unbound callback
+    /// crashed the whole circuit — this handler always owns the click: deep-link
+    /// citations navigate, the rest surface as an informational toast.
+    /// </summary>
+    private void HandleCitationClick(ChatMessageBubble.CitationItem citation)
+    {
+        if (string.IsNullOrWhiteSpace(citation.Target))
+        {
+            var grade = string.IsNullOrWhiteSpace(citation.Grade) ? "" : $" ({citation.Grade})";
+            Toast.ShowInfo($"Citation: {citation.Reference}{grade}");
+            return;
+        }
+        Nav.NavigateTo(citation.Target);
     }
 
     /// <summary>NVIDIA's integration gateway streams its own cold-start / load-timeout

@@ -105,7 +105,7 @@ builder.Services.AddSingleton<IslamCopilot.Server.DataServices.Features.Auth.OAu
 builder.Services.AddSingleton<IslamCopilot.Framework.Services.DialogService>();
 
 // Toast Service
-builder.Services.AddSingleton<IslamCopilot.Framework.Services.ToastService>();
+builder.Services.AddScoped<IslamCopilot.Framework.Services.ToastService>();
 
 // Add services to the container.
 var controllersAssembly = new AssemblyPart((typeof(FeaturesRegistrationExt)).Assembly);
