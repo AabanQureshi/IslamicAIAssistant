@@ -199,7 +199,8 @@ public class IngestionService : IIngestionService
                     h.Id,
                     ChapterTitle = h.Chapter.Titleenglish,
                     TextEnglish = h.Textenglish,
-                    TextUrdu = h.Texturdu
+                    TextUrdu = h.Texturdu,
+                    TextArabic = h.Textarabic
                 })
                 .AsNoTracking()
                 .ToListAsync(cancellationToken)
@@ -219,13 +220,12 @@ public class IngestionService : IIngestionService
             {
                 if (alreadyEmbedded.Contains(hadith.Id)) { skipped++; continue; }
 
-                var text = !string.IsNullOrWhiteSpace(hadith.TextEnglish)
-                            ? hadith.TextEnglish
-                            : hadith.TextUrdu;
-
-                if (string.IsNullOrWhiteSpace(text))
+                // Embed all available languages in ONE passage so a single hadith vector
+                // matches a query in any language. English drives the chain-reference guard.
+                var english = hadith.TextEnglish?.Trim() ?? string.Empty;
+                if (english.Length == 0)
                 {
-                    _logger.LogWarning("Hadith Id {Id} has no English or Urdu text, skipping.", hadith.Id);
+                    _logger.LogWarning("Hadith Id {Id} has no English text, skipping.", hadith.Id);
                     skipped++;
                     continue;
                 }
@@ -233,15 +233,23 @@ public class IngestionService : IIngestionService
                 // Skip chain-reference hadiths ("A similar hadith has been narrated by…")
                 // entirely — they carry no content and only pollute the vector search
                 // with near-duplicate chunks that steal top-K slots at query time.
-                if (IslamCopilot.AI.Utilities.ChainReference.IsOnly(text))
+                if (IslamCopilot.AI.Utilities.ChainReference.IsOnly(english))
                 {
                     skipped++;
                     continue;
                 }
 
+                string[] passages =
+                [
+                    english,
+                    hadith.TextUrdu?.Trim() ?? string.Empty,
+                    hadith.TextArabic?.Trim() ?? string.Empty
+                ];
+                var text = string.Join("\n", passages.Where(p => p.Length > 0));
+
                 var content = string.IsNullOrWhiteSpace(hadith.ChapterTitle)
-                    ? text.Trim()
-                    : $"Chapter: {hadith.ChapterTitle}. {text.Trim()}";
+                    ? text
+                    : $"Chapter: {hadith.ChapterTitle}.\n{text}";
 
                 total += await EmbedAndBatchAsync(content, sourceType, hadith.Id, batch, db, cancellationToken)
                     .ConfigureAwait(false);
@@ -713,9 +721,14 @@ public class IngestionService : IIngestionService
             "report was narrated"
         ];
 
-        // Find hadith IDs whose English text is purely chain-reference
+        // Find hadith IDs whose English text is purely chain-reference. Mirror the runtime
+        // guard in Planner.HydrateTopResults: a long text (translation.Length > 120) is real
+        // content even if it happens to contain a chain phrase like "was narrated from", so
+        // only short texts are treated as pure cross-references.
         var chainRefHadithIds = await db.Hadiths
-            .Where(h => h.Textenglish != null && chainPatterns.Any(p => h.Textenglish.Contains(p)))
+            .Where(h => h.Textenglish != null
+                && h.Textenglish.Length <= 120
+                && chainPatterns.Any(p => h.Textenglish.Contains(p)))
             .Select(h => h.Id)
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
