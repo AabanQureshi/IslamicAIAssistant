@@ -73,6 +73,9 @@
 
     private sealed record ModuleLink(string Href, string Icon, string Label, string Permission);
 
+    // Only link modules that resolve to an @page route. Plans/Promotions/Ingestion/
+    // Audit/Settings have no page yet (their links would fall to the NotFound router),
+    // so they are intentionally omitted until a page exists.
     private static readonly ModuleLink[] AllAdminModules =
     [
         new("/admin/content/landing", "layers", "Landing Page", PermissionCatalog.Content),
@@ -82,13 +85,8 @@
         new("/admin/users", "users", "Users", PermissionCatalog.Users),
         new("/admin/roles", "settings", "Roles & Permissions", PermissionCatalog.Roles),
         new("/admin/usage", "trending-up", "Credit Usage", PermissionCatalog.Subscriptions),
-        new("/admin/plans", "award", "Plans", PermissionCatalog.Plans),
-        new("/admin/promotions", "gift", "Promotions", PermissionCatalog.Promotions),
-        new("/admin/ingestion", "flame", "Ingestion", PermissionCatalog.Ingestion),
-        new("/admin/audit", "clock", "Audit Log", PermissionCatalog.Audit),
         new("/admin/feedback", "message", "Feedback", PermissionCatalog.Feedback),
-        new("/admin/referrals", "star", "Referrals", PermissionCatalog.Referrals),
-        new("/admin/settings", "bell", "Settings", PermissionCatalog.Settings)
+        new("/admin/referrals", "star", "Referrals", PermissionCatalog.Referrals)
     ];
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
