@@ -69,12 +69,15 @@ if (!string.IsNullOrWhiteSpace(builder.Configuration["Authentication:Google:Clie
 }
 
 var connectionString = builder.Configuration.GetConnectionString("IslamicDb") ?? throw new InvalidOperationException("Connection string 'IslamicDb' not found.");
+// ivfflat lists=100 over ~84k vectors with default probes=1 drops relevant neighbors.
+// Raise probes at connection open so semantic search scans a wider candidate slice.
+var corpusConnectionString = connectionString + ";Options=-civfflat.probes=10";
 // Scoped context (Identity needs it) + scoped factory, so the factory can consume the
 // scoped DbContextOptions instead of a singleton factory failing to resolve them.
 builder.Services.AddDbContext<IslamCopilotDbContext>(options =>
-    options.UseNpgsql(connectionString, x => x.UseVector()));
+    options.UseNpgsql(corpusConnectionString, x => x.UseVector()));
 builder.Services.AddDbContextFactory<IslamCopilotDbContext>(options =>
-    options.UseNpgsql(connectionString, x => x.UseVector()), ServiceLifetime.Scoped);
+    options.UseNpgsql(corpusConnectionString, x => x.UseVector()), ServiceLifetime.Scoped);
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 // Redis distributed cache (shared with the API) — powers the knowledge catalog cache.
