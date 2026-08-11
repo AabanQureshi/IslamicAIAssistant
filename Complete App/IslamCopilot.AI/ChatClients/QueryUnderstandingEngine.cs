@@ -48,6 +48,10 @@ public sealed class QueryUnderstandingEngine : AIClient, IQueryUnderstandingEngi
         - Examples of BAD queries (DO NOT DO THIS): "Musa verses Quran mentions prophet Musa stories Musa in Quran Ayahs related to Musa Quranic verses about Musa ..."
         - Do not repeat the same concept with different wording.
         - Do not include "verses about", "mentions", "says", "related to" — these are stop words.
+        - WRITE THE elaboratedQuery IN ENGLISH KEYWORDS EVEN IF THE USER WROTE IN URDU, ARABIC, OR ROMAN URDU.
+          Convert the user's wording to the closest English topic terms (e.g. Urdu "والدین کے بارے میں"
+          → "parents"). The vector index is keyed on English/Urdu content, so an English kernel
+          matches reliably across languages. This rule is mandatory, not optional.
         - If the elaboratedQuery exceeds 50 characters, you will be penalized.
 
         Allowed Intent values:
@@ -75,21 +79,22 @@ public sealed class QueryUnderstandingEngine : AIClient, IQueryUnderstandingEngi
 
         Allowed Operations:
         - None (general knowledge — no retrieval)
-        - Unknown | Greeting | ExplainSurah | ExplainAyah | ExplainHadith
-        - SearchQuran | SearchHadith | CompareAyahs | CompareSurahs | CompareHadiths
+        - Greeting | ExplainSurah | ExplainAyah | ExplainHadith
+        - SearchQuran | SearchHadith
         - MetadataLookup | TranslationLookup | TafsirLookup
 
         General knowledge routing (CRITICAL):
-        - If the question asks for broad biographical, historical, or general Islamic
-          knowledge or teachings, rather than a request for specific verses or hadiths
-          (e.g. "Who was Prophet Muhammad?", "What do the Quran and Hadith say about
-          parents?", "What does Islam teach about honesty?"), set:
-          operation = None, retrieval.strategy = None, intent = Conversation.
-          The assistant answers these from its own Islamic knowledge — do NOT force
-          semantic retrieval that would return unrelated verses.
-        - Keep operation as SearchQuran or SearchHadith ONLY when the user explicitly
-          asks for verses or hadiths on a topic (e.g. "Show me verses about charity",
-          "hadith on fasting", "ayat about patience").
+        - When the user asks what the Quran or Hadith say about a topic, or asks for
+          verses/ayahs/hadiths on a topic, ALWAYS use SearchQuran or SearchHadith —
+          even when phrased naturally ("What does the Quran say about patience?",
+          "What do the Quran and Hadith say about parents?"). These route to real
+          retrieval and ground the answer in sources.
+        - Reserve None for genuinely general teaching, biographical, or conceptual
+          questions with NO scriptural expectation: "Who was Prophet Muhammad?",
+          "What is the concept of mercy in Islam?", "How should a Muslim treat
+          their parents?". The assistant answers these from its own knowledge.
+        - When in doubt, prefer SearchQuran/SearchHadith over None: retrieval gives
+          the assistant sources and a refusal guard; None answers from memory alone.
 
         Output exactly this JSON schema — no other text, no markdown:
         {
@@ -227,7 +232,14 @@ public sealed class QueryUnderstandingEngine : AIClient, IQueryUnderstandingEngi
         "we", "our", "us", "they", "them", "their", "he", "she", "his", "her", "not",
         "no", "so", "if", "about", "all", "any", "each", "more", "most", "other", "some",
         "such", "only", "own", "same", "than", "too", "very", "just", "then", "there",
-        "here", "into", "over", "under", "again", "further", "once", "also"
+        "here", "into", "over", "under", "again", "further", "once", "also",
+        // Domain filler — noise for the verse/hadith vector index. The entity extractor
+        // already captures real references (book, chapter, surah), so the search query
+        // should carry topic terms only.
+        "quran", "hadith", "hadiths", "verse", "verses", "ayat", "ayats", "ayah", "ayahs",
+        "surah", "surahs", "show", "shows", "list", "mention", "mentions", "mentioned",
+        "says", "say", "said", "tell", "give", "please", "want", "need", "know",
+        "related", "including", "between"
     };
 
     /// <summary>
@@ -250,13 +262,14 @@ public sealed class QueryUnderstandingEngine : AIClient, IQueryUnderstandingEngi
     /// </summary>
     private static string TruncateQuery(string raw)
     {
-        // Split on spaces/punctuation, deduplicate, keep up to 8 shortest meaningful terms
-        // (shortest first = most core terms), then hard-cap the joined result at 50 chars.
+        // Split on spaces/punctuation, deduplicate, filter stop words, and keep the most
+        // specific terms first (longest carry the most topic signal), then hard-cap the
+        // joined result at 50 chars.
         var terms = raw.Split([' ', ',', ';', '.', '-', '_'], StringSplitOptions.RemoveEmptyEntries)
             .Select(t => t.Trim().ToLowerInvariant())
-            .Where(t => t.Length > 2)  // skip "in", "of", "to", etc.
+            .Where(t => t.Length > 2 && !StopWords.Contains(t))
             .Distinct()
-            .OrderBy(t => t.Length)    // shortest first = most core terms
+            .OrderByDescending(t => t.Length)  // longest/most specific first
             .Take(8);
 
         var result = new System.Text.StringBuilder();
@@ -282,11 +295,17 @@ public sealed class QueryUnderstandingEngine : AIClient, IQueryUnderstandingEngi
     /// </summary>
     private static string SanitizeQuery(string query)
     {
-        var terms = query.Split([' ', ',', ';', '.', '?', '!'], StringSplitOptions.RemoveEmptyEntries)
+        var raw = query.Split([' ', ',', ';', '.', '?', '!'], StringSplitOptions.RemoveEmptyEntries)
             .Select(t => t.Trim().ToLowerInvariant())
             .Where(t => t.Length > 2)
             .Distinct()
-            .Take(8);
+            .Take(8)
+            .ToList();
+
+        // Prefer stop-word-free terms, but fall back to the raw length-filtered list when
+        // filtering empties the query (e.g. a degenerate "show me verses about quran").
+        var filtered = raw.Where(t => !StopWords.Contains(t)).ToList();
+        var terms = filtered.Count >= 2 ? filtered : raw;
 
         return string.Join(" ", terms);
     }

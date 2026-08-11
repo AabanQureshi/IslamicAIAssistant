@@ -43,65 +43,11 @@ public sealed class CategorizedStrategy : IProcessingStrategy
         sb.AppendLine();
 
         // ── Show top N overall results in FULL, with type labels ──
-        var topItems = contents.Take(FullDetailCount).ToList();
         int rank = 0;
-
-        foreach (var item in topItems)
+        foreach (var item in contents.Take(FullDetailCount))
         {
             rank++;
-            sb.AppendLine($"--- Result {rank} ---");
-
-            switch (item)
-            {
-                case AyahContent ayah:
-                    sb.AppendLine($"Source: Quran — Surah {ayah.SurahNumber} ({ayah.SurahName}), Ayah {ayah.AyahNumber}");
-                    if (!string.IsNullOrWhiteSpace(ayah.Arabic))
-                    {
-                        sb.AppendLine("Arabic:");
-                        sb.AppendLine(ayah.Arabic);
-                    }
-                    if (!string.IsNullOrWhiteSpace(ayah.Translation))
-                    {
-                        sb.AppendLine($"Translation ({ayah.TranslationLanguage}):");
-                        sb.AppendLine(ayah.Translation);
-                    }
-                    if (!string.IsNullOrWhiteSpace(ayah.Tafsir))
-                    {
-                        sb.AppendLine("Tafsir:");
-                        sb.AppendLine(ayah.Tafsir);
-                    }
-                    break;
-
-                case HadithContent hadith:
-                    sb.AppendLine($"Source: Hadith — {hadith.Book}, Hadith {hadith.HadithNumber}");
-                    if (!string.IsNullOrWhiteSpace(hadith.ChapterTitle))
-                        sb.AppendLine($"Chapter: {hadith.ChapterTitle}");
-                    if (!string.IsNullOrWhiteSpace(hadith.Narrator))
-                        sb.AppendLine($"Narrator: {hadith.Narrator}");
-                    if (!string.IsNullOrWhiteSpace(hadith.Grade))
-                        sb.AppendLine($"Grade: {hadith.Grade}");
-                    if (!string.IsNullOrWhiteSpace(hadith.Arabic))
-                    {
-                        sb.AppendLine("Arabic:");
-                        sb.AppendLine(hadith.Arabic);
-                    }
-                    if (!string.IsNullOrWhiteSpace(hadith.Translation))
-                    {
-                        sb.AppendLine($"Translation ({hadith.TranslationLanguage}):");
-                        sb.AppendLine(hadith.Translation);
-                    }
-                    break;
-
-                case EmbeddingRetrievalContent semantic:
-                    sb.AppendLine(semantic.Content);
-                    if (!string.IsNullOrWhiteSpace(semantic.Translation))
-                    {
-                        sb.AppendLine("Translation:");
-                        sb.AppendLine(semantic.Translation);
-                    }
-                    break;
-            }
-            sb.AppendLine();
+            ResultFormatter.AppendFullResult(sb, item, rank);
         }
 
         // ── Additional items beyond top N: show categorized breakdown ──
@@ -185,4 +131,8 @@ public sealed class CategorizedStrategy : IProcessingStrategy
 
         return sb.ToString();
     }
+
+    /// <summary>The top-N full-detail results actually rendered into context.</summary>
+    public IEnumerable<IKnowledgeContent> UsedContents(RetrievalResult rawRetrieval)
+        => rawRetrieval.Contents.Take(FullDetailCount);
 }

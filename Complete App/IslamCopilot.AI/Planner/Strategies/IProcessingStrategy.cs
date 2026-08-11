@@ -19,4 +19,11 @@ public interface IProcessingStrategy
         string originalQuery,
         string elaboratedQuery,
         RetrievalResult rawRetrieval);
+
+    /// <summary>
+    /// The subset of <paramref name="rawRetrieval"/> that this strategy actually rendered
+    /// into the context. Citations must be built from this subset, not the full retrieval —
+    /// otherwise the UI can list content the model never saw.
+    /// </summary>
+    IEnumerable<IKnowledgeContent> UsedContents(RetrievalResult rawRetrieval);
 }

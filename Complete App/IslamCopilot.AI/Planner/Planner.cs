@@ -74,6 +74,11 @@ public sealed class Planner : IPlanner
         // ── Phase 3: Execute (fetch data) ──
         ctx.Telemetry.ExecuteTimer.Start();
         ctx.RawRetrieval = await ExecuteOperationAsync(ctx);
+        // Carry the resource estimator's volume estimate onto the result so the strategies
+        // can truthfully report totals (e.g. the Structured strategy describing a 1500-hit
+        // query) instead of the bounded top-K fetch or a null.
+        if (ctx.RawRetrieval is not null)
+            ctx.RawRetrieval.TotalCount = ctx.Estimate?.EstimatedCount;
         ctx.Telemetry.ExecuteTimer.Stop();
 
         // ── Phase 4: Assemble (strategy-specific context building) ──
@@ -92,7 +97,9 @@ public sealed class Planner : IPlanner
 
         _logger.LogInformation("Pipeline complete: {Snapshot}", snapshot);
 
-        return new PlanExecutionResult(ctx.FinalContext, snapshot, ctx.StatusMessage, ctx.RawRetrieval!);
+        var usedContents = strategy.UsedContents(ctx.RawRetrieval).ToList();
+
+        return new PlanExecutionResult(ctx.FinalContext, snapshot, ctx.StatusMessage, ctx.RawRetrieval!, usedContents);
     }
 
     // ── Status message ─────────────────────────────────────────
@@ -364,14 +371,11 @@ public sealed class Planner : IPlanner
             results, language, sourceType, cancellationToken)
             .ConfigureAwait(false);
 
-        // MMR diversity pass over the HYDRATED DTOs — never raw embedding chunks.
-        // Fixed ordering: rerank → hydrate → MMR, so the diversity filter sees real
-        // content and the reranker's ordering is preserved for the top of the list.
-        if (hydrated.Count > 25)
-        {
-            hydrated = MmrFilter.Apply(hydrated, 25);
-        }
-
+        // No MMR here — the selected strategy owns how many results reach context.
+        // The Ranked strategy applies its own MMR diversity pass to the hydrated DTOs;
+        // Direct/Categorized/Structured deliberately keep more so the model sees a richer
+        // candidate set. A hard cap here silently re-introduced the truncation the rerank
+        // fix removed and starved Categorized/Structured of real content.
         return hydrated;
     }
 
