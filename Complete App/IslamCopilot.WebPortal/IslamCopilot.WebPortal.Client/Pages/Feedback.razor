@@ -53,9 +53,11 @@
             await UserContent.SubmitFeedbackAsync(userId, new FeedbackRequest { FeedbackType = FeedbackType.Application, Rating = rating, Comment = comment }, CancellationToken.None);
             submitted = true;
         }
-        catch
+        catch (Exception ex)
         {
-            error = "We couldn't submit your feedback right now. Please try again.";
+            error = string.IsNullOrWhiteSpace(ex.Message)
+                ? "We couldn't submit your feedback right now. Please try again."
+                : ex.Message;
         }
     }
 }

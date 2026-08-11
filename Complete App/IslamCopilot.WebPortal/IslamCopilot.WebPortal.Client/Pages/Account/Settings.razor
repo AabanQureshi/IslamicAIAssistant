@@ -1,6 +1,11 @@
 @page "/app/account/settings"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
 @rendermode InteractiveServer
+@using IslamCopilot.ServiceContracts.Features.Account
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+@inject IAccountDataService Account
+@inject AuthenticationStateProvider AuthState
 
 <div>
     <ScreenHeader Title="Settings" Subtitle="Language, theme, and onboarding" ShowBack="false" />
@@ -17,12 +22,63 @@
         </label>
     </div>
     <SettingRow Title="Onboarding" Subtitle="Language, interests, knowledge level" OnClick="@(() => Nav.NavigateTo("/app/account/preferences"))" />
+
+    <div class="font-semibold text-indigo mt-6 mb-3">Account</div>
+    <div class="bg-white border border-borderlight rounded-xl p-5 mb-3">
+        <div class="font-semibold text-indigo mb-1">Email Address</div>
+        <div class="text-xs text-charcoal-mid mb-3">We send a verification link to your new address.</div>
+        <label class="block text-sm font-medium text-charcoal-mid mb-1" for="acc-email">New email</label>
+        <input id="acc-email" @bind="newEmail" type="email" class="w-full p-3 border border-borderlight rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-light" />
+        @if (emailError is not null)
+        {
+            <p class="mt-2 text-sm text-danger" role="alert">@emailError</p>
+        }
+        @if (emailSaved)
+        {
+            <p class="mt-2 text-sm text-teal" role="status">Verification link sent. Check your new inbox.</p>
+        }
+        <div class="mt-3 flex justify-end">
+            <AppButton Size="AppButton.ButtonSize.Sm" OnClick="SaveEmail" Disabled="savingEmail">Save Email</AppButton>
+        </div>
+    </div>
+    <div class="bg-white border border-borderlight rounded-xl p-5 mb-3">
+        <div class="font-semibold text-indigo mb-1">Password</div>
+        <div class="text-xs text-charcoal-mid mb-3">Use at least 6 characters.</div>
+        <label class="block text-sm font-medium text-charcoal-mid mb-1" for="acc-current">Current password</label>
+        <input id="acc-current" @bind="currentPassword" type="password" class="w-full p-3 border border-borderlight rounded-lg text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-teal-light" />
+        <label class="block text-sm font-medium text-charcoal-mid mb-1" for="acc-new">New password</label>
+        <input id="acc-new" @bind="newPassword" type="password" class="w-full p-3 border border-borderlight rounded-lg text-sm mb-3 focus:outline-none focus:ring-2 focus:ring-teal-light" />
+        <label class="block text-sm font-medium text-charcoal-mid mb-1" for="acc-confirm">Confirm new password</label>
+        <input id="acc-confirm" @bind="confirmPassword" type="password" class="w-full p-3 border border-borderlight rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-light" />
+        @if (passwordError is not null)
+        {
+            <p class="mt-2 text-sm text-danger" role="alert">@passwordError</p>
+        }
+        @if (passwordSaved)
+        {
+            <p class="mt-2 text-sm text-teal" role="status">Password updated.</p>
+        }
+        <div class="mt-3 flex justify-end">
+            <AppButton Size="AppButton.ButtonSize.Sm" OnClick="SavePassword" Disabled="savingPassword">Update Password</AppButton>
+        </div>
+    </div>
 </div>
 
 @code {
     [Inject] private NavigationManager Nav { get; set; } = default!;
     [Inject] private Microsoft.JSInterop.IJSRuntime JS { get; set; } = default!;
     private bool themeDark;
+
+    private string newEmail = "";
+    private string currentPassword = "";
+    private string newPassword = "";
+    private string confirmPassword = "";
+    private string? emailError;
+    private string? passwordError;
+    private bool emailSaved;
+    private bool passwordSaved;
+    private bool savingEmail;
+    private bool savingPassword;
 
     protected override async Task OnInitializedAsync()
     {
@@ -34,5 +90,59 @@
     {
         // Safe JS interop (no eval): flips the .dark class on <html>, picked up by Tailwind's dark: variants.
         await JS.InvokeVoidAsync("islamCopilotSetTheme", themeDark);
+    }
+
+    private async Task SaveEmail()
+    {
+        emailError = null;
+        emailSaved = false;
+        if (string.IsNullOrWhiteSpace(newEmail))
+        {
+            emailError = "Enter your new email address.";
+            return;
+        }
+        savingEmail = true;
+        try
+        {
+            var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+            await Account.ChangeEmailAsync(userId, newEmail.Trim(), CancellationToken.None);
+            emailSaved = true;
+        }
+        catch (Exception ex)
+        {
+            emailError = ex.Message;
+        }
+        finally { savingEmail = false; }
+    }
+
+    private async Task SavePassword()
+    {
+        passwordError = null;
+        passwordSaved = false;
+        if (string.IsNullOrEmpty(currentPassword) || string.IsNullOrEmpty(newPassword))
+        {
+            passwordError = "Enter your current and new password.";
+            return;
+        }
+        if (newPassword != confirmPassword)
+        {
+            passwordError = "New passwords do not match.";
+            return;
+        }
+        savingPassword = true;
+        try
+        {
+            var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+            await Account.ChangePasswordAsync(userId, currentPassword, newPassword, CancellationToken.None);
+            passwordSaved = true;
+            currentPassword = "";
+            newPassword = "";
+            confirmPassword = "";
+        }
+        catch (Exception ex)
+        {
+            passwordError = ex.Message;
+        }
+        finally { savingPassword = false; }
     }
 }
