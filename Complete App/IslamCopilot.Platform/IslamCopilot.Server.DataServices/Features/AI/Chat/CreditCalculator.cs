@@ -47,12 +47,13 @@ public class CreditCalculator
 
     /// <summary>
     /// Writes a credit transaction and decrements the user's balance.
-    /// Returns true when the debit was applied; false when the balance is insufficient
-    /// (in which case no ledger row is persisted). ReferenceId keeps the debit
-    /// idempotent (one debit per chat turn). Premium-tier users are not metered, and
-    /// the AiCredits:Unlimited config event skips metering for everyone.
+    /// Returns the number of credits actually debited: greater than zero when a real
+    /// ledger row was written, or 0 when the user was not metered (Unlimited event,
+    /// premium tier, or this turn already debited). ReferenceId keeps the debit
+    /// idempotent (one debit per chat turn). Insufficient balance is reported by
+    /// returning -1; no ledger row is persisted in that case.
     /// </summary>
-    public async Task<bool> DebitAsync(
+    public async Task<int> DebitAsync(
         string userId,
         int credits,
         int? contextTokens,
@@ -63,7 +64,7 @@ public class CreditCalculator
 
         // Unlimited-usage event (AiCredits:Unlimited): no metering, no ledger row.
         if (_options.Unlimited)
-            return true;
+            return 0;
 
         // Premium tier: chat is unlimited — skip the per-message debit entirely.
         var isPremium = await (
@@ -75,12 +76,12 @@ public class CreditCalculator
                 && p.Tier == "premium"
             select s.Id).AnyAsync(ct);
         if (isPremium)
-            return true;
+            return 0;
 
         var existing = await db.CreditTransactions
             .AnyAsync(t => t.ReferenceId == referenceId, ct);
         if (existing)
-            return true; // already debited this turn
+            return 0; // already debited this turn
 
         db.CreditTransactions.Add(new CreditTransaction
         {
@@ -105,9 +106,9 @@ public class CreditCalculator
                 ct);
 
         if (updated == 0)
-            return false; // insufficient credits — discard the pending ledger row
+            return -1; // insufficient credits — discard the pending ledger row
 
         await db.SaveChangesAsync(ct);
-        return true;
+        return credits;
     }
 }

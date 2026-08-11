@@ -5,7 +5,10 @@ using IslamCopilot.Server.DataServices.Services;
 using IslamCopilot.ServiceContracts.Features.Account;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 using System.Text.Json;
+using IslamCopilot.Server.DataServices.Services.Email;
 
 namespace IslamCopilot.Server.DataServices.Features.Account;
 
@@ -18,17 +21,26 @@ public class AccountServerDataService : IAccountDataService
     private readonly IDbContextFactory<IslamCopilot.Server.Data.Data.IslamCopilotDbContext> _factory;
     private readonly RefreshTokenService _refreshTokens;
     private readonly AuditService _audit;
+    private readonly IEmailService _emailService;
+    private readonly IOptions<ResendOptions> _resendOptions;
+    private readonly IConfiguration _config;
 
     public AccountServerDataService(
         UserManager<ApplicationUser> userManager,
         IDbContextFactory<IslamCopilot.Server.Data.Data.IslamCopilotDbContext> factory,
         RefreshTokenService refreshTokens,
-        AuditService audit)
+        AuditService audit,
+        IEmailService emailService,
+        IOptions<ResendOptions> resendOptions,
+        IConfiguration config)
     {
         _userManager = userManager;
         _factory = factory;
         _refreshTokens = refreshTokens;
         _audit = audit;
+        _emailService = emailService;
+        _resendOptions = resendOptions;
+        _config = config;
     }
 
     public async Task<AccountProfileModel> GetProfileAsync(string userId, CancellationToken ct)
@@ -68,8 +80,11 @@ public class AccountServerDataService : IAccountDataService
             throw new InvalidOperationException(string.Join("; ", result.Errors.Select(e => e.Description)));
 
         await _userManager.SetUserNameAsync(user, newEmail);
-        // Real verification email is wired when a transport exists; flag for re-verify.
+        // The new address has NOT been verified. Clearing confirmation is what blocks login
+        // (LoginAsync refuses unconfirmed accounts), so we must re-confirm it before the
+        // user can sign back in — otherwise the change permanently locks them out.
         await _userManager.SetEmailAsync(user, newEmail);
+        await ReconfirmNewEmailAsync(user, ct);
         _audit.Write(userId, "account.change-email", "User", userId);
     }
 
@@ -198,6 +213,29 @@ public class AccountServerDataService : IAccountDataService
         try { return JsonSerializer.Deserialize<List<string>>(json) ?? []; }
         catch { return []; }
     }
+
+    /// <summary>
+    /// Sends a fresh verification link to the new address so the email change can be
+    /// confirmed. Without it, SetEmailAsync leaves the account unconfirmed and login (which
+    /// gates on EmailConfirmed) is permanently blocked — the exact lockout the old code caused.
+    /// The link reuses the same /api/auth/confirm endpoint the registration flow uses.
+    /// </summary>
+    private async Task ReconfirmNewEmailAsync(ApplicationUser user, CancellationToken ct)
+    {
+        var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+        var baseUrl = _config["App:BaseUrl"] ?? "http://localhost:5000";
+        var link = $"{baseUrl.TrimEnd('/')}/api/auth/confirm?userId={Uri.EscapeDataString(user.Id)}&token={Uri.EscapeDataString(token)}";
+
+        await _emailService.SendEmailVerificationAsync(
+            user.Email ?? string.Empty,
+            EmailPrefix(user),
+            link,
+            _resendOptions.Value.ExpiryMinutes,
+            ct);
+    }
+
+    private static string EmailPrefix(ApplicationUser user)
+        => user.Email?.Split('@')[0] ?? "there";
 
     private async Task<ApplicationUser> GetUserOrThrowAsync(string userId)
         => await _userManager.FindByIdAsync(userId) ?? throw new InvalidOperationException("User not found.");

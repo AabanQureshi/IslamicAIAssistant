@@ -174,6 +174,16 @@ public class AuthServerDataService : IAuthDataService
             var link = await _userManager.AddLoginAsync(user, new UserLoginInfo(info.Provider, info.ProviderKey, info.Provider));
             if (!link.Succeeded)
                 throw new InvalidOperationException("Could not link external login to account.");
+
+            // A merge into a local account that was never email-confirmed must not slip past
+            // the confirmation gate and reuse its session. The OAuth provider has already
+            // verified the address, so confirming it here is safe — it mirrors how a brand-new
+            // OAuth account is created EmailConfirmed=true.
+            if (!user.EmailConfirmed)
+            {
+                user.EmailConfirmed = true;
+                await _userManager.UpdateAsync(user);
+            }
         }
 
         // Disabled/deleted accounts must not sign in via OAuth either.
@@ -530,6 +540,10 @@ public class AuthServerDataService : IAuthDataService
             .FirstOrDefaultAsync(r => r.Code == code && !r.IsDeleted, ct);
         if (referral is null)
             return; // invalid code — ignore silently rather than block registration
+
+        // Self-referral: a user must not farm bonus credits by redeeming their own code.
+        if (referral.UserId == newUserId)
+            return;
 
         var alreadyRedeemed = await db.ReferralRedemptions
             .AnyAsync(r => r.RedeemedByUserId == newUserId, ct);

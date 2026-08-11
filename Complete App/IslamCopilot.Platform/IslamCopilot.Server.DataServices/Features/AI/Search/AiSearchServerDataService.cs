@@ -45,10 +45,14 @@ public class AiSearchServerDataService : IAiSearchDataService
             _ => new[] { EmbeddingSourceType.Ayah, EmbeddingSourceType.Hadith }
         };
 
+        // Guard the count requested: 0/negative MaxResults would make Take drop everything
+        // (and a huge value would weigh down the response). Clamp to a sane [1, 50] window.
+        var maxResults = Math.Clamp(request.MaxResults, 1, 50);
+
         foreach (var sourceType in sources)
         {
             var matches = await _retrieval.SemanticSearchAsync(
-                elaborated, sourceType, request.MaxResults, cancellationToken);
+                elaborated, sourceType, maxResults, cancellationToken);
 
             results.AddRange(await HydrateAsync(matches, sourceType, langCode, cancellationToken));
         }
@@ -57,7 +61,7 @@ public class AiSearchServerDataService : IAiSearchDataService
         {
             ElaboratedQuery = elaborated,
             Strategy = understanding.Retrieval.Strategy.ToString(),
-            Results = results.OrderByDescending(r => r.Score).Take(request.MaxResults).ToList()
+            Results = results.OrderByDescending(r => r.Score).Take(maxResults).ToList()
         };
     }
 
