@@ -1,0 +1,146 @@
+@page "/app/admin/seo"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = "Admin")]
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = "seo")]
+@rendermode InteractiveServer
+@using IslamCopilot.ServiceContracts.Features.Seo
+@using IslamCopilot.Common.Enums
+@using System.Security.Claims
+@inject ISeoDataService SeoService
+@inject AuthenticationStateProvider AuthState
+@inject IslamCopilot.Framework.Services.ToastService Toasts
+
+<div class="max-w-3xl">
+    <ScreenHeader Title="SEO" Subtitle="Per-page, per-language search metadata. Click a page, set its fields, save." ShowBack="false" />
+
+    <div class="flex border border-borderlight rounded-xl overflow-hidden mb-5">
+        @foreach (var p in SeoPageCatalog.Pages)
+        {
+            <button class="flex-1 px-4 py-3 text-sm font-semibold transition-colors @(p.Key == _pageKey ? "bg-indigo text-white" : "bg-white text-charcoal-mid hover:bg-sand")"
+                    @onclick="@(() => SetPage(p.Key))">@p.Label</button>
+        }
+    </div>
+
+    <div class="flex border border-borderlight rounded-lg overflow-hidden mb-5 w-fit">
+        @foreach (var lang in ContentLanguages.All)
+        {
+            <button class="px-3 py-2 text-xs font-semibold transition-colors @(lang == _lang ? "bg-indigo text-white" : "bg-white text-charcoal-mid hover:bg-sand")"
+                    @onclick="@(() => _lang = lang)">@LangLabel(lang)</button>
+        }
+    </div>
+
+    <AppCard>
+        @if (_saving) { <LoadingState /> }
+        else
+        {
+            var e = _edit[_pageKey][_lang];
+            <div class="space-y-3">
+                <div class="block text-sm">
+                    <label class="text-xs font-medium text-charcoal-mid block mb-1">Title</label>
+                    <input class="w-full p-2.5 border border-borderlight rounded-lg text-sm" @bind="e.Title" />
+                </div>
+                <div class="block text-sm">
+                    <label class="text-xs font-medium text-charcoal-mid block mb-1">Meta description</label>
+                    <textarea class="w-full p-2.5 border border-borderlight rounded-lg text-sm" @bind="e.MetaDescription" rows="2"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="block text-sm">
+                        <label class="text-xs font-medium text-charcoal-mid block mb-1">Canonical URL</label>
+                        <input class="w-full p-2.5 border border-borderlight rounded-lg text-sm" @bind="e.Canonical" />
+                    </div>
+                    <div class="block text-sm">
+                        <label class="text-xs font-medium text-charcoal-mid block mb-1">Robots</label>
+                        <input class="w-full p-2.5 border border-borderlight rounded-lg text-sm" placeholder="index, follow" @bind="e.Robots" />
+                    </div>
+                </div>
+                <div class="block text-sm">
+                    <label class="text-xs font-medium text-charcoal-mid block mb-1">OG title</label>
+                    <input class="w-full p-2.5 border border-borderlight rounded-lg text-sm" @bind="e.OgTitle" />
+                </div>
+                <div class="block text-sm">
+                    <label class="text-xs font-medium text-charcoal-mid block mb-1">OG description</label>
+                    <textarea class="w-full p-2.5 border border-borderlight rounded-lg text-sm" @bind="e.OgDescription" rows="2"></textarea>
+                </div>
+                <div class="block text-sm">
+                    <label class="text-xs font-medium text-charcoal-mid block mb-1">OG image URL</label>
+                    <input class="w-full p-2.5 border border-borderlight rounded-lg text-sm" @bind="e.OgImage" />
+                </div>
+                <div class="block text-sm">
+                    <label class="text-xs font-medium text-charcoal-mid block mb-1">JSON-LD (raw)</label>
+                    <textarea class="w-full p-2.5 border border-borderlight rounded-lg text-sm font-mono" @bind="e.JsonLd" rows="3"></textarea>
+                </div>
+                <div class="pt-2">
+                    <AppButton OnClick="Save" Disabled="@_saving">Save</AppButton>
+                </div>
+            </div>
+        }
+    </AppCard>
+</div>
+
+@code {
+    private string _pageKey = SeoPageCatalog.Pages[0].Key;
+    private string _lang = ContentLanguages.English;
+    private bool _saving;
+
+    private readonly Dictionary<string, Dictionary<string, PageSeoInput>> _edit = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        foreach (var page in SeoPageCatalog.Pages)
+        {
+            _edit[page.Key] = new Dictionary<string, PageSeoInput>();
+            foreach (var lang in ContentLanguages.All)
+                _edit[page.Key][lang] = new PageSeoInput { PageKey = page.Key, Language = lang };
+        }
+
+        try
+        {
+            var rows = await SeoService.ListSeoAsync(CancellationToken.None);
+            foreach (var row in rows)
+            {
+                if (_edit.TryGetValue(row.PageKey, out var byLang) && byLang.TryGetValue(row.Language, out var e))
+                    Apply(e, row);
+            }
+        }
+        catch { /* editable but empty on failure */ }
+    }
+
+    private void SetPage(string key) => _pageKey = key;
+
+    private async Task Save()
+    {
+        var e = _edit[_pageKey][_lang];
+        if (string.IsNullOrWhiteSpace(e.Title) && !HasAnyMeta(e)) return; // nothing to persist
+        _saving = true;
+        try
+        {
+            var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+            await SeoService.SaveSeoAsync(e, userId, CancellationToken.None);
+            Toasts.ShowSuccess("SEO saved");
+        }
+        catch { Toasts.ShowError("Could not save SEO"); }
+        finally { _saving = false; }
+    }
+
+    private static bool HasAnyMeta(PageSeoInput e) =>
+        !string.IsNullOrWhiteSpace(e.MetaDescription) || !string.IsNullOrWhiteSpace(e.Canonical)
+        || !string.IsNullOrWhiteSpace(e.Robots) || !string.IsNullOrWhiteSpace(e.OgTitle)
+        || !string.IsNullOrWhiteSpace(e.OgDescription) || !string.IsNullOrWhiteSpace(e.OgImage)
+        || !string.IsNullOrWhiteSpace(e.JsonLd);
+
+    private static void Apply(PageSeoInput e, PageSeoModel m)
+    {
+        e.PageKey = m.PageKey; e.Language = m.Language; e.Title = m.Title;
+        e.MetaDescription = m.MetaDescription; e.Canonical = m.Canonical; e.Robots = m.Robots;
+        e.OgTitle = m.OgTitle; e.OgDescription = m.OgDescription; e.OgImage = m.OgImage; e.JsonLd = m.JsonLd;
+    }
+
+    private static string LangLabel(string lang) => lang switch
+    {
+        ContentLanguages.English => "EN",
+        ContentLanguages.Urdu => "UR",
+        ContentLanguages.Arabic => "AR",
+        ContentLanguages.RomanUrdu => "RO",
+        _ => lang
+    };
+}

@@ -9,6 +9,7 @@ using IslamCopilot.Server.DataServices.Features.Knowledge;
 using IslamCopilot.Server.DataServices.Features.Promotions;
 using IslamCopilot.Server.DataServices.Features.PublicStats;
 using IslamCopilot.Server.DataServices.Features.Rbac;
+using IslamCopilot.Server.DataServices.Features.Seo;
 using IslamCopilot.Server.DataServices.Features.Referral;
 using IslamCopilot.Server.DataServices.Features.Subscription;
 using IslamCopilot.Server.DataServices.Features.UserContent;
@@ -78,6 +79,9 @@ namespace IslamCopilot.Server.DataServices.Extensions
 
             // CMS pages (landing / terms / privacy content)
             services.AddScoped<ServiceContracts.Features.Cms.ICmsDataService, CmsServerDataService>();
+
+            // SEO metadata (per-page, per-language)
+            services.AddScoped<ServiceContracts.Features.Seo.ISeoDataService, SeoServerDataService>();
 
             // Dynamic RBAC (role -> permission grants, per-user effective permissions)
             services.AddScoped<ServiceContracts.Features.Rbac.IRbacDataService, RbacServerDataService>();

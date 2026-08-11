@@ -1,0 +1,50 @@
+@namespace IslamCopilot.WebPortal.Client.Components
+@using IslamCopilot.ServiceContracts.Features.Seo
+@inject ISeoDataService Seo
+
+<PageTitle>@_title</PageTitle>
+@if (_seo is not null)
+{
+    <HeadContent>
+        @if (!string.IsNullOrWhiteSpace(_seo.MetaDescription))
+        {
+            <meta name="description" content="@_seo.MetaDescription" />
+        }
+        @if (!string.IsNullOrWhiteSpace(_seo.Canonical))
+        {
+            <link rel="canonical" href="@_seo.Canonical" />
+        }
+        @if (!string.IsNullOrWhiteSpace(_seo.Robots))
+        {
+            <meta name="robots" content="@_seo.Robots" />
+        }
+        @if (!string.IsNullOrWhiteSpace(_seo.OgTitle))
+        {
+            <meta property="og:title" content="@_seo.OgTitle" />
+        }
+        @if (!string.IsNullOrWhiteSpace(_seo.OgDescription))
+        {
+            <meta property="og:description" content="@_seo.OgDescription" />
+        }
+        @if (!string.IsNullOrWhiteSpace(_seo.OgImage))
+        {
+            <meta property="og:image" content="@_seo.OgImage" />
+        }
+    </HeadContent>
+}
+
+@code {
+    [Parameter] public string PageKey { get; set; } = "landing";
+    [Parameter] public string Language { get; set; } = "en";
+    [Parameter] public string FallbackTitle { get; set; } = "IslamCopilot";
+
+    private PageSeoModel? _seo;
+    private string _title = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { _seo = await Seo.GetEffectiveAsync(PageKey, Language, CancellationToken.None); }
+        catch { _seo = null; }
+        _title = string.IsNullOrWhiteSpace(_seo?.Title) ? FallbackTitle : _seo.Title;
+    }
+}
