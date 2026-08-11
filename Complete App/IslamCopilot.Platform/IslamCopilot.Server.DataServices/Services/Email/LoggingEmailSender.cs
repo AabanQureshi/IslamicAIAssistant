@@ -17,8 +17,10 @@ public class LoggingEmailSender : IEmailSender
 
     public Task SendAsync(string to, string subject, string html, CancellationToken cancellationToken = default)
     {
-        _logger.LogInformation("EMAIL (not sent — logging transport) to {To} | subject: {Subject} | body: {Html}",
-            to, subject, html);
+        // Body is never logged: the templated emails it carries contain verification/reset
+        // links and 2FA codes. A developer looking at logs only needs recipient + subject.
+        _logger.LogInformation("EMAIL (not sent — logging transport) to {To} | subject: {Subject} | body {BodyChars} chars",
+            to, subject, html.Length);
         return Task.CompletedTask;
     }
 }

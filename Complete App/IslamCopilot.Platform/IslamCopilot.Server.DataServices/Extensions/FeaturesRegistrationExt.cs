@@ -55,7 +55,10 @@ namespace IslamCopilot.Server.DataServices.Extensions
             // Referral
             services.AddScoped<ServiceContracts.Features.Referral.IReferralDataService, ReferralServerDataService>();
 
-            // Admin ingestion
+            // Admin ingestion — the queue is the singleton hand-off between the scoped HTTP
+            // endpoint and the hosted worker, which runs each job in its own DI scope.
+            services.AddSingleton<IngestionJobQueue>();
+            services.AddHostedService<IngestionBackgroundService>();
             services.AddScoped<ServiceContracts.Features.Admin.Ingestion.IIngestionDataService, IngestionServerDataService>();
 
             // Admin user management

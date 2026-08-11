@@ -195,10 +195,19 @@
         try
         {
             var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "anonymous";
-            var batch = await Chat.ListSessionsAsync(userId, sessionPageNumber + 1, SessionPageSize, CancellationToken.None);
-            sessions.AddRange(batch);
+            // Request one row beyond the page so hasMore is exact. Testing batch.Count ==
+            // SessionPageSize misfires when the total is an exact multiple (a full page with
+            // nothing after it still looks "more"), leaving a dead Load-more button.
+            var batch = await Chat.ListSessionsAsync(userId, sessionPageNumber + 1, SessionPageSize + 1, CancellationToken.None);
+            hasMoreSessions = batch.Count > SessionPageSize;
+            foreach (var s in batch.Take(SessionPageSize))
+            {
+                // Dedup by session id — the stable server ordering means a session can't
+                // reappear across pages, but the guard is cheap against a doubly-fired load.
+                if (sessions.All(x => x.SessionId != s.SessionId))
+                    sessions.Add(s);
+            }
             sessionPageNumber++;
-            hasMoreSessions = batch.Count == SessionPageSize;
         }
         catch (Exception ex)
         {

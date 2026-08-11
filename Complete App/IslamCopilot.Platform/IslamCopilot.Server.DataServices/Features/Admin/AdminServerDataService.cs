@@ -1,5 +1,6 @@
 using IslamCopilot.Server.Data;
 using IslamCopilot.Server.Data.EF;
+using IslamCopilot.Server.DataServices.Features.Auth;
 using IslamCopilot.Server.DataServices.Services;
 using IslamCopilot.ServiceContracts.Features.Admin;
 using Microsoft.AspNetCore.Identity;
@@ -17,17 +18,20 @@ public class AdminServerDataService : IAdminDataService
     private readonly UserManager<ApplicationUser> _userManager;
     private readonly RoleManager<IdentityRole> _roleManager;
     private readonly IDbContextFactory<IslamCopilot.Server.Data.Data.IslamCopilotDbContext> _factory;
+    private readonly RefreshTokenService _refreshTokens;
     private readonly AuditService _audit;
 
     public AdminServerDataService(
         UserManager<ApplicationUser> userManager,
         RoleManager<IdentityRole> roleManager,
         IDbContextFactory<IslamCopilot.Server.Data.Data.IslamCopilotDbContext> factory,
+        RefreshTokenService refreshTokens,
         AuditService audit)
     {
         _userManager = userManager;
         _roleManager = roleManager;
         _factory = factory;
+        _refreshTokens = refreshTokens;
         _audit = audit;
     }
 
@@ -48,9 +52,12 @@ public class AdminServerDataService : IAdminDataService
             users = users.Where(u => roleUserIds.Contains(u.Id));
         }
 
+        // Guard the page: 0/negative Page makes Skip negative and throws.
+        var safePage = Math.Max(1, filter.Page);
+
         users = users
             .OrderBy(u => u.Email)
-            .Skip((filter.Page - 1) * filter.PageSize)
+            .Skip((safePage - 1) * filter.PageSize)
             .Take(filter.PageSize);
 
         var list = await users.ToListAsync(ct);
@@ -103,6 +110,10 @@ public class AdminServerDataService : IAdminDataService
     {
         var user = await GetUserOrThrowAsync(userId);
         await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.MaxValue);
+        // A disabled user must not keep their existing sessions alive. Access tokens still
+        // live out their ~1h lifetime (stateless JWT), but revoking the refresh tokens kills
+        // the family so the account can't silently continue unauth'd refresh past that point.
+        await _refreshTokens.RevokeAllAsync(userId, ct);
         _audit.Write(operatorId, "admin.disable-user", "User", userId);
     }
 
@@ -219,9 +230,11 @@ public class AdminServerDataService : IAdminDataService
         if (filter.ToUtc.HasValue)
             query = query.Where(a => a.CreatedAt <= filter.ToUtc.Value);
 
+        // Guard the page: 0/negative Page makes Skip negative and throws.
+        var safePage = Math.Max(1, filter.Page);
         return await query
             .OrderByDescending(a => a.CreatedAt)
-            .Skip((filter.Page - 1) * filter.PageSize)
+            .Skip((safePage - 1) * filter.PageSize)
             .Take(filter.PageSize)
             .Select(a => new AuditEntryModel
             {

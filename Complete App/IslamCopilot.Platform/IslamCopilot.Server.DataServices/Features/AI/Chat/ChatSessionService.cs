@@ -130,11 +130,19 @@ public class ChatSessionService
         string userId, int pageNumber, int pageSize, CancellationToken ct)
     {
         await using var db = await _factory.CreateDbContextAsync(ct);
+
+        // A pageNumber below 1 (0 or negative) would make Skip negative and throw. Clamp
+        // to 1 so the caller can't 500 the sessions rail with a bad page argument.
+        var safePage = Math.Max(1, pageNumber);
+
         return await db.ChatSessions
             .AsNoTracking()
             .Where(s => s.UserId == userId)
+            // Stable ordering: sessions sharing the same UpdatedAt (e.g. concurrent turns)
+            // must not shuffle between pages. Id is the deterministic tiebreaker.
             .OrderByDescending(s => s.UpdatedAt)
-            .Skip((pageNumber - 1) * pageSize)
+            .ThenBy(s => s.Id)
+            .Skip((safePage - 1) * pageSize)
             .Take(pageSize)
             .Select(s => new AiChatSessionSummary(s.Id, s.Title, s.UpdatedAt))
             .ToListAsync(ct);

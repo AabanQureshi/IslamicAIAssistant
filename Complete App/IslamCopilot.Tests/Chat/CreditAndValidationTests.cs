@@ -10,7 +10,7 @@ public class CreditCalculatorTests
     [Fact]
     public void CalculateCredits_RoundsUpToAtLeastOne()
     {
-        var calc = new CreditCalculator(null!); // pure method — no DB needed
+        var calc = new CreditCalculator(null!, new AiCreditsOptions()); // pure method — no DB needed
         Assert.Equal(1, calc.CalculateCredits(0));
         Assert.Equal(1, calc.CalculateCredits(100));
         Assert.Equal(1, calc.CalculateCredits(1000));

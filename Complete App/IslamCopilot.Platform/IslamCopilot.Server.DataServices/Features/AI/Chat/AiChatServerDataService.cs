@@ -124,15 +124,17 @@ public class AiChatServerDataService : IAiChatDataService
         var messageHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(request.Message)));
         var referenceId = $"{sessionId}:{messageHash[..16]}:{Guid.NewGuid():N}";
         int credits = _credits.CalculateCredits(userTokens + outTokens);
-        var debitApplied = await _credits.DebitAsync(userId, credits, userTokens + outTokens, referenceId, cancellationToken);
-        if (!debitApplied)
+        int debited = await _credits.DebitAsync(userId, credits, userTokens + outTokens, referenceId, cancellationToken);
+        if (debited < 0)
         {
             // Refuse the turn: insufficient credits. Throwing surfaces an SSE error frame
             // via the controller's catch-all, matching the existing error contract.
             throw new InvalidOperationException("You have run out of credits. Please upgrade your plan or top up your account.");
         }
 
-        yield return new AiChatDoneEvent(credits, citations);
+        // Report what was actually consumed: 0 when metering was skipped (Unlimited event
+        // or premium tier) — never the theoretical cost for a turn that billed nothing.
+        yield return new AiChatDoneEvent(Math.Max(0, debited), citations);
     }
 
     private static int EstimateTokens(int charCount) => charCount / 4;

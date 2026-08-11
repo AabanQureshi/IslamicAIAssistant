@@ -1,4 +1,3 @@
-using IslamCopilot.AI.Ingestion;
 using IslamCopilot.AI.Models.Enums;
 using IslamCopilot.ServiceContracts.Features.Admin.Ingestion;
 using Microsoft.Extensions.Logging;
@@ -6,17 +5,20 @@ using Microsoft.Extensions.Logging;
 namespace IslamCopilot.Server.DataServices.Features.Admin.Ingestion;
 
 /// <summary>
-/// Triggers embedding ingestion as a fire-and-forget background task so the HTTP
-/// request returns immediately. Source types parsed from a comma-separated string.
+/// Triggers embedding ingestion as a background job so the HTTP request returns
+/// immediately. The job is handed to the hosted worker (IngestionBackgroundService),
+/// which runs it in its own DI scope — not as a Task.Run against the request-scoped
+/// IIngestionService, which would be disposed the moment the response ends and the job
+/// would silently die after the endpoint already reported success.
 /// </summary>
 public class IngestionServerDataService : IIngestionDataService
 {
-    private readonly IIngestionService _ingestion;
+    private readonly IngestionJobQueue _queue;
     private readonly ILogger<IngestionServerDataService> _logger;
 
-    public IngestionServerDataService(IIngestionService ingestion, ILogger<IngestionServerDataService> logger)
+    public IngestionServerDataService(IngestionJobQueue queue, ILogger<IngestionServerDataService> logger)
     {
-        _ingestion = ingestion;
+        _queue = queue;
         _logger = logger;
     }
 
@@ -24,21 +26,9 @@ public class IngestionServerDataService : IIngestionDataService
     {
         var types = ParseSourceTypes(request.SourceTypes);
 
-        // Fire-and-forget with a fresh token — the request token dies when the response ends.
-        _ = Task.Run(async () =>
-        {
-            try
-            {
-                if (request.CleanupChainReferences)
-                    await _ingestion.CleanupChainReferenceEmbeddingsAsync(CancellationToken.None);
-
-                await _ingestion.RunAsync(types, CancellationToken.None);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Background ingestion job failed");
-            }
-        });
+        // Hand off to the hosted worker — the request or a fire-and-forget task must never
+        // drive ingestion, because both are tied to the request scope.
+        _queue.Enqueue(new IngestionJob(types, request.CleanupChainReferences));
 
         var label = types is null ? "all source types" : string.Join(", ", types.Select(t => t.ToString()));
         return Task.FromResult(new IngestionResult

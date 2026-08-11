@@ -280,6 +280,13 @@ public class UserContentServerDataService : IUserContentDataService
     // ── Feedback ──
     public async Task SubmitFeedbackAsync(string userId, FeedbackRequest request, CancellationToken ct)
     {
+        // Guard the trust boundary: an out-of-range rating or a fabricated FeedbackType
+        // would otherwise persist junk into the feedback table.
+        if (request.Rating < 1 || request.Rating > 5)
+            throw new InvalidOperationException("Rating must be between 1 and 5.");
+        if (!Enum.IsDefined(request.FeedbackType))
+            throw new InvalidOperationException("Invalid feedback type.");
+
         await using var db = await _factory.CreateDbContextAsync(ct);
 
         db.Feedback.Add(new Feedback
