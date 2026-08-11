@@ -53,6 +53,11 @@ public partial class IslamCopilotDbContext : IdentityDbContext<ApplicationUser>
     public virtual DbSet<PromoCampaign> PromoCampaigns { get; set; }
     public virtual DbSet<PromoRedemption> PromoRedemptions { get; set; }
     public virtual DbSet<UserPreferences> UserPreferences { get; set; }
+    public virtual DbSet<SitePage> SitePages { get; set; }
+    public virtual DbSet<PageSection> PageSections { get; set; }
+    public virtual DbSet<PageSectionLocalization> PageSectionLocalizations { get; set; }
+    public virtual DbSet<PageSeo> PageSeos { get; set; }
+    public virtual DbSet<RolePermission> RolePermissions { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -395,6 +400,55 @@ public partial class IslamCopilotDbContext : IdentityDbContext<ApplicationUser>
             e.HasIndex(p => p.UserId).IsUnique();
             e.Property(p => p.LanguagesJson).HasMaxLength(500);
             e.Property(p => p.InterestsJson).HasMaxLength(500);
+        });
+
+        modelBuilder.Entity<SitePage>(e =>
+        {
+            e.HasIndex(p => p.Key).IsUnique();
+            e.Property(p => p.Key).HasMaxLength(50);
+            e.Property(p => p.Title).HasMaxLength(100);
+            e.Property(p => p.Route).HasMaxLength(100);
+        });
+
+        modelBuilder.Entity<PageSection>(e =>
+        {
+            e.HasIndex(s => new { s.SitePageId, s.SortOrder });
+            e.Property(s => s.SitePageId).HasMaxLength(50);
+            e.Property(s => s.Title).HasMaxLength(200);
+            e.Property(s => s.Config).HasMaxLength(2000);
+        });
+
+        modelBuilder.Entity<PageSectionLocalization>(e =>
+        {
+            e.HasIndex(l => new { l.PageSectionId, l.Language }).IsUnique();
+            e.Property(l => l.PageSectionId).HasMaxLength(50);
+            e.Property(l => l.Language).HasMaxLength(10);
+            e.Property(l => l.Title).HasMaxLength(500);
+            e.Property(l => l.Subtitle).HasMaxLength(1000);
+            e.Property(l => l.ButtonText).HasMaxLength(200);
+            e.Property(l => l.ButtonUrl).HasMaxLength(500);
+            e.Property(l => l.ImageUrl).HasMaxLength(1000);
+        });
+
+        modelBuilder.Entity<PageSeo>(e =>
+        {
+            e.HasIndex(s => new { s.PageKey, s.Language }).IsUnique();
+            e.Property(s => s.PageKey).HasMaxLength(50);
+            e.Property(s => s.Language).HasMaxLength(10);
+            e.Property(s => s.Title).HasMaxLength(200);
+            e.Property(s => s.MetaDescription).HasMaxLength(500);
+            e.Property(s => s.Canonical).HasMaxLength(500);
+            e.Property(s => s.Robots).HasMaxLength(50);
+            e.Property(s => s.OgTitle).HasMaxLength(200);
+            e.Property(s => s.OgDescription).HasMaxLength(500);
+            e.Property(s => s.OgImage).HasMaxLength(1000);
+        });
+
+        modelBuilder.Entity<RolePermission>(e =>
+        {
+            e.HasIndex(r => new { r.RoleName, r.Permission }).IsUnique();
+            e.Property(r => r.RoleName).HasMaxLength(50);
+            e.Property(r => r.Permission).HasMaxLength(50);
         });
 
         OnModelCreatingPartial(modelBuilder);

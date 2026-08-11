@@ -4,9 +4,11 @@ using IslamCopilot.Server.DataServices.Features.Admin.Ingestion;
 using IslamCopilot.Server.DataServices.Features.AI.Chat;
 using IslamCopilot.Server.DataServices.Features.AI.Search;
 using IslamCopilot.Server.DataServices.Features.Auth;
+using IslamCopilot.Server.DataServices.Features.Cms;
 using IslamCopilot.Server.DataServices.Features.Knowledge;
 using IslamCopilot.Server.DataServices.Features.Promotions;
 using IslamCopilot.Server.DataServices.Features.PublicStats;
+using IslamCopilot.Server.DataServices.Features.Rbac;
 using IslamCopilot.Server.DataServices.Features.Referral;
 using IslamCopilot.Server.DataServices.Features.Subscription;
 using IslamCopilot.Server.DataServices.Features.UserContent;
@@ -73,6 +75,12 @@ namespace IslamCopilot.Server.DataServices.Extensions
 
             // Public landing stats
             services.AddScoped<ServiceContracts.Features.PublicStats.IPublicStatsService, PublicStatsServerDataService>();
+
+            // CMS pages (landing / terms / privacy content)
+            services.AddScoped<ServiceContracts.Features.Cms.ICmsDataService, CmsServerDataService>();
+
+            // Dynamic RBAC (role -> permission grants, per-user effective permissions)
+            services.AddScoped<ServiceContracts.Features.Rbac.IRbacDataService, RbacServerDataService>();
 
             //##ServerDataService##
         }

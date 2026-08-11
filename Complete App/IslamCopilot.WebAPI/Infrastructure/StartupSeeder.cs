@@ -1,6 +1,7 @@
 using IslamCopilot.Common.Enums;
 using IslamCopilot.Server.Data;
 using IslamCopilot.Server.Data.EF;
+using IslamCopilot.ServiceContracts.Features.Rbac;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -48,6 +49,7 @@ public class StartupSeeder : IHostedService
             var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
             await EnsureRoleAsync(roleManager, "Admin", ct);
+            await EnsureRolesAndPermissionsAsync(ct);
             await EnsureAdminUserAsync(userManager, ct);
         }
         catch (Exception ex)
@@ -60,6 +62,45 @@ public class StartupSeeder : IHostedService
     {
         if (!await roleManager.RoleExistsAsync(role))
             await roleManager.CreateAsync(new IdentityRole(role));
+    }
+
+    /// <summary>
+    /// Seeds default module-permission grants (role -> PermissionCatalog.All for Admin,
+    /// sensible subsets for SEO/Content/Support) only when a role currently has none,
+    /// so an admin's later per-role edits are never overwritten on restart.
+    /// </summary>
+    private async Task EnsureRolesAndPermissionsAsync(CancellationToken ct)
+    {
+        await using var scope = _scopeFactory.CreateAsyncScope();
+        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+        await using var db = await scope.ServiceProvider
+            .GetRequiredService<IDbContextFactory<IslamCopilot.Server.Data.Data.IslamCopilotDbContext>>()
+            .CreateDbContextAsync(ct);
+
+        var defaults = new Dictionary<string, string[]>
+        {
+            ["Admin"] = PermissionCatalog.All,
+            ["SEO"] = [PermissionCatalog.Dashboard, PermissionCatalog.Seo],
+            ["Content"] = [PermissionCatalog.Dashboard, PermissionCatalog.Content, PermissionCatalog.Seo],
+            ["Support"] = [PermissionCatalog.Dashboard, PermissionCatalog.Users, PermissionCatalog.Audit, PermissionCatalog.Feedback]
+        };
+
+        var toAdd = new List<RolePermission>();
+        foreach (var (role, perms) in defaults)
+        {
+            await EnsureRoleAsync(roleManager, role, ct);
+            bool alreadyGranted = await db.RolePermissions
+                .AnyAsync(r => r.RoleName == role && !r.IsDeleted, ct);
+            if (alreadyGranted)
+                continue;
+            toAdd.AddRange(perms.Select(p => new RolePermission { RoleName = role, Permission = p }));
+        }
+
+        if (toAdd.Count > 0)
+        {
+            db.RolePermissions.AddRange(toAdd);
+            await db.SaveChangesAsync(ct);
+        }
     }
 
     private async Task EnsureAdminUserAsync(UserManager<ApplicationUser> userManager, CancellationToken ct)

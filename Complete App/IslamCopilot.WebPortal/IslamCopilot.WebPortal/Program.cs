@@ -40,10 +40,14 @@ builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuth
 builder.Services.AddHttpContextAccessor();
 // Authorization policies for the hosted DataServices controllers (mirrors WebAPI\Program.cs).
 builder.Services.AddScoped<IAuthorizationHandler, PremiumRequirementHandler>();
+builder.Services.AddScoped<IAuthorizationHandler, ModulePermissionHandler>();
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("Admin", policy => policy.RequireRole("Admin"));
     options.AddPolicy("Premium", policy => policy.Requirements.Add(new PremiumRequirement()));
+    // One policy per module permission (content, seo, users, ...), DB-backed by RolePermission.
+    foreach (var permission in IslamCopilot.ServiceContracts.Features.Rbac.PermissionCatalog.All)
+        options.AddPolicy(permission, policy => policy.Requirements.Add(new ModulePermissionRequirement(permission)));
 });
 
 var authenticationBuilder = builder.Services.AddAuthentication(options =>
