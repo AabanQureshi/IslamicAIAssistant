@@ -1,0 +1,63 @@
+@page "/app/admin/feedback"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = "Admin")]
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = "feedback")]
+@rendermode InteractiveServer
+@using IslamCopilot.ServiceContracts.Features.Admin
+@using IslamCopilot.Common.Enums
+@inject IAdminDataService Admin
+
+<div class="max-w-4xl">
+    <ScreenHeader Title="Feedback" Subtitle="User feedback on answers and the app." ShowBack="false" />
+
+    <div class="rounded-xl border border-borderlight bg-white overflow-hidden">
+        @if (_loading)
+        {
+            <LoadingState />
+        }
+        else if (_items.Count == 0)
+        {
+            <EmptyState Title="No feedback yet" Description="Feedback submitted by users will appear here." />
+        }
+        else
+        {
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="text-left text-xs text-charcoal-mid uppercase tracking-wide border-b border-borderlight">
+                            <th class="px-5 py-3 font-medium">User</th>
+                            <th class="px-5 py-3 font-medium">Type</th>
+                            <th class="px-5 py-3 font-medium">Rating</th>
+                            <th class="px-5 py-3 font-medium">Comment</th>
+                            <th class="px-5 py-3 font-medium">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var f in _items)
+                        {
+                            <tr class="border-b border-borderlight/60 last:border-0 align-top">
+                                <td class="px-5 py-3 text-charcoal">@f.UserEmail</td>
+                                <td class="px-5 py-3"><span class="text-xs px-2 py-0.5 rounded-full @(f.FeedbackType == FeedbackType.AiResponse ? "bg-teal/10 text-teal" : "bg-indigo/10 text-indigo")">@(f.FeedbackType == FeedbackType.AiResponse ? "AI answer" : "App")</span></td>
+                                <td class="px-5 py-3 text-charcoal">@(f.Rating > 0 ? new string('★', f.Rating) : "—")</td>
+                                <td class="px-5 py-3 text-charcoal-mid max-w-[360px]">@(string.IsNullOrWhiteSpace(f.Comment) ? "—" : f.Comment)</td>
+                                <td class="px-5 py-3 text-charcoal-mid whitespace-nowrap">@f.CreatedAt.ToString("MMM d, yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private List<FeedbackAdminModel> _items = [];
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { _items = (await Admin.ListFeedbackAsync(CancellationToken.None)).ToList(); }
+        catch { /* empty on failure */ }
+        finally { _loading = false; }
+    }
+}

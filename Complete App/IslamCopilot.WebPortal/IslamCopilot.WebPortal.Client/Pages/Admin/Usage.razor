@@ -1,0 +1,126 @@
+@page "/app/admin/usage"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = "Admin")]
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = "subscriptions")]
+@rendermode InteractiveServer
+@using IslamCopilot.ServiceContracts.Features.Admin
+@using IslamCopilot.Common.Enums
+@inject IAdminDataService Admin
+
+<div class="max-w-4xl">
+    <ScreenHeader Title="Credit Usage" Subtitle="Subscriptions, credits and AI usage. Totals only - no chat content is shown." ShowBack="false" />
+
+    @if (_loading)
+    {
+        <LoadingState />
+    }
+    else
+    {
+        @* Rollup *@
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+            <div class="rounded-xl border border-borderlight bg-white p-4">
+                <div class="text-xs text-charcoal-mid">Active subscriptions</div>
+                <div class="text-2xl font-bold text-indigo font-display">@_rollup.ActiveSubscriptions</div>
+            </div>
+            <div class="rounded-xl border border-borderlight bg-white p-4">
+                <div class="text-xs text-charcoal-mid">Total subscriptions</div>
+                <div class="text-2xl font-bold text-indigo font-display">@_rollup.TotalSubscriptions</div>
+            </div>
+            <div class="rounded-xl border border-borderlight bg-white p-4">
+                <div class="text-xs text-charcoal-mid">Credits granted</div>
+                <div class="text-2xl font-bold text-indigo font-display">@_rollup.CreditsGranted</div>
+            </div>
+            <div class="rounded-xl border border-borderlight bg-white p-4">
+                <div class="text-xs text-charcoal-mid">Credits debited</div>
+                <div class="text-2xl font-bold text-indigo font-display">@_rollup.CreditsDebited</div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mb-7">
+            <div class="rounded-xl border border-borderlight bg-white p-4">
+                <div class="text-xs text-charcoal-mid">Tokens in / out</div>
+                <div class="text-lg font-semibold text-charcoal">@_rollup.TotalTokensIn.ToString("N0") / @_rollup.TotalTokensOut.ToString("N0")</div>
+            </div>
+            <div class="rounded-xl border border-borderlight bg-white p-4">
+                <div class="text-xs text-charcoal-mid">Estimated AI cost</div>
+                <div class="text-lg font-semibold text-charcoal">$@_rollup.EstimatedCost.ToString("0.00")</div>
+            </div>
+            <div class="rounded-xl border border-borderlight bg-white p-4">
+                <div class="text-xs text-charcoal-mid">AI usage metric</div>
+                <div class="text-lg font-semibold text-charcoal">@((_rollup.TotalTokensIn + _rollup.TotalTokensOut).ToString("N0")) tokens</div>
+            </div>
+        </div>
+
+        @* Subscriptions table *@
+        <div class="rounded-xl border border-borderlight bg-white overflow-hidden">
+            <div class="px-5 py-3 border-b border-borderlight text-sm font-semibold text-indigo">Subscriptions</div>
+            @if (_subscriptions.Count == 0)
+            {
+                <EmptyState Title="No subscriptions" Description="No subscriptions have been created yet." />
+            }
+            else
+            {
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="text-left text-xs text-charcoal-mid uppercase tracking-wide border-b border-borderlight">
+                                <th class="px-5 py-3 font-medium">User</th>
+                                <th class="px-5 py-3 font-medium">Plan</th>
+                                <th class="px-5 py-3 font-medium">Status</th>
+                                <th class="px-5 py-3 font-medium">Credits remaining</th>
+                                <th class="px-5 py-3 font-medium">Period end</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var s in _subscriptions)
+                            {
+                                <tr class="border-b border-borderlight/60 last:border-0">
+                                    <td class="px-5 py-3 text-charcoal">@s.UserEmail</td>
+                                    <td class="px-5 py-3 text-charcoal-mid">@s.PlanName</td>
+                                    <td class="px-5 py-3"><span class="text-xs px-2 py-0.5 rounded-full @StatusColor(s.Status)">@StatusLabel(s.Status)</span></td>
+                                    <td class="px-5 py-3 text-charcoal">@s.CreditsRemaining</td>
+                                    <td class="px-5 py-3 text-charcoal-mid">@(s.CurrentPeriodEnd?.ToString("MMM d, yyyy") ?? "—")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private UsageRollupModel _rollup = new();
+    private List<SubscriptionAdminModel> _subscriptions = [];
+    private bool _loading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _rollup = await Admin.GetUsageRollupAsync(CancellationToken.None);
+            _subscriptions = (await Admin.ListSubscriptionsAsync(CancellationToken.None)).ToList();
+        }
+        catch { /* empty overview on failure */ }
+        finally { _loading = false; }
+    }
+
+    private static string StatusLabel(SubscriptionStatus s) => s switch
+    {
+        SubscriptionStatus.Active => "Active",
+        SubscriptionStatus.Canceled => "Canceled",
+        SubscriptionStatus.Expired => "Expired",
+        SubscriptionStatus.PastDue => "PastDue",
+        _ => "None"
+    };
+
+    private static string StatusColor(SubscriptionStatus s) => s switch
+    {
+        SubscriptionStatus.Active => "bg-teal/10 text-teal",
+        SubscriptionStatus.Canceled => "bg-amber-100 text-amber-700",
+        SubscriptionStatus.Expired => "bg-sand text-charcoal-mid",
+        SubscriptionStatus.PastDue => "bg-red-100 text-red-600",
+        _ => "bg-sand text-charcoal-mid"
+    };
+}

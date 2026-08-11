@@ -85,3 +85,43 @@ public class CreditAdjustmentRequest
     public int Amount { get; set; }
     public string Reason { get; set; } = string.Empty;
 }
+
+public class SubscriptionAdminModel
+{
+    public string Id { get; set; } = string.Empty;
+    public string UserEmail { get; set; } = string.Empty;
+    public string PlanName { get; set; } = string.Empty;
+    public SubscriptionStatus Status { get; set; }
+    public int CreditsRemaining { get; set; }
+    public DateTime? CurrentPeriodEnd { get; set; }
+}
+
+public class UsageRollupModel
+{
+    public int TotalSubscriptions { get; set; }
+    public int ActiveSubscriptions { get; set; }
+    public int CreditsGranted { get; set; }
+    public int CreditsDebited { get; set; }
+    public long TotalTokensIn { get; set; }
+    public long TotalTokensOut { get; set; }
+    public decimal EstimatedCost { get; set; }
+}
+
+public class FeedbackAdminModel
+{
+    public string Id { get; set; } = string.Empty;
+    public string UserEmail { get; set; } = string.Empty;
+    public FeedbackType FeedbackType { get; set; }
+    public int Rating { get; set; }
+    public string? Comment { get; set; }
+    public DateTime CreatedAt { get; set; }
+}
+
+public class ReferralAdminModel
+{
+    public string ReferrerEmail { get; set; } = string.Empty;
+    public string Code { get; set; } = string.Empty;
+    public int BonusCredits { get; set; }
+    public int Redemptions { get; set; }
+    public int RedeemedCredits { get; set; }
+}
