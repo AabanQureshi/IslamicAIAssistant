@@ -41,7 +41,10 @@ public sealed class AyahContent : IKnowledgeContent
         {
             sb.AppendLine();
             sb.AppendLine("Tafsir:");
-            sb.AppendLine(Tafsir);
+            // Ibn Kathir tafsir can run thousands of words per ayah; with 30+ ayahs in
+            // context that is the single biggest token risk. Cap the excerpt (the model
+            // gets the thesis + the reference) and always keep Arabic + translation whole.
+            sb.AppendLine(Tafsir.Length <= MaxTafsirChars ? Tafsir : Tafsir[..MaxTafsirChars] + "\n[…tafsir excerpt truncated for length]");
         }
 
         sb.AppendLine();
@@ -50,4 +53,7 @@ public sealed class AyahContent : IKnowledgeContent
 
         return sb.ToString();
     }
+
+    /// <summary>Upper bound (chars) for tafsir text emitted into the LLM context.</summary>
+    private const int MaxTafsirChars = 2400;
 }

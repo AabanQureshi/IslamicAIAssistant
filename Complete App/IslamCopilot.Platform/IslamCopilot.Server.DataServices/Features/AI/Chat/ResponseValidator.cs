@@ -16,8 +16,11 @@ public static class ResponseValidator
         if (operation is QueryOperation.Greeting or QueryOperation.None or QueryOperation.MetadataLookup)
             return true;
 
-        // Everything else must trace to retrieved evidence.
-        return contents.Count > 0;
+        // Everything else must trace to retrieved evidence that produced a user-facing
+        // citation (an Ayah or Hadith). Raw embedding chunks that render no citation do NOT
+        // count — the contents here are the strategy-rendered subset, so this checks the
+        // evidence the model actually saw.
+        return CitationEngine.Build(contents).Count > 0;
     }
 
     /// <summary>
