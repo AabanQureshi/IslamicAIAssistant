@@ -26,4 +26,23 @@ public static class PermissionCatalog
         Dashboard, Content, Seo, Users, Roles, Plans, Promotions,
         Ingestion, Audit, Feedback, Subscriptions, Referrals, Settings
     ];
+
+    /// <summary>Human-readable module names for the admin Roles editor.</summary>
+    public static string Label(string permission) => permission switch
+    {
+        Dashboard => "Overview",
+        Content => "Content (Landing / Terms / Privacy)",
+        Seo => "SEO",
+        Users => "Users",
+        Roles => "Roles & Permissions",
+        Plans => "Plans",
+        Promotions => "Promotions",
+        Ingestion => "Ingestion",
+        Audit => "Audit Log",
+        Feedback => "Feedback",
+        Subscriptions => "Subscriptions & Credit Usage",
+        Referrals => "Referrals",
+        Settings => "Settings",
+        _ => permission
+    };
 }

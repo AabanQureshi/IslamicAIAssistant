@@ -1,0 +1,283 @@
+@page "/app/admin/content/{PageKey}"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = "Admin")]
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = "content")]
+@rendermode InteractiveServer
+@using IslamCopilot.ServiceContracts.Features.Cms
+@using IslamCopilot.Common.Enums
+@using System.Security.Claims
+@inject ICmsDataService Cms
+@inject AuthenticationStateProvider AuthState
+@inject IslamCopilot.Framework.Services.ToastService Toasts
+
+<div class="max-w-4xl">
+    <ScreenHeader Title="@(_page?.Key is { } k ? Capitalize(k) : "Content")"
+                  Subtitle="Edit sections and rich text per language, then publish to go live."
+                  ShowBack="false">
+        <Action>
+            <div class="flex gap-2">
+                <AppButton Size="AppButton.ButtonSize.Sm" Variant="AppButton.ButtonVariant.Outline" OnClick="TogglePreview" Disabled="@_loading">Preview</AppButton>
+                <AppButton Size="AppButton.ButtonSize.Sm" Variant="AppButton.ButtonVariant.Ghost" OnClick="SaveDraft" Disabled="@_saving">@(_saving ? "Saving..." : "Save Draft")</AppButton>
+                <AppButton Size="AppButton.ButtonSize.Sm" OnClick="Publish" Disabled="@_saving">Publish</AppButton>
+            </div>
+        </Action>
+    </ScreenHeader>
+
+    <AppCard>
+        @if (_loading || _page is null)
+        {
+            <LoadingState />
+        }
+        else
+        {
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <div class="text-2xl font-display font-bold text-indigo">@_page.Title</div>
+                    <div class="text-sm text-charcoal-mid">@_page.Route &middot; @_page.Status</div>
+                </div>
+                <div class="flex border border-borderlight rounded-lg overflow-hidden">
+                    @foreach (var lang in ContentLanguages.All)
+                    {
+                        <button class="px-3 py-2 text-xs font-semibold transition-colors @(lang == _lang ? "bg-indigo text-white" : "bg-white text-charcoal-mid hover:bg-sand")"
+                                @onclick="@(() => SetLang(lang))">@LangLabel(lang)</button>
+                    }
+                </div>
+            </div>
+
+            @for (var i = 0; i < _sections.Count; i++)
+            {
+                var sec = _sections[i];
+                var idx = i;
+                <div class="border border-borderlight rounded-xl mb-4 overflow-hidden">
+                    <div class="flex items-center justify-between px-4 py-3 bg-sand">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-mono text-charcoal-mid">@(sec.SectionType)</span>
+                            @if (!sec.IsVisible) { <span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">Hidden</span> }
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <AppButton Size="AppButton.ButtonSize.Sm" Variant="AppButton.ButtonVariant.Outline" OnClick="@(() => Move(idx, -1))" Disabled="@(idx == 0)">&#9650;</AppButton>
+                            <AppButton Size="AppButton.ButtonSize.Sm" Variant="AppButton.ButtonVariant.Outline" OnClick="@(() => Move(idx, 1))" Disabled="@(idx == _sections.Count - 1)">&#9660;</AppButton>
+                            <AppButton Size="AppButton.ButtonSize.Sm" Variant="AppButton.ButtonVariant.Outline" OnClick="@(() => ToggleVisible(sec))">@(sec.IsVisible ? "Hide" : "Show")</AppButton>
+                            <AppButton Size="AppButton.ButtonSize.Sm" Variant="AppButton.ButtonVariant.Danger" OnClick="@(() => RemoveAt(idx))">&#10005;</AppButton>
+                        </div>
+                    </div>
+                    <div class="p-4 space-y-3">
+                        <div class="block text-sm">
+                            <label class="text-xs font-medium text-charcoal-mid block mb-1">Title (@LangLabel(_lang))</label>
+                            <input class="w-full p-2.5 border border-borderlight rounded-lg text-sm" @bind="@_edits[sec.Id][_lang].Title" />
+                        </div>
+                        <div class="block text-sm">
+                            <label class="text-xs font-medium text-charcoal-mid block mb-1">Subtitle (@LangLabel(_lang))</label>
+                            <input class="w-full p-2.5 border border-borderlight rounded-lg text-sm" @bind="@_edits[sec.Id][_lang].Subtitle" />
+                        </div>
+                        <div class="block text-sm">
+                            <label class="text-xs font-medium text-charcoal-mid block mb-1">Rich text (@LangLabel(_lang))</label>
+                            <QuillEditor key="@sec.Id" Value="@_edits[sec.Id][_lang].BodyHtml" ValueChanged="@(v => OnBodyChanged(sec.Id, v))" />
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="block text-sm">
+                                <label class="text-xs font-medium text-charcoal-mid block mb-1">Button text</label>
+                                <input class="w-full p-2.5 border border-borderlight rounded-lg text-sm" @bind="@_edits[sec.Id][_lang].ButtonText" />
+                            </div>
+                            <div class="block text-sm">
+                                <label class="text-xs font-medium text-charcoal-mid block mb-1">Button URL</label>
+                                <input class="w-full p-2.5 border border-borderlight rounded-lg text-sm" @bind="@_edits[sec.Id][_lang].ButtonUrl" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <div class="flex items-center justify-between">
+                <AppButton Size="AppButton.ButtonSize.Sm" Variant="AppButton.ButtonVariant.Outline" OnClick="AddSection">
+                    <AppIcon Name="plus" Size="14" /> Add section
+                </AppButton>
+            </div>
+        }
+    </AppCard>
+
+    @if (_preview)
+    {
+        <AppModal Title="@(_page?.Title ?? "Preview")" @bind-Show="_preview">
+            <div class="bg-sand text-charcoal rounded-xl p-6 prose max-w-none">
+                @foreach (var sec in _sections.Where(s => s.IsVisible))
+                {
+                    <section class="mb-8">
+                        @if (!string.IsNullOrWhiteSpace(_edits[sec.Id][_lang].Title))
+                        {
+                            <h3 class="text-xl font-bold text-indigo mb-2">@_edits[sec.Id][_lang].Title</h3>
+                        }
+                        <div class="text-charcoal-mid text-sm">@((MarkupString)_edits[sec.Id][_lang].BodyHtml)</div>
+                    </section>
+                }
+            </div>
+        </AppModal>
+    }
+</div>
+
+@code {
+    [Parameter] public string PageKey { get; set; } = "landing";
+
+    private SitePageModel? _page;
+    private List<PageSectionModel> _sections = [];
+    private readonly Dictionary<string, Dictionary<string, SectionLocalizationInput>> _edits = [];
+    private string _lang = ContentLanguages.English;
+    private bool _saving;
+    private bool _loading = true;
+    private bool _preview;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _sections = [];
+        _edits.Clear();
+        try
+        {
+            _page = await Cms.GetEditorPageAsync(PageKey, CancellationToken.None);
+            if (_page is not null)
+            {
+                _sections = [.. _page.Sections.OrderBy(s => s.SortOrder)];
+                foreach (var sec in _sections)
+                {
+                    _edits[sec.Id] = new Dictionary<string, SectionLocalizationInput>();
+                    foreach (var lang in ContentLanguages.All)
+                    {
+                        var existing = sec.Localizations.FirstOrDefault(l => l.Language == lang);
+                        _edits[sec.Id][lang] = new SectionLocalizationInput
+                        {
+                            Language = lang,
+                            Title = existing?.Title ?? string.Empty,
+                            Subtitle = existing?.Subtitle,
+                            BodyHtml = existing?.BodyHtml,
+                            Items = existing?.Items,
+                            ButtonText = existing?.ButtonText,
+                            ButtonUrl = existing?.ButtonUrl,
+                            ImageUrl = existing?.ImageUrl
+                        };
+                    }
+                }
+            }
+        }
+        catch
+        {
+            _page = null;
+        }
+        finally { _loading = false; }
+    }
+
+    private void SetLang(string lang) => _lang = lang;
+
+    private void OnBodyChanged(string sectionId, string value)
+    {
+        if (_edits.TryGetValue(sectionId, out var byLang) && byLang.TryGetValue(_lang, out var loc))
+            loc.BodyHtml = value;
+    }
+
+    private void Move(int index, int delta)
+    {
+        var target = index + delta;
+        if (target < 0 || target >= _sections.Count) return;
+        (_sections[index], _sections[target]) = (_sections[target], _sections[index]);
+    }
+
+    private void ToggleVisible(PageSectionModel sec) => sec.IsVisible = !sec.IsVisible;
+
+    private void RemoveAt(int index)
+    {
+        var removed = _sections[index];
+        _sections.RemoveAt(index);
+        _edits.Remove(removed.Id);
+    }
+
+    private void AddSection()
+    {
+        var sec = new PageSectionModel
+        {
+            Id = Guid.NewGuid().ToString(),
+            SectionType = "RichText",
+            IsVisible = true,
+            SortOrder = _sections.Count
+        };
+        _sections.Add(sec);
+        _edits[sec.Id] = new Dictionary<string, SectionLocalizationInput>();
+        foreach (var lang in ContentLanguages.All)
+            _edits[sec.Id][lang] = new SectionLocalizationInput { Language = lang };
+    }
+
+    private PageInput ToInput(string status)
+    {
+        var order = 0;
+        var sections = _sections.Select(sec =>
+        {
+            var localizations = ContentLanguages.All
+                .Select(lang => _edits.TryGetValue(sec.Id, out var byLang) && byLang.TryGetValue(lang, out var loc)
+                    ? loc
+                    : new SectionLocalizationInput { Language = lang })
+                .ToList();
+            return new SectionInput
+            {
+                Id = sec.Id,
+                SectionType = sec.SectionType,
+                IsVisible = sec.IsVisible,
+                Title = localizations.FirstOrDefault(l => l.Language == ContentLanguages.English)?.Title ?? string.Empty,
+                Localizations = localizations,
+                Deleted = false
+            };
+        }).ToList();
+
+        return new PageInput
+        {
+            Key = PageKey,
+            Title = _page?.Title ?? PageKey,
+            Route = _page?.Route ?? "/",
+            Status = status,
+            Sections = sections
+        };
+    }
+
+    private async Task SaveDraft()
+    {
+        if (_page is null) return;
+        _saving = true;
+        try
+        {
+            var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+            await Cms.SavePageAsync(ToInput("Draft"), userId, CancellationToken.None);
+            Toasts.ShowSuccess("Draft saved");
+        }
+        catch { Toasts.ShowError("Could not save draft"); }
+        finally { _saving = false; }
+    }
+
+    private async Task Publish()
+    {
+        if (_page is null) return;
+        _saving = true;
+        try
+        {
+            var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+            await Cms.SavePageAsync(ToInput("Published"), userId, CancellationToken.None);
+            _page = await Cms.GetEditorPageAsync(PageKey, CancellationToken.None);
+            Toasts.ShowSuccess("Page published");
+        }
+        catch { Toasts.ShowError("Could not publish"); }
+        finally { _saving = false; }
+    }
+
+    private void TogglePreview() => _preview = !_preview;
+
+    private static string Capitalize(string s) => s.Length > 0 ? char.ToUpperInvariant(s[0]) + s[1..] : s;
+    private static string LangLabel(string lang) => lang switch
+    {
+        ContentLanguages.English => "EN",
+        ContentLanguages.Urdu => "UR",
+        ContentLanguages.Arabic => "AR",
+        ContentLanguages.RomanUrdu => "RO",
+        _ => lang
+    };
+}

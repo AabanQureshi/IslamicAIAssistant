@@ -1,3 +1,8 @@
+@inject IRbacDataService Rbac
+@inject AuthenticationStateProvider AuthState
+@inject NavigationManager Nav
+@using IslamCopilot.ServiceContracts.Features.Rbac
+
 <aside class="fixed top-0 left-0 bottom-0 w-[260px] bg-indigo text-white flex flex-col z-30 transition-transform @(Open ? "translate-x-0" : "-translate-x-full") lg:translate-x-0">
     <div class="px-5 py-6 border-b border-white/10">
         <NavLink href="/app" class="flex items-center gap-2.5 font-display text-xl font-bold text-white">
@@ -29,6 +34,16 @@
         <SidebarLink Href="/app/account/subscription" Icon="clock" Label="Subscription" />
         <SidebarLink Href="/app/account/referral" Icon="users" Label="Referral" />
         <SidebarLink Href="/app/feedback" Icon="message" Label="Feedback" />
+
+        @if (_adminLinks.Count > 0)
+        {
+            <div class="h-px bg-white/10 mx-5 my-2"></div>
+            <div class="px-5 pt-4 pb-1.5 text-[10px] uppercase tracking-[1.2px] font-semibold text-sidebar-label">Admin</div>
+            @foreach (var l in _adminLinks)
+            {
+                <SidebarLink Href="@l.Href" Icon="@l.Icon" Label="@l.Label" />
+            }
+        }
 
         @* ##MenuItem## *@
     </nav>
@@ -89,5 +104,47 @@
             .Take(2)
             .ToArray();
         return letters.Length > 0 ? new string(letters).ToUpperInvariant() : "U";
+    }
+
+    private List<(string Href, string Icon, string Label, string Permission)> _adminLinks = [];
+
+    private sealed record ModuleLink(string Href, string Icon, string Label, string Permission);
+
+    private static readonly ModuleLink[] AllAdminModules =
+    [
+        new("/app/admin", "home", "Overview", PermissionCatalog.Dashboard),
+        new("/app/admin/content/landing", "layers", "Landing Page", PermissionCatalog.Content),
+        new("/app/admin/content/terms", "book", "Terms of Service", PermissionCatalog.Content),
+        new("/app/admin/content/privacy", "shield", "Privacy Policy", PermissionCatalog.Content),
+        new("/app/admin/seo", "search", "SEO", PermissionCatalog.Seo),
+        new("/app/admin/users", "users", "Users", PermissionCatalog.Users),
+        new("/app/admin/roles", "settings", "Roles & Permissions", PermissionCatalog.Roles),
+        new("/app/admin/usage", "trending-up", "Credit Usage", PermissionCatalog.Subscriptions),
+        new("/app/admin/plans", "award", "Plans", PermissionCatalog.Plans),
+        new("/app/admin/promotions", "gift", "Promotions", PermissionCatalog.Promotions),
+        new("/app/admin/ingestion", "flame", "Ingestion", PermissionCatalog.Ingestion),
+        new("/app/admin/audit", "clock", "Audit Log", PermissionCatalog.Audit),
+        new("/app/admin/feedback", "message", "Feedback", PermissionCatalog.Feedback),
+        new("/app/admin/referrals", "star", "Referrals", PermissionCatalog.Referrals),
+        new("/app/admin/settings", "bell", "Settings", PermissionCatalog.Settings)
+    ];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var state = await AuthState.GetAuthenticationStateAsync();
+        if (!state.User.Identity?.IsAuthenticated ?? true) return;
+        var userId = state.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (string.IsNullOrEmpty(userId)) return;
+        try
+        {
+            var perms = (await Rbac.GetMyPermissionsAsync(userId, CancellationToken.None)).ToHashSet();
+            _adminLinks = AllAdminModules
+                .Where(m => perms.Contains(m.Permission))
+                .Select(m => (m.Href, m.Icon, m.Label, m.Permission))
+                .ToList();
+        }
+        catch { /* RBAC unreachable -> no admin links, safe default */ }
+        StateHasChanged();
     }
 }

@@ -2,8 +2,11 @@
 @layout IslamCopilot.WebPortal.Client.Layout.LandingLayout
 @rendermode InteractiveServer
 @using IslamCopilot.ServiceContracts.Features.PublicStats
+@using IslamCopilot.ServiceContracts.Features.Cms
+@using IslamCopilot.WebPortal.Client.Components
 @using Microsoft.AspNetCore.Components.Authorization
 @inject IPublicStatsService Stats
+@inject ICmsDataService Cms
 @inject NavigationManager Nav
 @inject AuthenticationStateProvider AuthState
 
@@ -28,6 +31,12 @@
         </div>
     </nav>
 
+    @if (_published is not null)
+    {
+        <CmsPage Page="@_published" />
+    }
+    else
+    {
     <!-- HERO -->
     <section class="min-h-screen flex items-center relative overflow-hidden pt-[72px] bg-gradient-to-br from-indigo via-teal to-indigo">
         <div class="max-w-[1200px] mx-auto px-6 grid md:grid-cols-2 gap-12 items-center py-16">
@@ -206,48 +215,12 @@
         </div>
     </section>
 
-    <!-- FOOTER -->
-    <footer class="bg-indigo text-white/70 pt-16">
-        <div class="max-w-[1200px] mx-auto px-6 pb-8 border-b border-white/10">
-            <div class="grid md:grid-cols-4 gap-10">
-                <div class="md:col-span-1">
-                    <a href="/" class="flex items-center gap-2 font-display text-lg font-bold text-white mb-4">
-                        <svg width="24" height="24" viewBox="0 0 28 28"><polygon points="14,2 17,11 26,14 17,17 14,26 11,17 2,14 11,11" fill="#C9A84C"/></svg>
-                        IslamCopilot
-                    </a>
-                    <p class="text-sm leading-relaxed">Your complete Islamic learning companion. Authentic Quran, Hadith, tafsir, and AI-powered answers.</p>
-                </div>
-                <div>
-                    <h4 class="text-white font-semibold mb-4">Platform</h4>
-                    <a href="#quran" class="block text-sm py-1 hover:text-gold-light">Quran Reader</a>
-                    <a href="#features" class="block text-sm py-1 hover:text-gold-light">Hadith Library</a>
-                    <a href="#chat" class="block text-sm py-1 hover:text-gold-light">AI Chat</a>
-                    <a href="#premium" class="block text-sm py-1 hover:text-gold-light">Premium</a>
-                </div>
-                <div>
-                    <h4 class="text-white font-semibold mb-4">Account</h4>
-                    <a href="/Account/Login" class="block text-sm py-1 hover:text-gold-light">Sign In</a>
-                    <a href="/Account/Register" class="block text-sm py-1 hover:text-gold-light">Register</a>
-                </div>
-                <div>
-                    <h4 class="text-white font-semibold mb-4">Stay Updated</h4>
-                    <p class="text-sm mb-3">Get weekly Islamic knowledge and product updates.</p>
-                    <form class="flex gap-2" @onsubmit="Subscribe">
-                        <input type="email" placeholder="Enter your email" required
-                               class="flex-1 bg-white/10 border border-white/15 px-4 py-3 rounded-lg text-sm text-white placeholder-white/35" />
-                        <AppButton Variant="AppButton.ButtonVariant.Gold" OnClick="Subscribe">Subscribe</AppButton>
-                    </form>
-                </div>
-            </div>
-        </div>
-        <div class="max-w-[1200px] mx-auto px-6 py-6 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-white/40">
-            <div>© 2026 IslamCopilot. All rights reserved.</div>
-        </div>
-    </footer>
+    }
 </div>
 
 @code {
     private PublicStatsModel? stats;
+    private PublicPageModel? _published;
 
     private static readonly (string Icon, string Title, string Description, string[] Bullets, string Arabic)[] features =
     [
@@ -282,7 +255,14 @@
     {
         try { stats = await Stats.GetAsync(CancellationToken.None); }
         catch { /* public stats are non-critical */ }
+        try { _published = await Cms.GetPublishedAsync("landing", Language, CancellationToken.None); }
+        catch { /* CMS unreachable -> fall back to the static landing */ }
     }
+
+    // ponytail: default language is English for now. Wire the full en/ur/ar/roman-ur
+    // selector + cookie when a public language picker lands; GetPublishedAsync already
+    // falls back to English for any missing localization, so nothing breaks early.
+    private string Language => "en";
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -302,5 +282,4 @@
     // route table, so a client-side NavigateTo renders "Not found". Force a full page load,
     // exactly like the footer <a href="/Account/Register"> anchors which work.
     private void GoToRegister() => Nav.NavigateTo("/Account/Register", forceLoad: true);
-    private Task Subscribe() { return Task.CompletedTask; }
 }
