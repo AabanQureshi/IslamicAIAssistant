@@ -1,4 +1,5 @@
 @using Markdig
+@implements IDisposable
 
 @if (Role == ChatRole.User)
 {
@@ -70,6 +71,26 @@ else
         return Markdown.ToHtml(text, MdPipeline);
     }
 
+    private System.Threading.Timer? _timer;
+
+    protected override void OnParametersSet()
+    {
+        if (Timestamp is not null && _timer is null)
+        {
+            _timer = new System.Threading.Timer(_ => InvokeAsync(StateHasChanged), null, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
+        }
+        else if (Timestamp is null && _timer is not null)
+        {
+            _timer.Dispose();
+            _timer = null;
+        }
+    }
+
+    public void Dispose()
+    {
+        _timer?.Dispose();
+    }
+
     private static string FormatTimestamp(DateTimeOffset t)
     {
         var local = t.ToLocalTime();
@@ -77,7 +98,9 @@ else
         var diff = now - local;
         if (diff.TotalMinutes < 1) return "just now";
         if (diff.TotalMinutes < 60) return $"{(int)diff.TotalMinutes}m ago";
-        return local.ToString("h:mm tt");
+        if (diff.TotalHours < 24 && local.Date == now.Date) return $"{(int)diff.TotalHours}h ago";
+        if (local.Date == now.Date.AddDays(-1)) return "Yesterday";
+        return local.Date.Year == now.Date.Year ? local.ToString("MMM d") : local.ToString("MMM d, yyyy");
     }
 
     public sealed record CitationItem(string Reference, string? Grade, string? Source = null, string? Target = null);

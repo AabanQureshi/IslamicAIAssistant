@@ -94,10 +94,6 @@ public class ChatSessionService
     }
 
     /// <summary>
-    /// Rebuilds the conversation context for the LLM: prior turns from the binary cache
-    /// (or rebuilt from rows when the cache is missing), each formatted as role: content.
-    /// </summary>
-    /// <summary>
     /// Returns the persisted messages for a session in chronological order (oldest first),
     /// used to restore the UI thread on page revisit. Empty when the session does not
     /// belong to the caller.
@@ -148,12 +144,12 @@ public class ChatSessionService
             .ToListAsync(ct);
     }
 
-    public async Task<string> GetConversationContextAsync(string sessionId, string userId, CancellationToken ct)
+    public async Task<IReadOnlyList<CachedTurn>> GetConversationTurnsAsync(string sessionId, string userId, CancellationToken ct)
     {
         await using var db = await _factory.CreateDbContextAsync(ct);
 
         if (!await SessionOwnedByAsync(db, sessionId, userId, ct))
-            return string.Empty; // not the caller's session — nothing to read or rebuild
+            return []; // not the caller's session — nothing to read or rebuild
 
         var cache = await db.SessionContextCaches
             .AsNoTracking()
@@ -161,8 +157,7 @@ public class ChatSessionService
 
         if (cache is not null && cache.ContextBlob.Length > 0)
         {
-            var turns = MessagePackSerializer.Deserialize<List<CachedTurn>>(cache.ContextBlob);
-            return FormatTurns(turns);
+            return MessagePackSerializer.Deserialize<List<CachedTurn>>(cache.ContextBlob);
         }
 
         // Cache miss — rebuild from the most recent messages, then persist.
@@ -177,7 +172,7 @@ public class ChatSessionService
 
         var rebuilt = messages.Select(m => new CachedTurn(m.Role, m.Content)).ToList();
         await SaveContextCacheAsync(sessionId, userId, rebuilt, ct);
-        return FormatTurns(rebuilt);
+        return rebuilt;
     }
 
     public async Task AppendMessageAsync(
@@ -327,9 +322,6 @@ public class ChatSessionService
         string userId,
         CancellationToken ct)
         => db.ChatSessions.AsNoTracking().AnyAsync(s => s.Id == sessionId && s.UserId == userId, ct);
-
-    private static string FormatTurns(List<CachedTurn> turns)
-        => string.Join("\n\n", turns.Select(t => $"{t.Role}: {t.Content}"));
 
     private static int EstimateTokens(int byteLength) => byteLength / 4;
 

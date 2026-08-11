@@ -51,7 +51,8 @@ public sealed class ChatClient : AIClient, IChatClient
         QueryOperation queryOperation,
         [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken,
         bool hasRetrievedContent = true,
-        QueryLanguage queryLanguage = QueryLanguage.Unknown)
+        QueryLanguage queryLanguage = QueryLanguage.Unknown,
+        IReadOnlyList<(string Role, string Content)>? history = null)
     {
         // AI unconfigured: surface a friendly state instead of crashing on a null client.
         if (chatClient is null)
@@ -69,11 +70,15 @@ public sealed class ChatClient : AIClient, IChatClient
 
         var systemPrompt = PromptCatalog.GetPrompt(queryOperation) + BuildLanguageInstruction(queryLanguage);
 
-        var messages = new List<ChatMessage>
-        {
-            new(ChatRole.System, systemPrompt),
-            new(ChatRole.User, context)
-        };
+        // Prior turns (oldest→newest) give the model memory of the conversation; trim to
+        // the last 8 so long threads stay within the context window.
+        var historyTurns = (history ?? [])
+            .TakeLast(8)
+            .Select(t => new ChatMessage(t.Role == "assistant" ? ChatRole.Assistant : ChatRole.User, t.Content));
+
+        var messages = new List<ChatMessage> { new(ChatRole.System, systemPrompt) };
+        messages.AddRange(historyTurns);
+        messages.Add(new(ChatRole.User, context));
 
         await foreach (var update in chatClient.GetStreamingResponseAsync(
             messages,

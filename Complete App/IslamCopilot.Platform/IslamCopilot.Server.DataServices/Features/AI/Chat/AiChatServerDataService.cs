@@ -62,7 +62,7 @@ public class AiChatServerDataService : IAiChatDataService
         // Session is created only after QUE/planner succeeded — a provider failure on the
         // first turn no longer leaves an orphan "New conversation" session in the rail.
         var sessionId = await _sessions.GetOrCreateSessionAsync(userId, request.SessionId, cancellationToken);
-        var priorContext = await _sessions.GetConversationContextAsync(sessionId, userId, cancellationToken);
+        var priorTurns = await _sessions.GetConversationTurnsAsync(sessionId, userId, cancellationToken);
 
         yield return new AiChatStatusEvent(sessionId, plan.StatusMessage, understanding.Operation.ToString());
 
@@ -74,7 +74,8 @@ public class AiChatServerDataService : IAiChatDataService
         // ── Stream generation ──
         var assistantContent = new System.Text.StringBuilder();
         await foreach (var delta in _chatClient.GenerateStreamingResponseAsync(
-            plan.Context, understanding.Operation, cancellationToken, plan.Retrieval.Contents.Any(), understanding.Language))
+            plan.Context, understanding.Operation, cancellationToken, plan.Retrieval.Contents.Any(), understanding.Language,
+            history: priorTurns.Select(t => (t.Role, t.Content)).ToList()))
         {
             assistantContent.Append(delta);
             yield return new AiChatTokenEvent(delta);

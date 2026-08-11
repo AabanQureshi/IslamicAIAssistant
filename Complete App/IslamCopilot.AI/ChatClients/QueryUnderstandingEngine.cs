@@ -67,15 +67,29 @@ public sealed class QueryUnderstandingEngine : AIClient, IQueryUnderstandingEngi
           Surah count, revelation type, etc.
 
         - Conversation:
-          Greetings or normal conversation without knowledge retrieval.
+          Greetings, general Islamic knowledge questions, or normal conversation
+          without knowledge retrieval.
 
         Allowed RetrievalStrategy values:
         - Metadata | Reference | Semantic | Hybrid | None
 
         Allowed Operations:
+        - None (general knowledge — no retrieval)
         - Unknown | Greeting | ExplainSurah | ExplainAyah | ExplainHadith
         - SearchQuran | SearchHadith | CompareAyahs | CompareSurahs | CompareHadiths
         - MetadataLookup | TranslationLookup | TafsirLookup
+
+        General knowledge routing (CRITICAL):
+        - If the question asks for broad biographical, historical, or general Islamic
+          knowledge or teachings, rather than a request for specific verses or hadiths
+          (e.g. "Who was Prophet Muhammad?", "What do the Quran and Hadith say about
+          parents?", "What does Islam teach about honesty?"), set:
+          operation = None, retrieval.strategy = None, intent = Conversation.
+          The assistant answers these from its own Islamic knowledge — do NOT force
+          semantic retrieval that would return unrelated verses.
+        - Keep operation as SearchQuran or SearchHadith ONLY when the user explicitly
+          asks for verses or hadiths on a topic (e.g. "Show me verses about charity",
+          "hadith on fasting", "ayat about patience").
 
         Output exactly this JSON schema — no other text, no markdown:
         {
