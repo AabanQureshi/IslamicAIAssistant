@@ -8,6 +8,7 @@ using System.Threading.RateLimiting;
 using IslamCopilot.AI.Configuration;
 using IslamCopilot.Server.Data;
 using IslamCopilot.Server.DataServices.Extensions;
+using IslamCopilot.Server.DataServices.Infrastructure;
 using IslamCopilot.Server.DataServices.Services.Email;
 using IslamCopilot.WebPortal.Components;
 using IslamCopilot.WebPortal.Components.Account;
@@ -114,6 +115,9 @@ builder.Services.AddSingleton<IEmailService, ResendEmailService>();
 var aiProvider = builder.Configuration["AiProvider"] ?? "NvidiaAI";
 builder.Services.AddIslamCopilotAi(builder.Configuration, aiProvider);
 builder.Services.AddServerSideFeatureServices();
+// Seeds admin role + dev admin account + plans against the shared SQL Server Identity DB,
+// so the admin portal is reachable whether the portal runs standalone or via AppHost.
+builder.Services.AddHostedService<StartupSeeder>();
 
 // OAuth provider registry (Google registered only when configured — same as WebAPI).
 if (!string.IsNullOrWhiteSpace(builder.Configuration["Authentication:Google:ClientId"]))

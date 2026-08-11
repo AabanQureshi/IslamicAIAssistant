@@ -11,6 +11,7 @@ using IslamCopilot.AI.Configuration;
 using IslamCopilot.Server.Data;
 using IslamCopilot.Server.Data.Data;
 using IslamCopilot.Server.DataServices.Extensions;
+using IslamCopilot.Server.DataServices.Infrastructure;
 using IslamCopilot.Server.DataServices.Services;
 using IslamCopilot.Server.DataServices.Services.Email;
 using IslamCopilot.WebAPI.Health;

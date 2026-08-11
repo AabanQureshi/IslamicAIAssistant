@@ -1,7 +1,8 @@
-@page "/app/admin/roles"
+@page "/admin/roles"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = "Admin")]
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = "roles")]
+@layout IslamCopilot.WebPortal.Client.Layout.AdminLayout
 @rendermode InteractiveServer
 @using Microsoft.AspNetCore.Authorization
 @using IslamCopilot.ServiceContracts.Features.Rbac

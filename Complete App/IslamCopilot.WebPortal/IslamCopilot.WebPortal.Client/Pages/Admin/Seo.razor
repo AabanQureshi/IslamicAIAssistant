@@ -1,7 +1,8 @@
-@page "/app/admin/seo"
+@page "/admin/seo"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = "Admin")]
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = "seo")]
+@layout IslamCopilot.WebPortal.Client.Layout.AdminLayout
 @rendermode InteractiveServer
 @using IslamCopilot.ServiceContracts.Features.Seo
 @using IslamCopilot.Common.Enums

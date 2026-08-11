@@ -1,7 +1,8 @@
-@page "/app/admin/usage"
+@page "/admin/usage"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = "Admin")]
 @attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = "subscriptions")]
+@layout IslamCopilot.WebPortal.Client.Layout.AdminLayout
 @rendermode InteractiveServer
 @using IslamCopilot.ServiceContracts.Features.Admin
 @using IslamCopilot.Common.Enums

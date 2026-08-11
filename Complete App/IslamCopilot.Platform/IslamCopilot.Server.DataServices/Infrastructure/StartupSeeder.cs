@@ -4,15 +4,25 @@ using IslamCopilot.Server.Data.EF;
 using IslamCopilot.ServiceContracts.Features.Rbac;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
-namespace IslamCopilot.WebAPI.Infrastructure;
+namespace IslamCopilot.Server.DataServices.Infrastructure;
 
 /// <summary>
 /// Idempotent startup seeding: admin role + admin user (dev) and default subscription plans.
 /// Runs in the background at startup so it never blocks first request.
+/// Lives in the shared data-services project so BOTH hosts (WebAPI and WebPortal) seed the
+/// same SQL Server Identity DB — one admin account covers the AppHost and the standalone portal.
 /// </summary>
 public class StartupSeeder : IHostedService
 {
+    /// <summary>Seeded dev admin when <c>Admin:Email</c> is not configured. Add more admins
+    /// from the Users page (register an account, then assign it the Admin role).</summary>
+    internal const string DevAdminEmail = "admin@islamcopilot.dev";
+
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IConfiguration _config;
     private readonly IHostEnvironment _env;
@@ -107,7 +117,13 @@ public class StartupSeeder : IHostedService
     {
         var email = _config["Admin:Email"];
         if (string.IsNullOrWhiteSpace(email))
-            return; // no admin configured — skip
+        {
+            // No admin configured: in Development fall back to the seeded dev admin so the
+            // portal is always reachable locally. Production still requires Admin:Email.
+            if (!_env.IsDevelopment())
+                return;
+            email = DevAdminEmail;
+        }
 
         if (await userManager.FindByEmailAsync(email) is not null)
             return;

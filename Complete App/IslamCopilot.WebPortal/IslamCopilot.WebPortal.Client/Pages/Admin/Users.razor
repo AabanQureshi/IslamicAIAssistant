@@ -1,0 +1,249 @@
+@page "/admin/users"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = "Admin")]
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = "users")]
+@layout IslamCopilot.WebPortal.Client.Layout.AdminLayout
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Authorization
+@using IslamCopilot.ServiceContracts.Features.Admin
+@using IslamCopilot.ServiceContracts.Features.Rbac
+@using System.Security.Claims
+@inject IAdminDataService Admin
+@inject IRbacDataService Rbac
+@inject AuthenticationStateProvider AuthState
+@inject IslamCopilot.Framework.Services.ToastService Toasts
+
+<div class="max-w-5xl">
+    <ScreenHeader Title="Users" Subtitle="Manage accounts and promote new admins. To create an admin: register the account in the app, then assign it the Admin role below." ShowBack="false" />
+
+    @if (_tempPassword is not null)
+    {
+        <div class="mb-4 rounded-lg border border-teal/40 bg-sand px-4 py-3 text-sm text-charcoal">
+            <span class="font-semibold">Temporary password for @_tempPasswordUser:</span>
+            <code class="ml-2 rounded bg-white border border-borderlight px-2 py-0.5 font-mono">@_tempPassword</code>
+            <span class="ml-2 text-charcoal-mid">Give this to the user — they can change it in Settings.</span>
+        </div>
+    }
+
+    <div class="rounded-xl border border-borderlight bg-white overflow-hidden">
+        @if (_users is null || _roles is null)
+        {
+            <LoadingState />
+        }
+        else
+        {
+            <div class="flex flex-wrap items-center gap-3 border-b border-borderlight px-4 py-3">
+                <input @bind="_emailFilter"
+                       @onkeydown="OnSearchKey"
+                       placeholder="Search by email..."
+                       class="flex-1 min-w-[220px] rounded-lg border border-borderlight px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-light" />
+                <AppButton Size="AppButton.ButtonSize.Sm" Variant="AppButton.ButtonVariant.Outline" OnClick="LoadUsers">Search</AppButton>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="border-b border-borderlight text-left text-xs uppercase tracking-wide text-charcoal-mid">
+                            <th class="px-4 py-3 font-semibold">User</th>
+                            <th class="px-4 py-3 font-semibold">Roles</th>
+                            <th class="px-4 py-3 font-semibold">Status</th>
+                            <th class="px-4 py-3 font-semibold text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (_users.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="4" class="px-4 py-8">
+                                    <EmptyState Title="No users found" Description="Try a different email filter." />
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var user in _users)
+                            {
+                                <tr class="border-b border-borderlight last:border-0 align-top">
+                                    <td class="px-4 py-3">
+                                        <div class="font-medium text-charcoal">@user.Email</div>
+                                        <div class="text-xs text-charcoal-mid">
+                                            @(user.EmailConfirmed ? "Email confirmed" : "Email not confirmed")
+                                            @(user.TwoFactorEnabled ? " · 2FA" : "")
+                                        </div>
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        <div class="flex flex-wrap gap-1.5 items-center">
+                                            @foreach (var role in user.Roles)
+                                            {
+                                                <span class="inline-flex items-center gap-1 rounded-full border border-indigo/30 bg-indigo/5 px-2 py-0.5 text-xs font-medium text-indigo">
+                                                    @role
+                                                    @if (IsRemovable(user, role))
+                                                    {
+                                                        <button class="text-charcoal-mid hover:text-danger" @onclick="@(() => RemoveRole(user, role))" aria-label="Remove @role" title="Remove @role">×</button>
+                                                    }
+                                                </span>
+                                            }
+                                        </div>
+                                        @if (AssignableRoles(user).Count > 0)
+                                        {
+                                            <div class="mt-2 flex gap-1.5">
+                                                <select class="rounded-lg border border-borderlight px-2 py-1 text-xs"
+                                                        value="@SelectedRoleFor(user)"
+                                                        @onchange="e => OnRoleChange(user, e)">
+                                                    @foreach (var role in AssignableRoles(user))
+                                                    {
+                                                        <option value="@role.Name">@role.Name</option>
+                                                    }
+                                                </select>
+                                                <button class="rounded-lg bg-indigo px-2.5 py-1 text-xs font-medium text-white hover:bg-indigo-dark"
+                                                        @onclick="@(() => AssignRole(user))">Assign</button>
+                                            </div>
+                                        }
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        @if (user.IsDisabled)
+                                        {
+                                            <span class="rounded-full bg-danger/10 px-2 py-0.5 text-xs font-medium text-danger">Disabled</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="rounded-full bg-teal/10 px-2 py-0.5 text-xs font-medium text-teal">Active</span>
+                                        }
+                                    </td>
+                                    <td class="px-4 py-3 text-right whitespace-nowrap">
+                                        <div class="flex justify-end gap-1.5">
+                                            @if (!IsSelf(user))
+                                            {
+                                                <AppButton Size="AppButton.ButtonSize.Sm" Variant="AppButton.ButtonVariant.Outline"
+                                                           OnClick="@(() => ToggleUser(user))">@(user.IsDisabled ? "Enable" : "Disable")</AppButton>
+                                                <AppButton Size="AppButton.ButtonSize.Sm" Variant="AppButton.ButtonVariant.Outline"
+                                                           OnClick="@(() => ResetPassword(user))">Reset password</AppButton>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private List<AdminUserModel>? _users;
+    private List<RoleModel>? _roles;
+    private string _emailFilter = "";
+    private string _selfId = "";
+    private string? _tempPassword;
+    private string? _tempPasswordUser;
+    private bool _busy;
+
+    // Per-row dropdown selection, keyed by user id (AdminUserModel is a service contract DTO).
+    private readonly Dictionary<string, string> _selectedRole = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthState.GetAuthenticationStateAsync();
+        _selfId = state.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+        await LoadUsers();
+    }
+
+    private async Task OnSearchKey(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await LoadUsers();
+        }
+    }
+
+    private void OnRoleChange(AdminUserModel user, ChangeEventArgs e)
+        => _selectedRole[user.UserId] = e.Value?.ToString() ?? string.Empty;
+
+    private async Task LoadUsers()
+    {
+        try
+        {
+            _users = (await Admin.ListUsersAsync(new AdminUserFilter { Email = _emailFilter, PageSize = 50 }, CancellationToken.None)).ToList();
+        }
+        catch { _users = []; }
+
+        try { _roles = (await Rbac.ListRolesAsync(CancellationToken.None)).ToList(); }
+        catch { _roles = []; }
+    }
+
+    private List<RoleModel> AssignableRoles(AdminUserModel user)
+        => (_roles ?? []).Where(r => !user.Roles.Contains(r.Name)).ToList();
+
+    private string SelectedRoleFor(AdminUserModel user)
+        => _selectedRole.TryGetValue(user.UserId, out var r) && !user.Roles.Contains(r)
+            ? r
+            : AssignableRoles(user).FirstOrDefault()?.Name ?? "";
+
+    private bool IsSelf(AdminUserModel user) => user.UserId == _selfId;
+
+    // Never let the operator remove the Admin role from their own account (lockout guard).
+    private bool IsRemovable(AdminUserModel user, string role)
+        => !(IsSelf(user) && role == "Admin");
+
+    private async Task AssignRole(AdminUserModel user)
+    {
+        var role = SelectedRoleFor(user);
+        if (string.IsNullOrWhiteSpace(role)) return;
+        try
+        {
+            await Admin.AssignRoleAsync(_selfId, user.UserId, role, CancellationToken.None);
+            user.Roles = [.. user.Roles, role];
+            Toasts.ShowSuccess($"{role} assigned to {user.Email}");
+        }
+        catch
+        {
+            Toasts.ShowError($"Could not assign {role}");
+        }
+    }
+
+    private async Task RemoveRole(AdminUserModel user, string role)
+    {
+        try
+        {
+            await Admin.RemoveRoleAsync(_selfId, user.UserId, role, CancellationToken.None);
+            user.Roles = user.Roles.Where(r => r != role).ToList();
+            Toasts.ShowSuccess($"Removed {role} from {user.Email}");
+        }
+        catch
+        {
+            Toasts.ShowError($"Could not remove {role}");
+        }
+    }
+
+    private async Task ToggleUser(AdminUserModel user)
+    {
+        try
+        {
+            if (user.IsDisabled) await Admin.EnableUserAsync(_selfId, user.UserId, CancellationToken.None);
+            else await Admin.DisableUserAsync(_selfId, user.UserId, CancellationToken.None);
+            user.IsDisabled = !user.IsDisabled;
+        }
+        catch
+        {
+            Toasts.ShowError("Could not update account status");
+        }
+    }
+
+    private async Task ResetPassword(AdminUserModel user)
+    {
+        if (_busy) return;
+        _busy = true;
+        try
+        {
+            _tempPassword = await Admin.ResetPasswordAsync(_selfId, user.UserId, CancellationToken.None);
+            _tempPasswordUser = user.Email;
+        }
+        catch
+        {
+            Toasts.ShowError("Could not reset password");
+        }
+        finally { _busy = false; }
+    }
+}
