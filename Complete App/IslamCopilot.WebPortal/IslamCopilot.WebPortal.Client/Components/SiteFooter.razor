@@ -1,0 +1,47 @@
+@namespace IslamCopilot.WebPortal.Client.Components
+
+<footer class="bg-indigo text-white/70 pt-16">
+    <div class="max-w-[1200px] mx-auto px-6 pb-8 border-b border-white/10">
+        <div class="grid md:grid-cols-4 gap-10">
+            <div class="md:col-span-1">
+                <a href="/" class="flex items-center gap-2 font-display text-lg font-bold text-white mb-4">
+                    <svg width="24" height="24" viewBox="0 0 28 28"><polygon points="14,2 17,11 26,14 17,17 14,26 11,17 2,14 11,11" fill="#C9A84C"/></svg>
+                    IslamCopilot
+                </a>
+                <p class="text-sm leading-relaxed">Your complete Islamic learning companion. Authentic Quran, Hadith, tafsir, and AI-powered answers.</p>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold mb-4">Platform</h4>
+                <a href="#quran" class="block text-sm py-1 hover:text-gold-light">Quran Reader</a>
+                <a href="#features" class="block text-sm py-1 hover:text-gold-light">Hadith Library</a>
+                <a href="#chat" class="block text-sm py-1 hover:text-gold-light">AI Chat</a>
+                <a href="#premium" class="block text-sm py-1 hover:text-gold-light">Premium</a>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold mb-4">Account</h4>
+                <a href="/Account/Login" class="block text-sm py-1 hover:text-gold-light">Sign In</a>
+                <a href="/Account/Register" class="block text-sm py-1 hover:text-gold-light">Register</a>
+            </div>
+            <div>
+                <h4 class="text-white font-semibold mb-4">Stay Updated</h4>
+                <p class="text-sm mb-3">Get weekly Islamic knowledge and product updates.</p>
+                <form class="flex gap-2" @onsubmit="Subscribe">
+                    <input type="email" placeholder="Enter your email" required
+                           class="flex-1 bg-white/10 border border-white/15 px-4 py-3 rounded-lg text-sm text-white placeholder-white/35" />
+                    <AppButton Variant="AppButton.ButtonVariant.Gold" OnClick="Subscribe">Subscribe</AppButton>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="max-w-[1200px] mx-auto px-6 py-6 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-white/40">
+        <div>© 2026 IslamCopilot. All rights reserved.</div>
+        <div class="flex items-center gap-5">
+            <a href="/terms" class="hover:text-white">Terms of Service</a>
+            <a href="/privacy" class="hover:text-white">Privacy Policy</a>
+        </div>
+    </div>
+</footer>
+
+@code {
+    private Task Subscribe() { return Task.CompletedTask; }
+}

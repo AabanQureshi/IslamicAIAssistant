@@ -11,6 +11,7 @@ using IslamCopilot.AI.Configuration;
 using IslamCopilot.Server.Data;
 using IslamCopilot.Server.Data.Data;
 using IslamCopilot.Server.DataServices.Extensions;
+using IslamCopilot.Server.DataServices.Infrastructure;
 using IslamCopilot.Server.DataServices.Services;
 using IslamCopilot.Server.DataServices.Services.Email;
 using IslamCopilot.WebAPI.Health;
@@ -106,12 +107,17 @@ builder.Services.AddHealthChecks()
 
 
 var connectionString = builder.Configuration.GetConnectionString("IslamicDb") ?? throw new InvalidOperationException("Connection string 'IslamicDb' not found.");
+// ivfflat over ~84k vectors uses lists=100 but the pgvector default probes=1 — that scans
+// only 1 of 100 lists and silently drops relevant neighbors. Raise probes at connection
+// open (Npgsql Options) so every semantic search sees a wider candidate slice. ~lists/10
+// is the standard recall/scan-cost tradeoff; raise toward 100 for near-brute-force recall.
+var corpusConnectionString = connectionString + ";Options=-civfflat.probes=10";
 // Scoped context (Identity needs it) + scoped factory, so the factory can consume the
 // scoped DbContextOptions instead of a singleton factory failing to resolve them.
 builder.Services.AddDbContext<IslamCopilotDbContext>(options =>
-    options.UseNpgsql(connectionString, x => x.UseVector()));
+    options.UseNpgsql(corpusConnectionString, x => x.UseVector()));
 builder.Services.AddDbContextFactory<IslamCopilotDbContext>(options =>
-    options.UseNpgsql(connectionString, x => x.UseVector()), ServiceLifetime.Scoped);
+    options.UseNpgsql(corpusConnectionString, x => x.UseVector()), ServiceLifetime.Scoped);
 
 builder.Services.AddIslamCopilotAi(builder.Configuration);
 builder.Services.AddServerSideFeatureServices();
@@ -221,12 +227,16 @@ builder.Services.AddAuthentication(options =>
         }
     });
 builder.Services.AddScoped<IAuthorizationHandler, PremiumRequirementHandler>();
+builder.Services.AddScoped<IAuthorizationHandler, ModulePermissionHandler>();
 builder.Services.AddHostedService<StartupSeeder>();
 builder.Services.AddHostedService<PromoCampaignWorker>();
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("Admin", policy => policy.RequireRole("Admin"));
     options.AddPolicy("Premium", policy => policy.Requirements.Add(new PremiumRequirement()));
+    // One policy per module permission (content, seo, users, ...), DB-backed by RolePermission.
+    foreach (var permission in IslamCopilot.ServiceContracts.Features.Rbac.PermissionCatalog.All)
+        options.AddPolicy(permission, policy => policy.Requirements.Add(new ModulePermissionRequirement(permission)));
 });
 
 // Add services to the container.

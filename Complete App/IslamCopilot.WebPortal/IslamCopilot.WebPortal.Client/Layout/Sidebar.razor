@@ -1,3 +1,5 @@
+@inject NavigationManager Nav
+
 <aside class="fixed top-0 left-0 bottom-0 w-[260px] bg-indigo text-white flex flex-col z-30 transition-transform @(Open ? "translate-x-0" : "-translate-x-full") lg:translate-x-0">
     <div class="px-5 py-6 border-b border-white/10">
         <NavLink href="/app" class="flex items-center gap-2.5 font-display text-xl font-bold text-white">
@@ -29,6 +31,10 @@
         <SidebarLink Href="/app/account/subscription" Icon="clock" Label="Subscription" />
         <SidebarLink Href="/app/account/referral" Icon="users" Label="Referral" />
         <SidebarLink Href="/app/feedback" Icon="message" Label="Feedback" />
+
+        <div class="h-px bg-white/10 mx-5 my-2"></div>
+        <div class="px-5 pt-4 pb-1.5 text-[10px] uppercase tracking-[1.2px] font-semibold text-sidebar-label">Admin</div>
+        <SidebarLink Href="/admin" Icon="shield" Label="Admin Portal" />
 
         @* ##MenuItem## *@
     </nav>

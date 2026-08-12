@@ -29,6 +29,15 @@ public sealed class ChatClient : AIClient, IChatClient
     public const string NoMatchRefusal =
         "I could not find any relevant content in the Quran, Hadith, or Tafsir sources for this question. Please try rephrasing it.";
 
+    /// <summary>Same refusal, localized to the QUE-detected query language.</summary>
+    private static string BuildNoMatchRefusal(QueryLanguage lang) => lang switch
+    {
+        QueryLanguage.Urdu => "میں نے قرآن، حدیث یا تفسیر کے ذرائع میں اس سوال کے لیے کوئی متعلقہ مواد نہیں پایا۔ براہ کرم اسے دوبارہ لکھ کر کوشش کریں۔",
+        QueryLanguage.Arabic => "لم أتمكن من العثور على أي محتوى ذي صلة في مصادر القرآن أو الحديث أو التفسير لهذا السؤال. يرجى المحاولة بإعادة صياغته.",
+        QueryLanguage.RomanUrdu => "Mujhe Quran, Hadith ya Tafsir ke zara'e mein is sawal ke liye koi mutalqa mojood nahi mila. Barah-e-karam ise dobara likh kar koshish karein.",
+        _ => NoMatchRefusal
+    };
+
     /// <summary>
     /// Explicit output-language instruction derived from the QUE-detected language.
     /// Without this the model guesses from the multilingual context (Arabic-script Urdu)
@@ -51,7 +60,8 @@ public sealed class ChatClient : AIClient, IChatClient
         QueryOperation queryOperation,
         [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken,
         bool hasRetrievedContent = true,
-        QueryLanguage queryLanguage = QueryLanguage.Unknown)
+        QueryLanguage queryLanguage = QueryLanguage.Unknown,
+        IReadOnlyList<(string Role, string Content)>? history = null)
     {
         // AI unconfigured: surface a friendly state instead of crashing on a null client.
         if (chatClient is null)
@@ -63,17 +73,24 @@ public sealed class ChatClient : AIClient, IChatClient
         // No-match guard: refuse rather than risk a fabricated answer.
         if (!hasRetrievedContent && RequiresContent(queryOperation))
         {
-            yield return NoMatchRefusal;
+            yield return BuildNoMatchRefusal(queryLanguage);
             yield break;
         }
 
         var systemPrompt = PromptCatalog.GetPrompt(queryOperation) + BuildLanguageInstruction(queryLanguage);
 
-        var messages = new List<ChatMessage>
-        {
-            new(ChatRole.System, systemPrompt),
-            new(ChatRole.User, context)
-        };
+        // Prior turns (oldest→newest) give the model memory of the conversation; trim to
+        // the last 4 so long threads stay within the context window. Each prior assistant
+        // answer can run to ~2000 tokens, so 8 turns is ~16k tokens of mostly-redundant
+        // output; 4 keeps recent referents ("explain the second one") without eating the
+        // window that the current turn's retrieval needs.
+        var historyTurns = (history ?? [])
+            .TakeLast(4)
+            .Select(t => new ChatMessage(t.Role == "assistant" ? ChatRole.Assistant : ChatRole.User, t.Content));
+
+        var messages = new List<ChatMessage> { new(ChatRole.System, systemPrompt) };
+        messages.AddRange(historyTurns);
+        messages.Add(new(ChatRole.User, context));
 
         await foreach (var update in chatClient.GetStreamingResponseAsync(
             messages,

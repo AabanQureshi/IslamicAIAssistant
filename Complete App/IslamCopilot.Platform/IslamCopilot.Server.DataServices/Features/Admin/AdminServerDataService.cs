@@ -3,6 +3,7 @@ using IslamCopilot.Server.Data.EF;
 using IslamCopilot.Server.DataServices.Features.Auth;
 using IslamCopilot.Server.DataServices.Services;
 using IslamCopilot.ServiceContracts.Features.Admin;
+using IslamCopilot.Common.Enums;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
@@ -319,6 +320,117 @@ public class AdminServerDataService : IAdminDataService
         plan.IsDeleted = true;
         plan.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<SubscriptionAdminModel>> ListSubscriptionsAsync(CancellationToken ct)
+    {
+        await using var db = await _factory.CreateDbContextAsync(ct);
+        return await (from s in db.Subscriptions
+                      join u in db.Users on s.UserId equals u.Id
+                      join p in db.Plans on s.PlanId equals p.Id
+                      where !s.IsDeleted
+                      orderby s.CurrentPeriodEnd descending
+                      select new SubscriptionAdminModel
+                      {
+                          Id = s.Id,
+                          UserEmail = u.Email ?? string.Empty,
+                          PlanName = p.Name,
+                          Status = s.Status,
+                          CreditsRemaining = s.CreditsRemaining,
+                          CurrentPeriodEnd = s.CurrentPeriodEnd
+                      })
+                      .AsNoTracking()
+                      .ToListAsync(ct);
+    }
+
+    public async Task<UsageRollupModel> GetUsageRollupAsync(CancellationToken ct)
+    {
+        await using var db = await _factory.CreateDbContextAsync(ct);
+
+        var subs = await db.Subscriptions
+            .Where(s => !s.IsDeleted)
+            .GroupBy(_ => 1)
+            .Select(g => new
+            {
+                Total = g.Count(),
+                Active = g.Count(s => s.Status == SubscriptionStatus.Active)
+            })
+            .AsNoTracking()
+            .FirstOrDefaultAsync(ct);
+
+        var credits = await db.CreditTransactions
+            .AsNoTracking()
+            .Select(t => t.Amount)
+            .ToListAsync(ct);
+
+        var tokens = await db.ChatMessages
+            .AsNoTracking()
+            .GroupBy(_ => 1)
+            .Select(g => new { In = g.Sum(m => m.TokensIn), Out = g.Sum(m => m.TokensOut) })
+            .FirstOrDefaultAsync(ct);
+
+        const decimal costPerToken = 0.000001m; // placeholder rate; config-driven later
+        var inTokens = tokens?.In ?? 0;
+        var outTokens = tokens?.Out ?? 0;
+
+        return new UsageRollupModel
+        {
+            TotalSubscriptions = subs?.Total ?? 0,
+            ActiveSubscriptions = subs?.Active ?? 0,
+            CreditsGranted = credits.Where(c => c > 0).Sum(),
+            CreditsDebited = -credits.Where(c => c < 0).Sum(),
+            TotalTokensIn = inTokens,
+            TotalTokensOut = outTokens,
+            EstimatedCost = (decimal)(inTokens + outTokens) * costPerToken
+        };
+    }
+
+    public async Task<IReadOnlyList<FeedbackAdminModel>> ListFeedbackAsync(CancellationToken ct)
+    {
+        await using var db = await _factory.CreateDbContextAsync(ct);
+        return await (from f in db.Feedback
+                      join u in db.Users on f.UserId equals u.Id
+                      where !f.IsDeleted
+                      orderby f.CreatedAt descending
+                      select new FeedbackAdminModel
+                      {
+                          Id = f.Id,
+                          UserEmail = u.Email ?? string.Empty,
+                          FeedbackType = f.FeedbackType,
+                          Rating = f.Rating,
+                          Comment = f.Comment,
+                          CreatedAt = f.CreatedAt
+                      })
+                      .AsNoTracking()
+                      .Take(200)
+                      .ToListAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<ReferralAdminModel>> ListReferralsAsync(CancellationToken ct)
+    {
+        await using var db = await _factory.CreateDbContextAsync(ct);
+
+        var redemptions = await db.ReferralRedemptions
+            .GroupBy(r => r.ReferralCodeId)
+            .Select(g => new { CodeId = g.Key, Count = g.Count(), Credits = g.Sum(r => r.BonusCredits) })
+            .AsNoTracking()
+            .ToListAsync(ct);
+
+        var codes = await (from rc in db.ReferralCodes
+                           join u in db.Users on rc.UserId equals u.Id
+                           where !rc.IsDeleted
+                           select new { rc.Id, rc.Code, rc.BonusCredits, Email = u.Email ?? string.Empty })
+                          .AsNoTracking()
+                          .ToListAsync(ct);
+
+        return codes.Select(c => new ReferralAdminModel
+        {
+            ReferrerEmail = c.Email,
+            Code = c.Code,
+            BonusCredits = c.BonusCredits,
+            Redemptions = redemptions.FirstOrDefault(r => r.CodeId == c.Id)?.Count ?? 0,
+            RedeemedCredits = redemptions.FirstOrDefault(r => r.CodeId == c.Id)?.Credits ?? 0
+        }).ToList();
     }
 
     // ── Helpers ─────────────────────────────────────────────

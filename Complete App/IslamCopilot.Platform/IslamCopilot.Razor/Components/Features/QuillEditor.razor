@@ -1,0 +1,48 @@
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+
+@* Self-hosted Quill rich-text field (assets injected by js/quillInterop.js).
+   Content is sanitized server-side (HtmlSanitizer) on save — admin-authored only.
+   Delegate a unique Id per instance so multiple editors coexist. *@
+
+<div class="quill-admin-shell">
+    <div id="@_containerId" class="ql-admin"></div>
+    <input type="hidden" id="@(_containerId + "_h")" value="@Value" @oninput="OnInput" />
+</div>
+
+@code {
+    [Parameter] public string Value { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public string Placeholder { get; set; } = string.Empty;
+
+    private string _containerId = "quill_" + Guid.NewGuid().ToString("N")[..8];
+    private bool _created;
+    private string? _lastPushedFromDom; // value last written by the editor's own input events
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        _created = true;
+        if (!firstRender) return;
+        await JS.InvokeVoidAsync("islamCopilotQuill.init", _containerId, Value);
+    }
+
+    private async Task OnInput(ChangeEventArgs e)
+    {
+        var html = e.Value?.ToString() ?? string.Empty;
+        _lastPushedFromDom = html;
+        if (Value != html)
+        {
+            Value = html;
+            await ValueChanged.InvokeAsync(html);
+        }
+    }
+
+    // Push externally-set Value (language-tab switch, preview restore) into the live editor,
+    // guarding against echoing our own DOM writes back into the DOM.
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!_created || Value == _lastPushedFromDom) return;
+        _lastPushedFromDom = Value;
+        await JS.InvokeVoidAsync("islamCopilotQuill.setHtml", _containerId, Value);
+    }
+}

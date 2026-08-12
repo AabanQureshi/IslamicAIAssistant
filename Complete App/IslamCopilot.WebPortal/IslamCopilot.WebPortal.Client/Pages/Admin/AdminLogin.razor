@@ -1,0 +1,27 @@
+@page "/admin/login"
+@rendermode InteractiveServer
+@inject AuthenticationStateProvider AuthState
+@inject NavigationManager Nav
+
+<div class="min-h-[60vh] flex items-center justify-center">
+    <div class="text-sm text-charcoal-mid">Redirecting to admin sign in...</div>
+</div>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        // Prerendering can't navigate; the interactive runtime re-runs this and redirects.
+        if (!RendererInfo.IsInteractive) return;
+
+        var state = await AuthState.GetAuthenticationStateAsync();
+        if (state.User.Identity?.IsAuthenticated != true)
+        {
+            // Reuse the existing Identity sign-in form; it returns here via ReturnUrl.
+            Nav.NavigateTo("/Account/Login?ReturnUrl=/admin", forceLoad: true);
+        }
+        else
+        {
+            Nav.NavigateTo(state.User.IsInRole("Admin") ? "/admin" : "/app", forceLoad: true);
+        }
+    }
+}

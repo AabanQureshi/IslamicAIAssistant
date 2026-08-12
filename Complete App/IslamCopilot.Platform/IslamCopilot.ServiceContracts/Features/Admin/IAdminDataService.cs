@@ -16,4 +16,9 @@ public interface IAdminDataService
     Task<PlanAdminModel> CreatePlanAsync(PlanInput input, CancellationToken ct);
     Task<PlanAdminModel> UpdatePlanAsync(string id, PlanInput input, CancellationToken ct);
     Task DeletePlanAsync(string id, CancellationToken ct);
+
+    Task<IReadOnlyList<SubscriptionAdminModel>> ListSubscriptionsAsync(CancellationToken ct);
+    Task<UsageRollupModel> GetUsageRollupAsync(CancellationToken ct);
+    Task<IReadOnlyList<FeedbackAdminModel>> ListFeedbackAsync(CancellationToken ct);
+    Task<IReadOnlyList<ReferralAdminModel>> ListReferralsAsync(CancellationToken ct);
 }

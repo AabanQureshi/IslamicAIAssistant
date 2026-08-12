@@ -5,13 +5,18 @@ namespace IslamCopilot.AI.Planner.Strategies;
 
 /// <summary>
 /// Structured strategy — 1000+ results.
-/// Shows aggregate statistics only (breakdown by source, top categories)
-/// and guides the LLM to tell the user how to narrow down.
-/// Never dumps individual results into context.
+/// Shows the top-N most relevant results in FULL (so the model has at least some real
+/// content when a query is too broad to show everything), then a breakdown by source/surah/
+/// book and guidance for narrowing. Previously this strategy showed aggregates only, which
+/// meant a broad topical query produced a context with ZERO verse text — the model could
+/// not use or cite any actual content.
 /// </summary>
 public sealed class StructuredStrategy : IProcessingStrategy
 {
     public ProcessingStrategy Type => ProcessingStrategy.Structured;
+
+    /// <summary>How many top overall results to show in full despite the large volume.</summary>
+    private const int FullDetailCount = 10;
 
     private const int TopCategories = 5;
 
@@ -27,15 +32,23 @@ public sealed class StructuredStrategy : IProcessingStrategy
         int totalCount = rawRetrieval.TotalCount ?? contents.Count;
 
         sb.AppendLine("========================================");
-        sb.AppendLine("CONTEXT (Aggregate Results)");
+        sb.AppendLine("CONTEXT (Prioritized Results)");
         sb.AppendLine("========================================");
         sb.AppendLine();
         sb.AppendLine($"Total matches: ~{totalCount} passages across Quran and Hadith");
         sb.AppendLine();
-        sb.AppendLine("Too many results to display directly. Below is a structured summary.");
+        sb.AppendLine($"Showing the {FullDetailCount} most relevant results in full below; the rest are summarized.");
         sb.AppendLine();
 
-        // Breakdown by source type
+        // ── Top N overall results in FULL, with type labels ──
+        int rank = 0;
+        foreach (var item in contents.Take(FullDetailCount))
+        {
+            rank++;
+            ResultFormatter.AppendFullResult(sb, item, rank);
+        }
+
+        // ── Breakdown by source type ──
         int ayahCount = contents.OfType<AyahContent>().Count();
         int hadithCount = contents.OfType<HadithContent>().Count();
         int semanticCount = contents.OfType<EmbeddingRetrievalContent>().Count();
@@ -106,8 +119,12 @@ public sealed class StructuredStrategy : IProcessingStrategy
         sb.AppendLine($"Original Query   : {originalQuery}");
         sb.AppendLine($"Search Query     : {elaboratedQuery}");
         sb.AppendLine();
-        sb.AppendLine("Note: Individual result details are omitted due to the large volume. Use the narrowing suggestions above.");
+        sb.AppendLine($"Note: {totalCount} results were too many to show in full; the top {FullDetailCount} are above. Use the narrowing suggestions for more detail.");
 
         return sb.ToString();
     }
+
+    /// <summary>The top-N full-detail results actually rendered into context.</summary>
+    public IEnumerable<IKnowledgeContent> UsedContents(RetrievalResult rawRetrieval)
+        => rawRetrieval.Contents.Take(FullDetailCount);
 }

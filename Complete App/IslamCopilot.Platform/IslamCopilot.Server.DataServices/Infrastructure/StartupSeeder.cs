@@ -1,17 +1,28 @@
 using IslamCopilot.Common.Enums;
 using IslamCopilot.Server.Data;
 using IslamCopilot.Server.Data.EF;
+using IslamCopilot.ServiceContracts.Features.Rbac;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 
-namespace IslamCopilot.WebAPI.Infrastructure;
+namespace IslamCopilot.Server.DataServices.Infrastructure;
 
 /// <summary>
 /// Idempotent startup seeding: admin role + admin user (dev) and default subscription plans.
 /// Runs in the background at startup so it never blocks first request.
+/// Lives in the shared data-services project so BOTH hosts (WebAPI and WebPortal) seed the
+/// same SQL Server Identity DB — one admin account covers the AppHost and the standalone portal.
 /// </summary>
 public class StartupSeeder : IHostedService
 {
+    /// <summary>Seeded dev admin when <c>Admin:Email</c> is not configured. Add more admins
+    /// from the Users page (register an account, then assign it the Admin role).</summary>
+    internal const string DevAdminEmail = "admin@islamcopilot.dev";
+
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly IConfiguration _config;
     private readonly IHostEnvironment _env;
@@ -48,6 +59,7 @@ public class StartupSeeder : IHostedService
             var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
             await EnsureRoleAsync(roleManager, "Admin", ct);
+            await EnsureRolesAndPermissionsAsync(ct);
             await EnsureAdminUserAsync(userManager, ct);
         }
         catch (Exception ex)
@@ -62,11 +74,56 @@ public class StartupSeeder : IHostedService
             await roleManager.CreateAsync(new IdentityRole(role));
     }
 
+    /// <summary>
+    /// Seeds default module-permission grants (role -> PermissionCatalog.All for Admin,
+    /// sensible subsets for SEO/Content/Support) only when a role currently has none,
+    /// so an admin's later per-role edits are never overwritten on restart.
+    /// </summary>
+    private async Task EnsureRolesAndPermissionsAsync(CancellationToken ct)
+    {
+        await using var scope = _scopeFactory.CreateAsyncScope();
+        var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+        await using var db = await scope.ServiceProvider
+            .GetRequiredService<IDbContextFactory<IslamCopilot.Server.Data.Data.IslamCopilotDbContext>>()
+            .CreateDbContextAsync(ct);
+
+        var defaults = new Dictionary<string, string[]>
+        {
+            ["Admin"] = PermissionCatalog.All,
+            ["SEO"] = [PermissionCatalog.Dashboard, PermissionCatalog.Seo],
+            ["Content"] = [PermissionCatalog.Dashboard, PermissionCatalog.Content, PermissionCatalog.Seo],
+            ["Support"] = [PermissionCatalog.Dashboard, PermissionCatalog.Users, PermissionCatalog.Audit, PermissionCatalog.Feedback]
+        };
+
+        var toAdd = new List<RolePermission>();
+        foreach (var (role, perms) in defaults)
+        {
+            await EnsureRoleAsync(roleManager, role, ct);
+            bool alreadyGranted = await db.RolePermissions
+                .AnyAsync(r => r.RoleName == role && !r.IsDeleted, ct);
+            if (alreadyGranted)
+                continue;
+            toAdd.AddRange(perms.Select(p => new RolePermission { RoleName = role, Permission = p }));
+        }
+
+        if (toAdd.Count > 0)
+        {
+            db.RolePermissions.AddRange(toAdd);
+            await db.SaveChangesAsync(ct);
+        }
+    }
+
     private async Task EnsureAdminUserAsync(UserManager<ApplicationUser> userManager, CancellationToken ct)
     {
         var email = _config["Admin:Email"];
         if (string.IsNullOrWhiteSpace(email))
-            return; // no admin configured — skip
+        {
+            // No admin configured: in Development fall back to the seeded dev admin so the
+            // portal is always reachable locally. Production still requires Admin:Email.
+            if (!_env.IsDevelopment())
+                return;
+            email = DevAdminEmail;
+        }
 
         if (await userManager.FindByEmailAsync(email) is not null)
             return;

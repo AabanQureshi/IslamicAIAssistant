@@ -1,0 +1,121 @@
+@page "/admin/roles"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = "Admin")]
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = "roles")]
+@layout IslamCopilot.WebPortal.Client.Layout.AdminLayout
+@rendermode InteractiveServer
+@using Microsoft.AspNetCore.Authorization
+@using IslamCopilot.ServiceContracts.Features.Rbac
+@using IslamCopilot.ServiceContracts.Features.Admin
+@using System.Security.Claims
+@inject IRbacDataService Rbac
+@inject AuthenticationStateProvider AuthState
+@inject IslamCopilot.Framework.Services.ToastService Toasts
+
+<div class="max-w-3xl">
+    <ScreenHeader Title="Roles & Permissions" Subtitle="Control which modules each role can access. Changes take effect immediately." ShowBack="false" />
+
+    <div class="rounded-xl border border-borderlight bg-white overflow-hidden">
+        @if (_roles is null)
+        {
+            <LoadingState />
+        }
+        else
+        {
+            <div class="flex flex-col md:flex-row gap-6 p-6">
+                @* Role list *@
+                <div class="md:w-64 flex-shrink-0 space-y-2">
+                    <div class="text-sm font-semibold text-indigo mb-2">Roles</div>
+                    @foreach (var role in _roles)
+                    {
+                        <button class="w-full text-left px-4 py-3 rounded-lg text-sm font-medium border transition-colors @(role.Name == _selected?.Name ? "border-teal bg-sand text-indigo" : "border-borderlight bg-white text-charcoal-mid hover:border-teal/40")"
+                                @onclick="@(() => SelectRole(role))">@role.Name</button>
+                    }
+                </div>
+
+                @* Permission matrix for selected role *@
+                <div class="flex-1">
+                    @if (_selected is not null)
+                    {
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <div class="font-semibold text-charcoal">@_selected.Name</div>
+                                <div class="text-xs text-charcoal-mid">@PermissionCatalog.All.Distinct().Count() modules</div>
+                            </div>
+                            <div class="flex gap-2">
+                                <AppButton Size="AppButton.ButtonSize.Sm" Variant="AppButton.ButtonVariant.Outline" OnClick="ToggleAll">@(AllGranted ? "Deselect all" : "Select all")</AppButton>
+                                <AppButton Size="AppButton.ButtonSize.Sm" OnClick="SavePermissions" Disabled="@_saving">@(_saving ? "Saving..." : "Save permissions")</AppButton>
+                            </div>
+                        </div>
+
+                        <div class="grid sm:grid-cols-2 gap-3">
+                            @foreach (var permission in PermissionCatalog.All)
+                            {
+                                <label class="flex items-center gap-3 px-3 py-2.5 rounded-lg border @(_selected.Permissions.Contains(permission) ? "border-teal/40 bg-sand" : "border-borderlight") cursor-pointer">
+                                    <input type="checkbox" class="h-4 w-4 rounded border-borderlight text-indigo focus:ring-teal" checked="@(_selected.Permissions.Contains(permission))" @onchange="@(e => TogglePermission(e, permission))" />
+                                    <span class="text-sm text-charcoal">@PermissionCatalog.Label(permission)</span>
+                                </label>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <EmptyState Title="Select a role" Description="Choose a role to view and edit its module permissions." />
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private List<RoleModel>? _roles;
+    private RoleModel? _selected;
+    private bool _saving;
+    private bool AllGranted => _selected is not null && _selected.Permissions.Count == PermissionCatalog.All.Length;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { _roles = (await Rbac.ListRolesAsync(CancellationToken.None)).ToList(); }
+        catch { _roles = []; }
+    }
+
+    private void SelectRole(RoleModel role)
+    {
+        // Work on a copy so unsaved edits don't mutate the list until Save.
+        _selected = new RoleModel { Name = role.Name, Permissions = [.. role.Permissions] };
+    }
+
+    private void TogglePermission(ChangeEventArgs e, string permission)
+    {
+        if (_selected is null) return;
+        if (e.Value is bool b && b) { if (!_selected.Permissions.Contains(permission)) _selected.Permissions.Add(permission); }
+        else { _selected.Permissions.Remove(permission); }
+    }
+
+    private void ToggleAll()
+    {
+        if (_selected is null) return;
+        _selected.Permissions = AllGranted ? [] : [.. PermissionCatalog.All];
+    }
+
+    private async Task SavePermissions()
+    {
+        if (_selected is null) return;
+        _saving = true;
+        try
+        {
+            var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
+            await Rbac.SetRolePermissionsAsync(_selected.Name, _selected.Permissions, userId, CancellationToken.None);
+            _roles = (await Rbac.ListRolesAsync(CancellationToken.None)).ToList();
+            var fresh = _roles.FirstOrDefault(r => r.Name == _selected.Name);
+            if (fresh is not null) _selected = new RoleModel { Name = fresh.Name, Permissions = [.. fresh.Permissions] };
+            Toasts.ShowSuccess("Permissions updated");
+        }
+        catch
+        {
+            Toasts.ShowError("Could not save permissions");
+        }
+        finally { _saving = false; }
+    }
+}

@@ -29,21 +29,28 @@ public sealed class RankedStrategy : IProcessingStrategy
         string elaboratedQuery,
         RetrievalResult rawRetrieval)
     {
-        var contents = rawRetrieval.Contents.ToList();
+        var selected = SelectContents(rawRetrieval);
 
-        if (contents.Count > MaxRankedResults)
+        var filtered = new RetrievalResult
         {
-            var diversified = MmrFilter.Apply(contents, MaxRankedResults, MmrLambda);
+            Contents = selected,
+            Metadata = rawRetrieval.Metadata
+        };
 
-            var filtered = new RetrievalResult
-            {
-                Contents = diversified,
-                Metadata = rawRetrieval.Metadata
-            };
+        return _contextBuilder.BuildContext(originalQuery, elaboratedQuery, filtered);
+    }
 
-            return _contextBuilder.BuildContext(originalQuery, elaboratedQuery, filtered);
-        }
+    /// <summary>The MMR-diversified subset this strategy actually renders into context.
+    /// Deterministic, so recomputation here and in AssembleContext yields the same set —
+    /// citations therefore match exactly what the model saw.</summary>
+    public IEnumerable<IKnowledgeContent> UsedContents(RetrievalResult rawRetrieval)
+        => SelectContents(rawRetrieval);
 
-        return _contextBuilder.BuildContext(originalQuery, elaboratedQuery, rawRetrieval);
+    private static IReadOnlyList<IKnowledgeContent> SelectContents(RetrievalResult rawRetrieval)
+    {
+        var contents = rawRetrieval.Contents.ToList();
+        return contents.Count > MaxRankedResults
+            ? MmrFilter.Apply(contents, MaxRankedResults, MmrLambda)
+            : contents;
     }
 }

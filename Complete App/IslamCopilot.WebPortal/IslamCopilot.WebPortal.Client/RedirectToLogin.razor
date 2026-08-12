@@ -5,6 +5,11 @@
     {
         // Anonymous visitors on protected pages are funneled to the public landing page,
         // where they can sign in or register. Never bounce them straight to the login form.
-        NavigationManager.NavigateTo("/", forceLoad: true);
+        // Admin routes go to the admin portal login so the portal stays separate.
+        var path = new Uri(NavigationManager.Uri).AbsolutePath;
+        if (path.StartsWith("/admin", StringComparison.OrdinalIgnoreCase))
+            NavigationManager.NavigateTo("/admin/login");
+        else
+            NavigationManager.NavigateTo("/", forceLoad: true);
     }
 }

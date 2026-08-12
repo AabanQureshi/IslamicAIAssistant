@@ -62,7 +62,7 @@ public class AiChatServerDataService : IAiChatDataService
         // Session is created only after QUE/planner succeeded — a provider failure on the
         // first turn no longer leaves an orphan "New conversation" session in the rail.
         var sessionId = await _sessions.GetOrCreateSessionAsync(userId, request.SessionId, cancellationToken);
-        var priorContext = await _sessions.GetConversationContextAsync(sessionId, userId, cancellationToken);
+        var priorTurns = await _sessions.GetConversationTurnsAsync(sessionId, userId, cancellationToken);
 
         yield return new AiChatStatusEvent(sessionId, plan.StatusMessage, understanding.Operation.ToString());
 
@@ -74,7 +74,8 @@ public class AiChatServerDataService : IAiChatDataService
         // ── Stream generation ──
         var assistantContent = new System.Text.StringBuilder();
         await foreach (var delta in _chatClient.GenerateStreamingResponseAsync(
-            plan.Context, understanding.Operation, cancellationToken, plan.Retrieval.Contents.Any(), understanding.Language))
+            plan.Context, understanding.Operation, cancellationToken, plan.Retrieval.Contents.Any(), understanding.Language,
+            history: priorTurns.Select(t => (t.Role, t.Content)).ToList()))
         {
             assistantContent.Append(delta);
             yield return new AiChatTokenEvent(delta);
@@ -82,8 +83,10 @@ public class AiChatServerDataService : IAiChatDataService
 
         // ── Validation: evidence must back retrieval-backed answers. Compute the
         //    unverified suffix BEFORE persisting so the stored assistant message and
-        //    the streamed text agree. ──
-        bool verified = ResponseValidator.IsVerified(understanding.Operation, plan.Retrieval.Contents.ToList());
+        //    the streamed text agree. Citations and verification use the strategy-rendered
+        //    subset (plan.UsedContents) — not the full raw retrieval — so they reflect
+        //    exactly the evidence the model saw. ──
+        bool verified = ResponseValidator.IsVerified(understanding.Operation, plan.UsedContents);
         string unverifiedSuffix = verified ? string.Empty : ResponseValidator.BuildUnverifiedSuffix();
         assistantContent.Append(unverifiedSuffix);
 
@@ -91,8 +94,14 @@ public class AiChatServerDataService : IAiChatDataService
         int userTokens = EstimateTokens(request.Message.Length + plan.Context.Length);
         int outTokens = EstimateTokens(assistantContent.Length);
 
-        var citations = CitationEngine.Build(plan.Retrieval.Contents);
+        var citations = CitationEngine.Build(plan.UsedContents);
         var citationsJson = JsonSerializer.Serialize(citations);
+
+        // The unverified note belongs on the displayed message but must NOT leak into the
+        // cached conversation history — otherwise every later turn re-reads it as model
+        // text and "I couldn't verify" poisons long threads. Strip it for the cache write.
+        var storedContent = assistantContent.ToString();
+        var cacheContent = verified ? storedContent : storedContent[..^unverifiedSuffix.Length];
 
         // Both turns appended in a single locked context-cache write, and the session is
         // titled from its first user message. A DB hiccup here must NOT fail a turn whose
@@ -101,13 +110,13 @@ public class AiChatServerDataService : IAiChatDataService
         {
             await _sessions.AppendMessageAsync(sessionId, "user", request.Message, userTokens, 0, null, userId, cancellationToken);
             await _sessions.EnsureSessionTitleAsync(sessionId, userId, request.Message, cancellationToken);
-            await _sessions.AppendMessageAsync(sessionId, "assistant", assistantContent.ToString(), userTokens, outTokens, citationsJson, userId, cancellationToken);
+            await _sessions.AppendMessageAsync(sessionId, "assistant", storedContent, userTokens, outTokens, citationsJson, userId, cancellationToken);
             await _sessions.AppendToContextCacheAsync(
                 sessionId,
                 userId,
                 [
                     new ChatSessionService.CachedTurn("user", request.Message),
-                    new ChatSessionService.CachedTurn("assistant", assistantContent.ToString())
+                    new ChatSessionService.CachedTurn("assistant", cacheContent)
                 ],
                 cancellationToken);
         }

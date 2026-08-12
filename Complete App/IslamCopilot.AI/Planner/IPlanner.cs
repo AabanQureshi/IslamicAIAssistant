@@ -7,7 +7,8 @@ public sealed record PlanExecutionResult(
     string Context,
     PipelineSnapshot Telemetry,
     string? StatusMessage,
-    RetrievalResult Retrieval);
+    RetrievalResult Retrieval,
+    IReadOnlyList<IKnowledgeContent> UsedContents);
 
 public interface IPlanner
 {

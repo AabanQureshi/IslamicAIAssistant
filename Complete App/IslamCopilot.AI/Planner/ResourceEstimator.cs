@@ -46,6 +46,11 @@ public sealed class ResourceEstimator
                 EmbeddingSourceType.Hadith,
                 ctx.CancellationToken),
 
+            // Translation/Tafsir resolve a specific referenced ayah/surah — estimate against
+            // that reference (a fixed int for one ayah) rather than the generic default.
+            QueryOperation.TranslationLookup or
+            QueryOperation.TafsirLookup => await EstimateAyahReferenceAsync(entities, ctx.CancellationToken),
+
             QueryOperation.MetadataLookup => new ResourceEstimate
             {
                 EstimatedCount = 1,
@@ -131,7 +136,9 @@ public sealed class ResourceEstimator
         return new ResourceEstimate
         {
             EstimatedCount = count,
-            IsExact = true,
+            // A fuzzy vector probe (threshold-gated) is an approximation, not an exact
+            // count — strategy selection must not treat it as precise.
+            IsExact = false,
             Source = EstimateSource.VectorProbe,
             SourceLabel = sourceType == EmbeddingSourceType.Ayah ? "Quran verses" : "hadiths"
         };

@@ -215,3 +215,34 @@
   .chat-md hr { border: 0; border-top: 1px solid #E8E4DE; margin: 0.7rem 0; }
   .chat-md * { unicode-bidi: plaintext; }
 }
+
+/* ===== Dark theme =====
+   The Settings theme toggle flips .dark on <html> and persists it in
+   localStorage. Tailwind darkMode is 'class' but pages use plain surface
+   utilities (bg-white, text-charcoal, ...), so flip those core colors here
+   instead of adding dark: variants to every component. */
+@layer base {
+  .dark body {
+    background-color: #16181F;
+    color: #E9EAF0;
+  }
+  .dark .bg-sand { background-color: #16181F; }
+  .dark .bg-sand-light { background-color: #1E222B; }
+  .dark .bg-white { background-color: #1E222B; }
+  .dark .bg-indigo { background-color: #2A2F5A; }
+  .dark .text-charcoal { color: #E9EAF0; }
+  .dark .text-charcoal-mid { color: #B4BAC6; }
+  .dark .text-charcoal-light { color: #8A92A3; }
+  .dark .text-indigo { color: #A9B3FF; }
+  .dark .text-teal { color: #35D0A8; }
+  .dark .text-danger { color: #FF7A7A; }
+  .dark .border-borderlight { border-color: #333947; }
+  .dark .chat-md a { color: #35D0A8; }
+  .dark .chat-md h1, .dark .chat-md h2, .dark .chat-md h3, .dark .chat-md h4, .dark .chat-md h5 { color: #A9B3FF; }
+  .dark .chat-md blockquote { color: #B4BAC6; border-left-color: #8A7435; }
+  .dark .chat-md th, .dark .chat-md td { border-color: #333947; }
+  .dark .chat-md th { background: #252A36; }
+  .dark .chat-md code { background: #2A2F5A; }
+  .dark .chat-md hr { border-color: #333947; }
+  .dark .form-control { background-color: #1E222B; color: #E9EAF0; }
+}

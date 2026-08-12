@@ -26,4 +26,8 @@ public sealed class DirectStrategy : IProcessingStrategy
     {
         return _contextBuilder.BuildContext(originalQuery, elaboratedQuery, rawRetrieval);
     }
+
+    /// <summary>Direct passes every result through unchanged.</summary>
+    public IEnumerable<IKnowledgeContent> UsedContents(RetrievalResult rawRetrieval)
+        => rawRetrieval.Contents;
 }

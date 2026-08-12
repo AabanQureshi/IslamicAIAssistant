@@ -1,0 +1,148 @@
+@page "/admin"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = "Admin")]
+@layout IslamCopilot.WebPortal.Client.Layout.AdminLayout
+@rendermode InteractiveServer
+@using IslamCopilot.ServiceContracts.Features.Admin
+@using IslamCopilot.ServiceContracts.Features.Rbac
+@using System.Security.Claims
+@inject IAdminDataService Admin
+@inject IRbacDataService Rbac
+@inject AuthenticationStateProvider AuthState
+
+<div class="max-w-6xl">
+    <ScreenHeader Title="Admin Dashboard" Subtitle="Overview of subscriptions, credits, AI usage and recent activity." ShowBack="false" />
+
+    @if (_loading)
+    {
+        <LoadingState Rows="4" />
+    }
+    else
+    {
+        @* Rollup *@
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+            <div class="rounded-xl border border-borderlight bg-white p-4">
+                <div class="text-xs text-charcoal-mid">Active subscriptions</div>
+                <div class="text-2xl font-bold text-indigo font-display">@_rollup.ActiveSubscriptions</div>
+            </div>
+            <div class="rounded-xl border border-borderlight bg-white p-4">
+                <div class="text-xs text-charcoal-mid">Total subscriptions</div>
+                <div class="text-2xl font-bold text-indigo font-display">@_rollup.TotalSubscriptions</div>
+            </div>
+            <div class="rounded-xl border border-borderlight bg-white p-4">
+                <div class="text-xs text-charcoal-mid">Credits granted</div>
+                <div class="text-2xl font-bold text-indigo font-display">@_rollup.CreditsGranted.ToString("N0")</div>
+            </div>
+            <div class="rounded-xl border border-borderlight bg-white p-4">
+                <div class="text-xs text-charcoal-mid">Credits debited</div>
+                <div class="text-2xl font-bold text-indigo font-display">@_rollup.CreditsDebited.ToString("N0")</div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-3 mb-7">
+            <div class="rounded-xl border border-borderlight bg-white p-4">
+                <div class="text-xs text-charcoal-mid">AI tokens (in / out)</div>
+                <div class="text-lg font-semibold text-charcoal">@_rollup.TotalTokensIn.ToString("N0") / @_rollup.TotalTokensOut.ToString("N0")</div>
+            </div>
+            <div class="rounded-xl border border-borderlight bg-white p-4">
+                <div class="text-xs text-charcoal-mid">Estimated AI cost</div>
+                <div class="text-lg font-semibold text-charcoal">$@_rollup.EstimatedCost.ToString("0.00")</div>
+            </div>
+            <div class="rounded-xl border border-borderlight bg-white p-4">
+                <div class="text-xs text-charcoal-mid">Plans</div>
+                <div class="text-lg font-semibold text-charcoal">@_plans.Count</div>
+            </div>
+        </div>
+
+        @* Quick links *@
+        <h2 class="text-2xl font-display font-semibold text-indigo mb-4">Quick Links</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 mb-8">
+            @foreach (var tile in _quickLinks)
+            {
+                <a href="@tile.Href" class="bg-white rounded-xl border border-borderlight p-4 hover:shadow-card-hover transition-shadow">
+                    <div class="w-10 h-10 rounded-lg bg-indigo/10 flex items-center justify-center mb-2.5 text-indigo"><AppIcon Name="@tile.Icon" Size="20" /></div>
+                    <div class="text-sm font-semibold text-indigo">@tile.Label</div>
+                </a>
+            }
+        </div>
+
+        @* Recent audit *@
+        <h2 class="text-2xl font-display font-semibold text-indigo mb-4">Recent Activity</h2>
+        <div class="rounded-xl border border-borderlight bg-white overflow-hidden">
+            @if (_audit.Count == 0)
+            {
+                <EmptyState Title="No audit entries" Description="Admin actions will be recorded here." />
+            }
+            else
+            {
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead>
+                            <tr class="text-left text-xs text-charcoal-mid uppercase tracking-wide border-b border-borderlight">
+                                <th class="px-5 py-3 font-medium">Action</th>
+                                <th class="px-5 py-3 font-medium">Entity</th>
+                                <th class="px-5 py-3 font-medium">User</th>
+                                <th class="px-5 py-3 font-medium">When</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var e in _audit)
+                            {
+                                <tr class="border-b border-borderlight/60 last:border-0">
+                                    <td class="px-5 py-3 text-charcoal font-medium">@e.Action</td>
+                                    <td class="px-5 py-3 text-charcoal-mid">@e.EntityType @(!string.IsNullOrEmpty(e.EntityId) ? $"· {e.EntityId}" : "")</td>
+                                    <td class="px-5 py-3 text-charcoal-mid">@(string.IsNullOrEmpty(e.UserId) ? "—" : e.UserId[..Math.Min(8, e.UserId.Length)])</td>
+                                    <td class="px-5 py-3 text-charcoal-mid">@e.CreatedAt.ToLocalTime().ToString("MMM d, HH:mm")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private bool _loading = true;
+    private UsageRollupModel _rollup = new();
+    private List<PlanAdminModel> _plans = [];
+    private List<AuditEntryModel> _audit = [];
+    private List<(string Href, string Icon, string Label)> _quickLinks = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _rollup = await Admin.GetUsageRollupAsync(CancellationToken.None);
+            _plans = (await Admin.GetPlansAsync(CancellationToken.None)).ToList();
+            _audit = (await Admin.GetAuditAsync(new AuditFilter { Page = 1, PageSize = 6 }, CancellationToken.None)).ToList();
+            _quickLinks = await BuildQuickLinksAsync();
+        }
+        catch { /* empty dashboard on failure */ }
+        finally { _loading = false; }
+    }
+
+    private async Task<List<(string Href, string Icon, string Label)>> BuildQuickLinksAsync()
+    {
+        var all = new (string Href, string Icon, string Label, string Permission)[]
+        {
+            ("/admin/users", "users", "Users", PermissionCatalog.Users),
+            ("/admin/roles", "settings", "Roles & Permissions", PermissionCatalog.Roles),
+            ("/admin/content/landing", "layers", "Content", PermissionCatalog.Content),
+            ("/admin/seo", "search", "SEO", PermissionCatalog.Seo),
+            ("/admin/usage", "trending-up", "Credit Usage", PermissionCatalog.Subscriptions),
+            ("/admin/feedback", "message", "Feedback", PermissionCatalog.Feedback),
+            ("/admin/referrals", "star", "Referrals", PermissionCatalog.Referrals)
+        };
+
+        var userId = (await AuthState.GetAuthenticationStateAsync()).User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (string.IsNullOrEmpty(userId)) return all.Select(a => (a.Href, a.Icon, a.Label)).ToList();
+
+        HashSet<string> perms;
+        try { perms = (await Rbac.GetMyPermissionsAsync(userId, CancellationToken.None)).ToHashSet(); }
+        catch { return all.Select(a => (a.Href, a.Icon, a.Label)).ToList(); }
+
+        return all.Where(a => perms.Contains(a.Permission)).Select(a => (a.Href, a.Icon, a.Label)).ToList();
+    }
+}
