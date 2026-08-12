@@ -10,6 +10,7 @@
 @inject IKnowledgeDataService Knowledge
 @inject IUserContentDataService UserContent
 @inject AuthenticationStateProvider AuthState
+@inject Microsoft.JSInterop.IJSRuntime JS
 
 <div>
     @if (loading)
@@ -153,6 +154,18 @@
             PositionToRoute();
         }
         _ = SaveProgressAsync();
+    }
+
+    private string? _lastScrollHadith;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Reader jumps (prev/next/jump) land mid-scroll; reset to the top on a new hadith.
+        if (Current?.HadithNumber is { } hn && hn != _lastScrollHadith)
+        {
+            _lastScrollHadith = hn;
+            await JS.InvokeVoidAsync("window.scrollTo", 0, 0);
+        }
     }
 
     private async Task LoadAsync()
@@ -328,7 +341,12 @@
 
     private bool IsFavorite(HadithModel h) => favSourceIds.Contains(SourceId(h));
     private bool IsBookmarked(HadithModel h) => bmSourceIds.Contains(SourceId(h));
-    private string SourceId(HadithModel h) => $"{BookId}:{h.HadithNumber}";
+    // Include the chapter so LibraryNavigation can deep-link straight to the hadith
+    // (/app/hadith/{book}/{chapter}/{number}). Without it a saved item could only reach
+    // the book's chapter list. Falls back to the 2-part form when no chapter is in scope.
+    private string SourceId(HadithModel h) => ChapterId is { } cid
+        ? $"{BookId}:{cid}:{h.HadithNumber}"
+        : $"{BookId}:{h.HadithNumber}";
 
     private async Task ToggleFavorite(HadithModel h)
     {
