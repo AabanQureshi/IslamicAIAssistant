@@ -198,7 +198,17 @@ if (app.Environment.IsDevelopment())
     var scope = app.Services.CreateScope();
     var dbFactory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<IslamCopilotDbContext>>();
     await using var dbContext = await dbFactory.CreateDbContextAsync();
-    await dbContext.Database.MigrateAsync();
+    // An unreachable Postgres used to throw here and refuse portal boot. Gracefully log and
+    // start anyway so the AppHost resource shows healthy (the API/corpus still need PG at
+    // request time, but the UI itself should come up).
+    if (await dbContext.Database.CanConnectAsync())
+    {
+        await dbContext.Database.MigrateAsync();
+    }
+    else
+    {
+        app.Logger.LogWarning("Postgres unreachable at startup — skipping auto-migration.");
+    }
 }
 else
 {

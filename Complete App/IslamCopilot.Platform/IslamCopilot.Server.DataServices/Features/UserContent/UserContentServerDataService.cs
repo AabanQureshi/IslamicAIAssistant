@@ -69,7 +69,22 @@ public class UserContentServerDataService : IUserContentDataService
             bookmark.UpdatedBy = userId;
         }
 
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            // Concurrent add: a double-click or a second circuit passed the null check above
+            // and both hit the unique (UserId, ContentType, SourceId) index. Detach the failed
+            // insert and return the row the other request just committed instead of crashing.
+            db.Entry(bookmark).State = EntityState.Detached;
+            bookmark = await db.Bookmarks.FirstOrDefaultAsync(b =>
+                    b.UserId == userId &&
+                    b.ContentType == request.ContentType &&
+                    b.SourceId == request.SourceId, ct)
+                ?? throw new InvalidOperationException("Could not save the bookmark.");
+        }
 
         return new BookmarkModel
         {
@@ -141,7 +156,20 @@ public class UserContentServerDataService : IUserContentDataService
             favorite.UpdatedBy = userId;
         }
 
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            // Concurrent add — see AddBookmarkAsync: idempotent under the unique index.
+            db.Entry(favorite).State = EntityState.Detached;
+            favorite = await db.Favorites.FirstOrDefaultAsync(f =>
+                    f.UserId == userId &&
+                    f.ContentType == request.ContentType &&
+                    f.SourceId == request.SourceId, ct)
+                ?? throw new InvalidOperationException("Could not save the favorite.");
+        }
 
         return new FavoriteModel
         {

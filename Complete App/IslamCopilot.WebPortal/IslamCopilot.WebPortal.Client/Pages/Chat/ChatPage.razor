@@ -123,6 +123,8 @@
 
     // NVIDIA cold-start regularly takes >30s for the first token; a tight timeout was
     // cancelling warm-up and mislabelling a real answer as failed ("Could not send").
+    // The budget is reset on every received token (see SendAsync), so it only fires on a
+    // genuinely idle stream, never because a long answer takes a while to stream out.
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(90);
 
     /// <summary>Search-fallback term from the URL (?q=...) that auto-sends a chat turn on first render.</summary>
@@ -379,6 +381,9 @@
                         await StoreSessionIdAsync(sessionId);
                         break;
                     case AiChatTokenEvent token:
+                        // Streaming is alive — push the timeout forward so it guards the idle gap
+                        // (cold-start and inter-token pauses) instead of capping total turn length.
+                        cts.CancelAfter(RequestTimeout);
                         builder.Append(token.Text);
                         aiMsg.Text = builder.ToString();
                         await InvokeAsync(StateHasChanged);

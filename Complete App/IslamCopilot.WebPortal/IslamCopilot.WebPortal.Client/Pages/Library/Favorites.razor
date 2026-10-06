@@ -32,7 +32,7 @@
                     <div class="flex items-center gap-3">
                         <span class="text-gold"><AppIcon Name="star" Size="18" /></span>
                         <div>
-                            <div class="text-sm font-semibold text-indigo">@f.SourceId</div>
+                            <div class="text-sm font-semibold text-indigo">@Label(f)</div>
                             <div class="text-xs text-charcoal-mid">@f.ContentType</div>
                         </div>
                     </div>
@@ -73,5 +73,18 @@
     {
         var target = LibraryNavigation.Target(type, sourceId);
         if (target is not null) Nav.NavigateTo(target);
+    }
+
+    // Favorites have no stored Reference (bookmarks do), so build a readable label from the
+    // SourceId. Handles a blank/legacy id gracefully instead of rendering a bare id/"?".
+    private static string Label(FavoriteModel f)
+    {
+        if (string.IsNullOrWhiteSpace(f.SourceId)) return "Saved item";
+        var parts = f.SourceId.Split(':');
+        if (f.ContentType == ContentType.Quran && parts.Length == 2)
+            return $"Surah {parts[0]} · Ayah {parts[1]}";
+        if (f.ContentType == ContentType.Hadith)
+            return parts.Length >= 3 ? $"Hadith {parts[0]}:{parts[^1]}" : $"Hadith {f.SourceId}";
+        return f.SourceId;
     }
 }
