@@ -20,10 +20,25 @@ internal static class LibraryNavigation
                 && int.TryParse(parts[1], out var ayah):
                 return $"/app/quran/{number}/{ayah}";
 
-            // SourceId is "{BookId}:{HadithNumber}" — the ChapterId is not stored, so
-            // deep-link to the book's chapter list (the closest safe target).
+            // SourceId is "{BookId}:{ChapterId}:{HadithNumber}" (new rows) or
+            // "{BookId}:{HadithNumber}" (rows saved before the chapter was included).
+            case ContentType.Hadith when parts.Length >= 3
+                && int.TryParse(parts[0], out var book3)
+                && int.TryParse(parts[1], out var chapter)
+                && parts[2].Length > 0:
+                return $"/app/hadith/{book3}/{chapter}/{parts[2]}";
+
+            // 2-part hadith id — no chapter stored, so land on the book's chapter list.
             case ContentType.Hadith when parts.Length >= 1 && int.TryParse(parts[0], out var bookId):
                 return $"/app/hadith/{bookId}";
+
+            // A known type should always navigate somewhere rather than dead-clicking —
+            // fall back to the type's index page when the id is unparseable/legacy junk.
+            case ContentType.Quran:
+                return "/app/quran";
+
+            case ContentType.Hadith:
+                return "/app/hadith";
 
             case ContentType.Conversation:
                 return "/app/chat";

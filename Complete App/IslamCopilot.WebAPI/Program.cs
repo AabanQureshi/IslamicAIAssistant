@@ -27,7 +27,12 @@ builder.AddServiceDefaults();
 // Start local Redis for dev: docker run -d -p 6379:6379 redis
 var redisConnection = builder.Configuration.GetConnectionString("Redis")
     ?? throw new InvalidOperationException("Connection string 'Redis' not found (see README for local setup).");
-var redis = ConnectionMultiplexer.Connect(redisConnection);
+// AbortOnConnectFail=false: an unreachable Redis must not kill the whole API at boot
+// (the old eager Connect() default throws RedisConnectionException). The app starts and
+// cache/rate-limit ops degrade (logged errors) until Redis comes back.
+var redisOptions = ConfigurationOptions.Parse(redisConnection);
+redisOptions.AbortOnConnectFail = false;
+var redis = ConnectionMultiplexer.Connect(redisOptions);
 builder.Services.AddSingleton<IConnectionMultiplexer>(redis);
 builder.Services.AddStackExchangeRedisCache(o => o.Configuration = redisConnection);
 
@@ -262,9 +267,9 @@ app.UseResponseCompression();
 app.UseCors("client-origins");
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseMiddleware<SecurityHeadersMiddleware>();
+app.UseAuthentication();
 app.UseMiddleware<AuditMiddleware>();
 app.UseRateLimiter();
-app.UseAuthentication();
 app.UseAuthorization();
 
 // ServiceDefaults.MapDefaultEndpoints() already maps /health (all checks incl. DB/Redis/AI)

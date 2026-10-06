@@ -9,13 +9,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="MessagePack" Version="2.5.301" />
-    <PackageReference Include="Microsoft.OpenApi" Version="3.9.0" />
-  </ItemGroup>
-
-
-
-  <ItemGroup>
     <ProjectReference Include="..\IslamCopilot.WebAPI\IslamCopilot.WebAPI.csproj" />
     <ProjectReference Include="..\IslamCopilot.WebPortal\IslamCopilot.WebPortal\IslamCopilot.WebPortal.csproj" />
   </ItemGroup>

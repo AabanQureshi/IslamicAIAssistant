@@ -10,6 +10,7 @@
 @inject IKnowledgeDataService Knowledge
 @inject IUserContentDataService UserContent
 @inject AuthenticationStateProvider AuthState
+@inject Microsoft.JSInterop.IJSRuntime JS
 
 <div>
     <ScreenHeader Title="@HeaderTitle" Subtitle="@HeaderSubtitle" ShowBack="true" OnBack="GoBack" />
@@ -94,7 +95,7 @@
                 <div class="flex items-center justify-between mt-4 text-sm">
                     @if (currentIndex == 0 && Number > 1)
                     {
-                        <a href="@($"/app/quran/{Number - 1}")" class="inline-flex items-center gap-1.5 font-semibold text-teal hover:underline">
+                        <a href="@($"/app/quran/{Number - 1}/1")" class="inline-flex items-center gap-1.5 font-semibold text-teal hover:underline">
                             <AppIcon Name="arrow-left" Size="16" /> Surah @(Number - 1)
                         </a>
                     }
@@ -104,7 +105,7 @@
                     }
                     @if (currentIndex == ayahs.Count - 1 && Number < 114)
                     {
-                        <a href="@($"/app/quran/{Number + 1}")" class="inline-flex items-center gap-1.5 font-semibold text-teal hover:underline">
+                        <a href="@($"/app/quran/{Number + 1}/1")" class="inline-flex items-center gap-1.5 font-semibold text-teal hover:underline">
                             Surah @(Number + 1) <AppIcon Name="chevron" Size="16" />
                         </a>
                     }
@@ -196,6 +197,8 @@
         _ = SaveProgressAsync();
     }
 
+    private int _lastScrollAyah = int.MinValue;
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (pendingRedirect is not null)
@@ -203,8 +206,14 @@
             var url = pendingRedirect;
             pendingRedirect = null;
             Nav.NavigateTo(url);
+            return;
         }
-        await Task.CompletedTask;
+        // Reader jumps (prev/next/jump) land mid-scroll; reset to the top on a new ayah.
+        if (CurrentAyah is { } ayah && ayah.AyahNumber != _lastScrollAyah)
+        {
+            _lastScrollAyah = ayah.AyahNumber;
+            await JS.InvokeVoidAsync("window.scrollTo", 0, 0);
+        }
     }
 
     private void MoveToAyah(int ayahNumber)
