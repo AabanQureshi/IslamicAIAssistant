@@ -44,21 +44,21 @@ public class QueryUnderstandingTruncationTests
     [Fact]
     public void TruncateQuery_DeduplicatesAndLowercases()
     {
-        var result = Truncate("Musa Musa QURAN quran Musa");
+        var result = Truncate("Musa Musa QURAN quran fasting FASTING Musa");
 
-        Assert.Equal("musa quran", result);
+        Assert.Equal("fasting musa", result);
     }
 
     [Fact]
     public void TruncateQuery_ShortWellFormedQuery_KeepsAllTerms()
     {
-        // Terms are kept and re-ordered by length ascending (shortest = most core first).
-        var result = Truncate("patience quran");
+        // Preserve meaningful topics, ordered by specificity; source labels are domain filler.
+        var result = Truncate("patience fasting");
         var terms = result.Split(' ');
 
         Assert.Equal(2, terms.Length);
         Assert.Contains("patience", terms);
-        Assert.Contains("quran", terms);
-        Assert.Equal("quran patience", result);
+        Assert.Contains("fasting", terms);
+        Assert.Equal("patience fasting", result);
     }
 }

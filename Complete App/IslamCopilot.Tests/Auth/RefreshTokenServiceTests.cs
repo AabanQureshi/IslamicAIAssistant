@@ -13,6 +13,7 @@ namespace IslamCopilot.Tests.Auth;
 /// Integration tests for the local PostgreSQL IslamicChatBot database.
 /// Uses a unique test user per run so parallel executions don't collide.
 /// </summary>
+[Trait("Category", "Integration")]
 public class RefreshTokenServiceTests : IAsyncLifetime
 {
     private const string ConnectionString =

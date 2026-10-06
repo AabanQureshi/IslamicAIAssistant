@@ -28,11 +28,13 @@ jobs:
       - name: Test engine solution
         run: dotnet test "Smart Islamic Chat Bot.slnx" --no-build -c Release --filter "Category!=Integration"
 
-      - name: Restore app solution
-        run: dotnet restore "Complete App/IslamCopilot.sln"
+      # AppHost references the API and portal. Build portable hosts directly rather than
+      # restoring the MAUI project's iOS/MacCatalyst targets on an Ubuntu runner.
+      - name: Build portable app hosts
+        run: dotnet build "Complete App/IslamCopilot.AppHost/IslamCopilot.AppHost.csproj" -c Release
 
-      - name: Build app solution
-        run: dotnet build "Complete App/IslamCopilot.sln" --no-restore -c Release
+      - name: Build slice generator
+        run: dotnet build "Complete App/IslamCopilot.SliceFactory/IslamCopilot.SliceFactory.csproj" -c Release
 
-      - name: Test app solution
-        run: dotnet test "Complete App/IslamCopilot.sln" --no-build -c Release
+      - name: Test portable app services
+        run: dotnet test "Complete App/IslamCopilot.Tests/IslamCopilot.Tests.csproj" -c Release --filter "Category!=Integration"

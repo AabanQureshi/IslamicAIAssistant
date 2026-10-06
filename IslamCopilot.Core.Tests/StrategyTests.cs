@@ -26,7 +26,7 @@ public class StrategyTests
     // ── StructuredStrategy ─────────────────────────────────────
 
     [Fact]
-    public void StructuredStrategy_For1500Total_ShowsAggregateButNoPerItemDetail()
+    public void StructuredStrategy_For1500Total_ShowsBoundedEvidenceAndAggregate()
     {
         var strategy = new StructuredStrategy();
         var result = new RetrievalResult
@@ -39,17 +39,18 @@ public class StrategyTests
 
         // Aggregate stats present.
         Assert.Contains("Total matches: ~1500", ctx);
-        Assert.Contains("Too many results to display directly", ctx);
         Assert.Contains("Breakdown by Source", ctx);
 
         // Top-surah grouping present.
         Assert.Contains("Top Surahs with Matches", ctx);
         Assert.Contains("2. Al-Baqarah (20 verses)", ctx);
 
-        // No per-item detail: the strategy never renders individual BuildContext() blocks.
-        Assert.DoesNotContain("Ayah Number", ctx);
-        Assert.DoesNotContain("--- Result", ctx);
-        Assert.DoesNotContain("Translation (en):", ctx);
+        // Broad queries still need real scriptural evidence, but only the first 10 are rendered.
+        Assert.Contains("Translation of ayah 1", ctx);
+        Assert.Contains("Translation of ayah 10", ctx);
+        Assert.DoesNotContain("Translation of ayah 11", ctx);
+        Assert.DoesNotContain("--- Result 11 ---", ctx);
+        Assert.Equal(result.Contents.Take(10), strategy.UsedContents(result));
     }
 
     [Fact]
