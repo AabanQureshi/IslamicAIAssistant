@@ -267,9 +267,9 @@ app.UseResponseCompression();
 app.UseCors("client-origins");
 app.UseMiddleware<CorrelationIdMiddleware>();
 app.UseMiddleware<SecurityHeadersMiddleware>();
+app.UseAuthentication();
 app.UseMiddleware<AuditMiddleware>();
 app.UseRateLimiter();
-app.UseAuthentication();
 app.UseAuthorization();
 
 // ServiceDefaults.MapDefaultEndpoints() already maps /health (all checks incl. DB/Redis/AI)

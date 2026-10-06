@@ -230,8 +230,8 @@ app.MapStaticAssets().DisableRateLimiting();
 // Hosted DataServices controllers rely on the auth policies and rate limiter registered
 // above; without these middleware calls their [Authorize]/[EnableRateLimiting] attributes
 // are never enforced (mirrors the WebAPI pipeline order).
-app.UseRateLimiter();
 app.UseAuthentication();
+app.UseRateLimiter();
 app.UseAuthorization();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()

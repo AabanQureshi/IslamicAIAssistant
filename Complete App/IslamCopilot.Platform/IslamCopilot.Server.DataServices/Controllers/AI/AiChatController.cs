@@ -1,7 +1,9 @@
 using IslamCopilot.ServiceContracts.Features.AI.Chat;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Logging;
 using System.Text.Json;
 
 namespace IslamCopilot.Server.DataServices.Controllers.AI;
@@ -13,10 +15,12 @@ namespace IslamCopilot.Server.DataServices.Controllers.AI;
 public class AiChatController : ControllerBase
 {
     private readonly IAiChatDataService _chat;
+    private readonly ILogger<AiChatController> _logger;
 
-    public AiChatController(IAiChatDataService chat)
+    public AiChatController(IAiChatDataService chat, ILogger<AiChatController> logger)
     {
         _chat = chat;
+        _logger = logger;
     }
 
     /// <summary>
@@ -25,8 +29,12 @@ public class AiChatController : ControllerBase
     [HttpPost]
     public async Task Stream([FromBody] AiChatRequest request)
     {
-        var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
-                     ?? "anonymous";
+        var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return;
+        }
 
         Response.ContentType = "text/event-stream";
         Response.Headers.CacheControl = "no-cache";
@@ -52,14 +60,19 @@ public class AiChatController : ControllerBase
                 }
             }
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
             // Client disconnected — nothing to signal back.
         }
         catch (Exception ex)
         {
-            // Emit an error frame so the client does not hang waiting for 'done'.
-            await WriteSse("error", JsonSerializer.Serialize(new { message = ex.Message }), ct);
+            // Provider and database errors stay in server logs, including after tokens streamed.
+            _logger.LogError(ex, "Chat stream failed (request {RequestId})", HttpContext.TraceIdentifier);
+            await WriteSse("error", JsonSerializer.Serialize(new
+            {
+                message = "Unable to complete this response. Please try again.",
+                errorId = HttpContext.TraceIdentifier
+            }), ct);
         }
     }
 
@@ -71,8 +84,9 @@ public class AiChatController : ControllerBase
     [ProducesResponseType(typeof(IReadOnlyList<AiChatSessionSummary>), 200)]
     public async Task<IActionResult> Sessions([FromQuery] int page = 1, [FromQuery] int pageSize = 10)
     {
-        var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
-                     ?? "anonymous";
+        var userId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (string.IsNullOrWhiteSpace(userId))
+            return Unauthorized();
         var result = await _chat.ListSessionsAsync(userId, page, pageSize, HttpContext.RequestAborted);
         return Ok(result);
     }
